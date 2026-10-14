@@ -47,7 +47,7 @@ Prefix: /api/v1
 
 ## Data Model
 
-All Ids are in ULIDs
+All Ids are in ULID format, not UUID
 
 ### Users
 
@@ -124,15 +124,30 @@ All Ids are in ULIDs
 - contributor_id (FK: user_id)
 - subject_id (FK: subject_id)
 - entry_level_id (Enum)
-- exit_level (Enum)
+- exit_level_id (Enum)
 - material purpose: breath and depth (comprehensive, all aspects included), breath (crash course), depth
+
+### Entry_Level Enum
+
+- 0: Newcomer
+- 1: Beginner
+- 2: Intermediate
+- 3: Competent
+- 4: Expert
+
+### Exit_Level Enum
+
+- 1: Beginner
+- 2: Intermediate
+- 3: Competent
+- 4: Expert
 
 ### Resource_prerequisites
 
 - resource_id (FK)
 - prerequisite_id (FK: resources)
 
-## Subjects
+### Subjects
 
 - subject_id
 - subject_name
