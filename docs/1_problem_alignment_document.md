@@ -18,7 +18,7 @@ As a result, someone who wants to learn Prompt Engineering, for example, can fin
 
 ## Vision Statement
 
-To be the go-to place where every learner finds a clear, trusted, and free path to mastering any subject, built by the community.
+To be the go-to place where every learner finds a clear, trusted, and free path to mastering any subject, built by the community for the community.
 
 ## Success Metrics
 

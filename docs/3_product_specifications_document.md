@@ -16,10 +16,9 @@
 - **Ranking score:** the computed score for a resource, guide, or a path based on the votes received and other factors (vote weights, recency, etc)
 - **Contributions:** Is any kind of content the users publish to community, including and limited to: resources, guides, paths, votes, and reviews.
 - **Reputation score:** a per-user score reflecting the quality of a user's contributions and voting history; it weights their votes.
-- **Host:** the external platform that hosts a resource (YouTube, Coursera, edX, a blog).
+- **Host:** the external platform that hosts a resource (YouTube, Coursera, edX, a blog). The system retrieves the metadata of a resource from its host: through the host's API when one exists (e.g., YouTube Data API), otherwise through the oEmbed or Open Graph data of the resource's page.
 - **Provider:** an organization or entity that provided and published the resource (Meta, Google, MIT, freeCodeCamp, etc)
 - **Dead link:** a resource URL that no longer resolves, was removed or made private, or is no longer free.
-- **Content Providers:** YouTube Data API, Coursera, and oEmbed / Open Graph endpoints that supply resource metadata.
 - **Identity Providers:** Google and social media platforms used for sign-in (OAuth 2.0 / OpenID Connect).
 - **URL Reputation Service:** classifies URLs as safe, malicious or phishing (e.g., Google Safe Browsing).
 - **Actors Types** people and things that will act on the platform
@@ -230,8 +229,8 @@ When the user is authenticate and has a moderator role, they shall have the foll
 ### 7 System (Automated)
 
 - **Resource intake**
-    - _FR-SYS-01_ When a URL is submitted, the system shall identify its provider and retrieve its metadata:
-        1. through the provider's API when available;
+    - _FR-SYS-01_ When a URL is submitted, the system shall identify its host and retrieve its metadata:
+        1. through the host's API when available;
         2. otherwise through oEmbed or Open Graph data.
     - _FR-SYS-02_ The system shall normalize submitted URLs, detect duplicates, and reuse a single resource record across all paths that reference it.
     - _FR-SYS-03_ The system shall verify that a submitted resource is freely accessible, and reject malicious resources or ones from blacklisted domains or detected as pay-walled.
@@ -276,7 +275,7 @@ When the user is authenticate and has a moderator role, they shall have the foll
 - **Accountability**
     - _NFR-SEC-11_ The audit log (FR-SYS-09) shall make every recorded action traceable to its actor, be tamper-evident, and be retained for at least 12 months.
 - **Availability**
-    - _NFR-SEC-12_ The system shall be available at least 99.9% of the time each month, with no single point of failure (SPoF).
+    - _NFR-SEC-12_ The system shall be available at least 99.999% of the time each month, with no single point of failure (SPoF).
     - _NFR-SEC-13_ The system shall remain available to legitimate users under denial-of-service attacks and automated abuse (mass sign-ups, votes, reports, or content creation).
     - _NFR-SEC-14_ After a failure, the system shall be recoverable with:
         - at most 24 hours of data lost (recovery point objective, RPO)
@@ -304,11 +303,11 @@ Response times are measured at the 95th percentile, under nominal load.
 - _NFR-SCL-03_ The system shall absorb traffic spikes of 10× the nominal load for at least one hour (e.g., when a subject or technology trends), without manual intervention.
 - _NFR-SCL-04_ Bursts of votes shall be absorbed without losing any vote.
 - _NFR-SCL-05_ Background processing (metadata retrieval, ranking, link checks) shall not degrade user-facing response times.
-- _NFR-SCL-06_ Calls to content providers shall stay within their quotas as the catalogue grows.
+- _NFR-SCL-06_ Calls to hosts' APIs shall stay within their quotas as the catalogue grows.
 
 ### 4 Extensibility
 
-- _NFR-EXT-01_ Adding a new content provider shall not require any change to the existing ones or to the rest of the system.
+- _NFR-EXT-01_ Integrating a new host's API shall not require any change to the existing integrations or to the rest of the system.
 - _NFR-EXT-02_ The ranking algorithm shall be tunable and replaceable without affecting the other features.
 - _NFR-EXT-03_ The system shall allow future features to be added with minimal impact on the existing ones, for example:
     - a recommendation engine
@@ -334,10 +333,10 @@ Response times are measured at the 95th percentile, under nominal load.
 ### 6 Interoperability
 
 - **External integrations**
-    - _NFR-INT-01_ The system shall integrate with content providers to retrieve the metadata of resources automatically (FR-SYS-01).
+    - _NFR-INT-01_ The system shall integrate with hosts to retrieve the metadata of resources automatically (FR-SYS-01).
     - _NFR-INT-02_ The system shall integrate with identity providers, so users can sign in with their existing accounts (FR-OTH-02).
     - _NFR-INT-03_ The system shall integrate with a URL reputation service to detect malicious or phishing links (FR-SYS-03, FR-SYS-07).
-    - _NFR-INT-04_ The unavailability of an external service (content provider, identity provider, or URL reputation service) shall only affect the features that depend on it.
+    - _NFR-INT-04_ The unavailability of an external service (host, identity provider, or URL reputation service) shall only affect the features that depend on it.
 - **Openness and standards**
     - _NFR-INT-05_ Public pages shall be indexable by search engines, and their shared links (FR-CNT-03) shall show a rich preview on social media platforms.
     - _NFR-INT-06_ Data shall use standard formats: UTF-8 text, ISO 8601 dates, and ISO 639 language codes.
@@ -348,8 +347,8 @@ Response times are measured at the 95th percentile, under nominal load.
     - _NFR-MNT-01_ Dead links (FR-SYS-07) shall represent less than 1% of the resources in top-ranked guides and paths.
 - **Code and configuration**
     - _NFR-MNT-02_ Each part of the system shall be understandable, changeable, and testable independently of the others.
-    - _NFR-MNT-03_ A change in a content provider's API shall only impact the retrieval of that provider's metadata.
+    - _NFR-MNT-03_ A change in a host's API shall only impact the retrieval of metadata from that host.
     - _NFR-MNT-04_ Operational settings (ranking weights, voting eligibility rules, check frequencies) shall be changeable without changing code or redeploying.
 - **Delivery and operations**
     - _NFR-MNT-05_ Releasing a new version shall not interrupt the service, and a faulty release shall be reversible within 15 minutes.
-    - _NFR-MNT-06_ The system shall allow its maintainers to detect and diagnose failures, slow responses, and exhausted content providers' quotas.
+    - _NFR-MNT-06_ The system shall allow its maintainers to detect and diagnose failures, slow responses, and exhausted quotas of hosts' APIs.
