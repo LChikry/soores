@@ -29,6 +29,7 @@ dependencies {
 	implementation("org.springframework.modulith:spring-modulith-starter-core")
 	implementation("org.springframework.modulith:spring-modulith-starter-jpa")
 	implementation("com.github.f4b6a3:ulid-creator:5.2.3")
+	implementation("org.jsoup:jsoup:1.23.2")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.1.1")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 	developmentOnly("org.springframework.boot:spring-boot-devtools")

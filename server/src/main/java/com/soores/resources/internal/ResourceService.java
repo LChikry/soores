@@ -1,0 +1,106 @@
+package com.soores.resources.internal;
+
+import com.soores.shared.CursorPage;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class ResourceService {
+
+    // Sorts after every real ULID, so "id < this" means "no cursor yet: start from the newest".
+    private static final String AFTER_EVERY_ID = "ZZZZZZZZZZZZZZZZZZZZZZZZZZ";
+    private static final int MAX_PAGE_SIZE = 50;
+
+    private final ResourceRepository resources;
+    private final ResourceDraftRepository drafts;
+    private final ResourceTypeRepository types;
+    private final ProviderRepository providers;
+    private final LanguageRepository languages;
+
+    public ResourceService(ResourceRepository resources, ResourceDraftRepository drafts,
+                           ResourceTypeRepository types, ProviderRepository providers, LanguageRepository languages) {
+        this.resources = resources;
+        this.drafts = drafts;
+        this.types = types;
+        this.providers = providers;
+        this.languages = languages;
+    }
+
+    @Transactional(readOnly = true)
+    public CursorPage<Resource> list(String q, String cursor, int limit) {
+        int size = Math.min(Math.max(limit, 1), MAX_PAGE_SIZE);
+        String before = cursor == null || cursor.isBlank() ? AFTER_EVERY_ID : cursor;
+        PageRequest page = PageRequest.of(0, size + 1, Sort.by(Sort.Direction.DESC, "id")); // newest first, +1 to see if more exist
+        List<Resource> found = q == null || q.isBlank()
+                ? resources.findByIdLessThan(before, page)
+                : resources.findByTitleContainingIgnoreCaseAndIdLessThan(q.trim(), before, page);
+        boolean more = found.size() > size;
+        List<Resource> items = more ? found.subList(0, size) : found;
+        String nextCursor = more ? items.get(items.size() - 1).getId() : null;
+        return new CursorPage<>(items, nextCursor);
+    }
+
+    @Transactional(readOnly = true)
+    public Resource get(String id) {
+        return resources.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found"));
+    }
+
+    @Transactional
+    public Resource create(CreateResourceRequest request) {
+        ResourceDraft draft = drafts.findById(request.draftId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found or expired"));
+        if (resources.existsByNormalizedUrl(draft.getNormalizedUrl())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This link is already a resource");
+        }
+        if (request.exitLevel().rank() < request.entryLevel().rank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The exit level can't be below the entry level");
+        }
+        String title = hasText(request.title()) ? request.title().trim() : draft.getTitle();
+        if (!hasText(title)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A title is required: none could be fetched");
+        }
+        String description = hasText(request.description()) ? request.description().trim() : draft.getDescription();
+        ResourceType type = types.findByNameIgnoreCase(request.resourceType().trim())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown resource type"));
+        Provider provider = hasText(request.providerName()) ? findOrCreateProvider(request.providerName().trim()) : draft.getProvider();
+
+        Set<String> codes = new HashSet<>();
+        for (String code : orEmpty(request.subtitleLanguageCodes())) codes.add(code.trim().toLowerCase());
+        Set<Language> subtitles = new HashSet<>(languages.findByCodeIn(codes));
+        if (subtitles.size() != codes.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown subtitle language code");
+        }
+        Set<String> prerequisiteIds = new HashSet<>(orEmpty(request.prerequisiteIds()));
+        Set<Resource> prerequisites = new HashSet<>(resources.findAllById(prerequisiteIds));
+        if (prerequisites.size() != prerequisiteIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown prerequisite resource id");
+        }
+
+        Resource resource = resources.save(new Resource(draft, title, description, provider, type,
+                request.estimatedDurationMinutes(), request.subjectId(), request.entryLevel(), request.exitLevel(),
+                request.materialPurpose(), subtitles, prerequisites));
+        drafts.delete(draft); // a draft is deleted once it is submitted
+        return resource;
+        // An unknown subjectId is refused by the database's foreign key: ErrorHandler answers 400.
+    }
+
+    private Provider findOrCreateProvider(String name) {
+        return providers.findByNameIgnoreCase(name).orElseGet(() -> providers.save(new Provider(name)));
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
+    }
+
+    private static List<String> orEmpty(List<String> values) {
+        return values == null ? List.of() : values;
+    }
+}
