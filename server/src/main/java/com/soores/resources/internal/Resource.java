@@ -44,7 +44,7 @@ public class Resource {
     @Column(name = "is_url_valid")
     private boolean urlValid;
 
-    private String contributorId; // set from the signed-in user once IAM exists
+    private String contributorId; // the signed-in user who added it; a database foreign key to iam's users
     private String subjectId;     // a database foreign key to catalog's subjects, not a Java call
 
     @Enumerated(EnumType.STRING)
@@ -74,7 +74,7 @@ public class Resource {
     protected Resource() {}  // JPA needs an empty constructor
 
     public Resource(ResourceDraft draft, String title, String description, Provider provider,
-                    ResourceType resourceType, Integer estimatedDuration, String subjectId,
+                    ResourceType resourceType, Integer estimatedDuration, String contributorId, String subjectId,
                     EntryLevel entryLevel, ExitLevel exitLevel, MaterialPurpose materialPurpose,
                     Set<Language> subtitles, Set<Resource> prerequisites) {
         this.id = Ulid.next();
@@ -93,6 +93,7 @@ public class Resource {
         this.provider = provider;
         this.resourceType = resourceType;
         this.estimatedDuration = estimatedDuration;
+        this.contributorId = contributorId;
         this.subjectId = subjectId;
         this.entryLevel = entryLevel;
         this.exitLevel = exitLevel;
