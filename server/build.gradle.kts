@@ -59,3 +59,8 @@ dependencyManagement {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// `./gradlew test -PwriteOpenapi=true` lets OpenApiSpecTests rewrite web/openapi.json instead of comparing it.
+tasks.withType<Test> {
+	systemProperty("soores.openapi.write", providers.gradleProperty("writeOpenapi").getOrElse("false"))
+}

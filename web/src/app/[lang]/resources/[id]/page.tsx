@@ -1,12 +1,10 @@
 import { ComingSoon, comingSoonMetadata } from '@/components/common/ComingSoon';
 import { getRootLocale } from '@/i18n/params';
-import { getExploreContents } from '@/lib/api/contents';
 
-// Cache Components prerenders dynamic segments only for known values; without
-// them the rail's usePathname() has no URL to work with at build time.
+// Cache Components needs one sample value to validate the route at build time;
+// every real id is rendered when requested.
 export async function generateStaticParams() {
-  const items = await getExploreContents();
-  return items.filter((item) => item.type === 'resource').map((item) => ({ id: item.id }));
+  return [{ id: 'sample' }];
 }
 
 export const generateMetadata = comingSoonMetadata;

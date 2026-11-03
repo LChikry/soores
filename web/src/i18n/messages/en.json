@@ -64,7 +64,8 @@
     "reviewsLabel": "Reviews: {count}",
     "durationLabel": "Estimated duration: {duration}",
     "itemCount": "{count} items",
-    "by": "Added by {name}"
+    "by": "Added by {name}",
+    "deletedAccount": "Deleted account"
   },
   "duration": {
     "days": "{value}d",
@@ -98,5 +99,13 @@
     "title": "Page not found",
     "body": "This page doesn't exist or was moved.",
     "back": "Back to Explore"
+  },
+  "feed": {
+    "loadMore": "Load more",
+    "loading": "Loading more…",
+    "end": "You've reached the end.",
+    "error": "Couldn't load more.",
+    "retry": "Try again",
+    "empty": "Nothing here yet."
   }
 }

@@ -1,7 +1,10 @@
 package com.soores.resources.internal;
 
+import com.soores.resources.EntryLevel;
+import com.soores.resources.ExitLevel;
 import com.soores.shared.CurrentUser;
 import com.soores.shared.CursorPage;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.List;
@@ -27,6 +30,7 @@ public class ResourceController {
     // GET /api/v1/resources?q=spring     → search in titles
     // GET /api/v1/resources?cursor=ID    → the page after that resource
     @GetMapping
+    @Operation(operationId = "listResources")
     public CursorPage<ResourceResponse> list(@RequestParam(required = false) String q,
                                              @RequestParam(required = false) String cursor,
                                              @RequestParam(defaultValue = "20") int limit) {
@@ -34,12 +38,14 @@ public class ResourceController {
     }
 
     @GetMapping("/{id}")
+    @Operation(operationId = "getResource")
     public ResourceResponse get(@PathVariable String id) {
         return toResponse(service.get(id));
     }
 
     // Step 2: turn a draft into a resource. Requires a signed-in user, who becomes its contributor.
     @PostMapping
+    @Operation(operationId = "createResource")
     @ResponseStatus(HttpStatus.CREATED)
     public ResourceResponse create(@Valid @RequestBody CreateResourceRequest request) {
         return toResponse(service.create(request, CurrentUser.id()));

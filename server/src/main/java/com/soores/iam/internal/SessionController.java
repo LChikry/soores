@@ -1,5 +1,6 @@
 package com.soores.iam.internal;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -33,6 +34,7 @@ public class SessionController {
     // Sign in. A wrong email or password throws here, and ErrorHandler answers 401.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @Operation(operationId = "signIn")
     public UserResponse signIn(@Valid @RequestBody SignInRequest body,
                                HttpServletRequest request, HttpServletResponse response) {
         Authentication authentication = authenticationManager.authenticate(
@@ -52,6 +54,7 @@ public class SessionController {
 
     // Sign out: deletes the session row, so the cookie stops working everywhere.
     @DeleteMapping("/current")
+    @Operation(operationId = "signOut")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void signOut(Authentication authentication, HttpServletRequest request, HttpServletResponse response) {
         new SecurityContextLogoutHandler().logout(request, response, authentication);

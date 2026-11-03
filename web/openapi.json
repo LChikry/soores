@@ -1,0 +1,737 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Soores API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Same origin: the web app proxies /api to this server"
+  } ],
+  "paths" : {
+    "/api/v1/contents" : {
+      "get" : {
+        "operationId" : "listContents",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "search_query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ContentPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Browse or search content cards, newest first",
+        "tags" : [ "content-controller" ]
+      }
+    },
+    "/api/v1/resources" : {
+      "get" : {
+        "operationId" : "listResources",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageResourceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "resource-controller" ]
+      },
+      "post" : {
+        "operationId" : "createResource",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateResourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "resource-controller" ]
+      }
+    },
+    "/api/v1/resources-drafts" : {
+      "post" : {
+        "operationId" : "createResourceDraft",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateDraftRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "resource-draft-controller" ]
+      }
+    },
+    "/api/v1/resources/{id}" : {
+      "get" : {
+        "operationId" : "getResource",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResourceResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "resource-controller" ]
+      }
+    },
+    "/api/v1/sessions" : {
+      "post" : {
+        "operationId" : "signIn",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignInRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "session-controller" ]
+      }
+    },
+    "/api/v1/sessions/current" : {
+      "delete" : {
+        "operationId" : "signOut",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "session-controller" ]
+      }
+    },
+    "/api/v1/subjects" : {
+      "get" : {
+        "operationId" : "listSubjects",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SubjectResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "subject-controller" ]
+      },
+      "post" : {
+        "operationId" : "createSubject",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSubjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "subject-controller" ]
+      }
+    },
+    "/api/v1/users" : {
+      "post" : {
+        "operationId" : "signUp",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SignUpRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
+    },
+    "/api/v1/users/me" : {
+      "get" : {
+        "operationId" : "getCurrentUser",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ContentCard" : {
+        "type" : "object",
+        "properties" : {
+          "contentLanguage" : {
+            "type" : "string"
+          },
+          "contributor" : {
+            "$ref" : "#/components/schemas/Contributor"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "estimatedDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "host" : {
+            "$ref" : "#/components/schemas/Ref"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "rankingScore" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 until voting exists"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "reviewCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "0 until reviews exist"
+          },
+          "subject" : {
+            "$ref" : "#/components/schemas/Ref"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "resource", "guide", "path" ]
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "entryLevel", "exitLevel", "id", "rankingScore", "reviewCount", "subject", "title", "type" ]
+      },
+      "ContentPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ContentCard"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "Contributor" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id", "username" ]
+      },
+      "CreateDraftRequest" : {
+        "type" : "object",
+        "properties" : {
+          "url" : {
+            "type" : "string",
+            "maxLength" : 2048,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "url" ]
+      },
+      "CreateResourceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "draftId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "estimatedDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisiteIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "providerName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "resourceType" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "subjectId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "subtitleLanguageCodes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "draftId", "entryLevel", "exitLevel", "materialPurpose", "resourceType", "subjectId" ]
+      },
+      "CreateSubjectRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "CursorPageResourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ResourceResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "DraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "estimatedDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "host" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "instructors" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "lastUpdateAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "urlValid" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "Ref" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "name" ]
+      },
+      "ResourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "contributorId" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "estimatedDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "host" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "instructors" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string"
+          },
+          "lastUpdateAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisiteIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "subtitles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "urlValid" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SignInRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "email", "password" ]
+      },
+      "SignUpRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "firstName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "lastName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "middleName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 72,
+            "minLength" : 8
+          },
+          "username" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "[A-Za-z0-9_.-]{3,30}"
+          }
+        },
+        "required" : [ "email", "firstName", "password", "username" ]
+      },
+      "SubjectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "middleName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "MODERATOR", "ADMINISTRATOR" ]
+          },
+          "username" : {
+            "type" : "string"
+          }
+        }
+      }
+    }
+  }
+}
