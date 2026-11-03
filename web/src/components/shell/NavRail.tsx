@@ -1,6 +1,9 @@
 'use client';
 
 // Client Component: it needs usePathname() to know which item is selected.
+// On routes whose URL isn't known when the shell is prerendered (an unknown
+// /resources/{id}), usePathname() can't answer yet, so the layout shows
+// NavRailView with nothing selected as the Suspense fallback.
 //
 // One <nav> serves both layouts: a column on the start side from 768 px up,
 // and a bottom bar on phones, where Language, Theme and Help move into "More".
@@ -34,8 +37,18 @@ type NavRailProps = {
   languages: LanguageOption[];
 };
 
-export function NavRail({ lang, labels, themeLabels, helpLabels, languages }: NavRailProps) {
-  const pathname = usePathname();
+export function NavRail(props: NavRailProps) {
+  return <NavRailView {...props} pathname={usePathname()} />;
+}
+
+export function NavRailView({
+  lang,
+  labels,
+  themeLabels,
+  helpLabels,
+  languages,
+  pathname,
+}: NavRailProps & { pathname: string | null }) {
   // Menus open towards the page content: to the right in LTR, to the left in RTL.
   const side = useDirection() === 'rtl' ? 'left' : 'right';
 

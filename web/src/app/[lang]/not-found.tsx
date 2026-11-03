@@ -1,15 +1,13 @@
 import Link from 'next/link';
-import { lang as getLang } from 'next/root-params';
 
 import { Button } from '@/components/ui/button';
-import { defaultLocale, hasLocale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
+import { getRootLocale } from '@/i18n/params';
 
 // not-found files receive no props, so the locale comes from the root
 // parameter getter (next/root-params) instead of `params`.
 export default async function NotFound() {
-  const value = await getLang();
-  const lang = hasLocale(value) ? value : defaultLocale;
+  const lang = await getRootLocale();
   const dict = await getDictionary(lang);
 
   return (

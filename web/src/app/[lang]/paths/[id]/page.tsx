@@ -1,5 +1,5 @@
 import { ComingSoon, comingSoonMetadata } from '@/components/common/ComingSoon';
-import { getLocale } from '@/i18n/params';
+import { getRootLocale } from '@/i18n/params';
 import { getExploreContents } from '@/lib/api/contents';
 
 // Cache Components prerenders dynamic segments only for known values; without
@@ -12,6 +12,6 @@ export async function generateStaticParams() {
 export const generateMetadata = comingSoonMetadata;
 
 // Placeholder: the detail page isn't built yet, so `id` is not used.
-export default async function PathPage({ params }: PageProps<'/[lang]/paths/[id]'>) {
-  return <ComingSoon lang={await getLocale(params)} />;
+export default async function PathPage() {
+  return <ComingSoon lang={await getRootLocale()} />;
 }

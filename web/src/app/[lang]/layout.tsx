@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, IBM_Plex_Serif } from 'next/font/google';
-import { ThemeProvider } from 'next-themes';
-
-import { NavRail } from '@/components/shell/NavRail';
+import { Suspense } from 'react';
+import { NavRail, NavRailView } from '@/components/shell/NavRail';
+import { ThemeProvider } from '@/components/shell/ThemeProvider';
 import { TopBar } from '@/components/shell/TopBar';
 import { DirectionProvider } from '@/components/ui/direction';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -58,6 +58,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   const dict = await getDictionary(lang);
   const dir = getDirection(lang);
   const languages = locales.map((code) => ({ code, name: getLanguageName(code) }));
+  const railProps = { lang, labels: dict.nav, themeLabels: dict.theme, helpLabels: dict.help, languages };
 
   return (
     // suppressHydrationWarning: next-themes adds the `dark` class to <html>
@@ -70,10 +71,9 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
       className={`${plexSans.variable} ${plexSansArabic.variable} ${plexSerif.variable} antialiased`}
     >
       <body className="min-h-dvh">
-        {/* attribute="class" matches the `dark` class the shadcn tokens use.
-            next-themes injects a tiny script that applies the saved theme
+        {/* next-themes injects a tiny script that applies the saved theme
             before the first paint, so the wrong theme never flashes. */}
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider>
           {/* Radix primitives (menus, tooltips) read the direction from here. */}
           <DirectionProvider dir={dir}>
             <TooltipProvider>
@@ -84,13 +84,9 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
                 {dict.app.skipToContent}
               </a>
               <TopBar lang={lang} dict={dict} />
-              <NavRail
-                lang={lang}
-                labels={dict.nav}
-                themeLabels={dict.theme}
-                helpLabels={dict.help}
-                languages={languages}
-              />
+              <Suspense fallback={<NavRailView {...railProps} pathname={null} />}>
+                <NavRail {...railProps} />
+              </Suspense>
               {/* Room for the rail on the start side (desktop) or the bottom bar (phones). */}
               <main id="main" tabIndex={-1} className="px-4 pt-4 pb-24 outline-none md:ps-24 md:pe-6 md:pt-6 md:pb-10">
                 {children}

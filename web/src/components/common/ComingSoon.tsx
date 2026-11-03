@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
-import { getLocale } from '@/i18n/params';
+import { getRootLocale } from '@/i18n/params';
 
 /** Placeholder for every route the shell links to that isn't built yet. */
 export async function ComingSoon({ lang }: { lang: Locale }) {
@@ -24,11 +24,7 @@ export async function ComingSoon({ lang }: { lang: Locale }) {
 }
 
 /** Shared `generateMetadata` for placeholder pages: titled, and kept out of search engines. */
-export async function comingSoonMetadata({
-  params,
-}: {
-  params: Promise<{ lang: string }>;
-}): Promise<Metadata> {
-  const dict = await getDictionary(await getLocale(params));
+export async function comingSoonMetadata(): Promise<Metadata> {
+  const dict = await getDictionary(await getRootLocale());
   return { title: dict.comingSoon.title, robots: { index: false } };
 }
