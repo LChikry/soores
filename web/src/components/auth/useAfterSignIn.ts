@@ -1,5 +1,7 @@
 'use client';
 
+// Client code: it reads the URL and moves the browser to the next page (useRouter).
+
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 

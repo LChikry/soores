@@ -64,7 +64,6 @@ public class ResourceDraftController {
         return new DraftResponse(d.getId(), d.getNormalizedUrl(), d.getTitle(), d.getDescription(), d.getThumbnailUrl(),
                 d.getInstructors(), d.getHost().getName(),
                 d.getLanguage() == null ? null : d.getLanguage().getCode(),
-                d.getEstimatedDuration(), d.getLastUpdateAt(), d.isUrlValid(), d.getCreatedAt(),
-                d.getCreatedAt().plus(ResourceDraftService.LIFETIME));
+                d.getEstimatedDuration(), d.getLastUpdateAt(), d.isUrlValid(), d.getCreatedAt(), d.getExpiresAt());
     }
 }

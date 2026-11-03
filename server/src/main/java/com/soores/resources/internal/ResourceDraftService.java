@@ -40,7 +40,7 @@ public class ResourceDraftService {
             throw new AlreadyAResourceException(existing.getId());
         });
         var existing = drafts.findByOwnerIdAndNormalizedUrl(ownerId, url.toString());
-        if (existing.isPresent() && !expired(existing.get())) {
+        if (existing.isPresent() && !existing.get().isExpired()) {
             return existing.get();
         }
         existing.ifPresent(expired -> {
@@ -60,7 +60,7 @@ public class ResourceDraftService {
     @Transactional(readOnly = true)
     public ResourceDraft get(String id, String ownerId) {
         return drafts.findByIdAndOwnerId(id, ownerId)
-                .filter(draft -> !expired(draft))
+                .filter(draft -> !draft.isExpired())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found or expired"));
     }
 
@@ -72,9 +72,5 @@ public class ResourceDraftService {
     @Transactional
     public void discard(String id, String ownerId) {
         drafts.delete(get(id, ownerId));
-    }
-
-    static boolean expired(ResourceDraft draft) {
-        return draft.getCreatedAt().isBefore(Instant.now().minus(LIFETIME));
     }
 }

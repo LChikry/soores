@@ -61,7 +61,7 @@ public class ResourceService {
     public Resource create(CreateResourceRequest request, String contributorId) {
         // Only the draft's owner can publish it; anyone else gets the same 404 as for a missing draft.
         ResourceDraft draft = drafts.findByIdAndOwnerId(request.draftId(), contributorId)
-                .filter(d -> !ResourceDraftService.expired(d))
+                .filter(d -> !d.isExpired())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found or expired"));
         resources.findByNormalizedUrl(draft.getNormalizedUrl()).ifPresent(existing -> {
             throw new AlreadyAResourceException(existing.getId()); // someone published the same link meanwhile
@@ -73,9 +73,13 @@ public class ResourceService {
         if (!hasText(title)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A title is required: none could be fetched");
         }
-        // null keeps the fetched description; an empty one removes it.
-        String description = request.description() == null ? draft.getDescription()
-                : hasText(request.description()) ? request.description().trim() : null;
+        // For each fetched value: null keeps it, "" removes it, anything else replaces it.
+        String description = confirmed(request.description(), draft.getDescription());
+        String instructors = confirmed(request.instructors(), draft.getInstructors());
+        Language language = request.languageCode() == null ? draft.getLanguage()
+                : !hasText(request.languageCode()) ? null
+                : languages.findByCode(request.languageCode().trim().toLowerCase())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown language code"));
         ResourceType type = types.findByNameIgnoreCase(request.resourceType().trim())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown resource type"));
         Provider provider = hasText(request.providerName()) ? findOrCreateProvider(request.providerName().trim()) : draft.getProvider();
@@ -93,9 +97,9 @@ public class ResourceService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown prerequisite resource id");
         }
 
-        Resource resource = resources.save(new Resource(draft, title, description, provider, type,
-                duration, contributorId, request.subjectId(), request.entryLevel(), request.exitLevel(),
-                request.materialPurpose(), subtitles, prerequisites));
+        ConfirmedMetadata metadata = new ConfirmedMetadata(title, description, instructors, language, provider, type, duration);
+        Resource resource = resources.save(new Resource(draft, metadata, contributorId, request.subjectId(),
+                request.entryLevel(), request.exitLevel(), request.materialPurpose(), subtitles, prerequisites));
         drafts.delete(draft); // a draft is deleted once it is submitted
         return resource;
         // An unknown subjectId is refused by the database's foreign key: ErrorHandler answers 400.
@@ -103,6 +107,11 @@ public class ResourceService {
 
     private Provider findOrCreateProvider(String name) {
         return providers.findByNameIgnoreCase(name).orElseGet(() -> providers.save(new Provider(name)));
+    }
+
+    private static String confirmed(String sent, String fetched) {
+        if (sent == null) return fetched;
+        return hasText(sent) ? sent.trim() : null;
     }
 
     private static boolean hasText(String value) {

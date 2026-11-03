@@ -228,6 +228,9 @@
     "draftGone": "This draft no longer exists: drafts are kept for 24 hours, and a published draft is removed.",
     "backToNew": "Add another link",
     "exitBelowEntry": "Must be at or above the starting level.",
-    "wholeMinutes": "Whole minutes, e.g. 90."
+    "wholeMinutes": "Whole minutes, e.g. 90.",
+    "fieldInstructors": "Instructors or authors",
+    "fieldLanguage": "Language",
+    "noLanguage": "Not given"
   }
 }

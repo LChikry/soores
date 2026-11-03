@@ -6,7 +6,6 @@ import com.soores.shared.TooManyRequestsException;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
-import io.github.bucket4j.EstimationProbe;
 import java.time.Duration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
@@ -31,18 +30,9 @@ class AttemptLimiter {
         }
     }
 
-    // Refuses when the limit is reached, without counting this attempt (failures are counted after the fact).
-    void check(String key, RateLimits.Limit limit) {
-        Bucket bucket = buckets.getIfPresent(key);
-        if (bucket == null) return;
-        EstimationProbe probe = bucket.estimateAbilityToConsume(1);
-        if (!probe.canBeConsumed()) {
-            throw new TooManyRequestsException(Duration.ofNanos(probe.getNanosToWaitForRefill()));
-        }
-    }
-
-    void recordFailure(String key, RateLimits.Limit limit) {
-        bucket(key, limit).tryConsume(1);
+    // Returns an attempt counted by take(), e.g. once a sign-in turned out to be right.
+    void giveBack(String key, RateLimits.Limit limit) {
+        bucket(key, limit).addTokens(1); // never above the capacity
     }
 
     private Bucket bucket(String key, RateLimits.Limit limit) {

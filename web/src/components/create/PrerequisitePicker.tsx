@@ -14,7 +14,7 @@ import { listResourcesOptions } from '@/lib/api/generated/@tanstack/react-query.
 
 export type PickedResource = { id: string; title: string };
 
-const MAX_PREREQUISITES = 10;
+const MAX_PREREQUISITES = 10; // the server's limit too (@Size on CreateResourceRequest.prerequisiteIds)
 
 export function PrerequisitePicker({
   value,

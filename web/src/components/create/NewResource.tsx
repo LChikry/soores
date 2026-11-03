@@ -52,7 +52,7 @@ export function NewResource({ lang, messages }: { lang: Locale; messages: NewRes
         router.push(`/${lang}/resources/new/${data.id}`);
         return;
       }
-      const problem = asProblem(error) as { resourceId?: string; detail?: string };
+      const problem = asProblem(error);
       if (response?.status === 409 && problem.resourceId) {
         setExistingId(problem.resourceId);
       } else if (response?.status === 400) {
@@ -104,8 +104,12 @@ function MyDrafts({ lang, messages: m }: { lang: Locale; messages: Messages['new
   const time = new Intl.DateTimeFormat(lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
   const discard = async (id: string) => {
-    await discardResourceDraft({ path: { id } });
-    await queryClient.invalidateQueries({ queryKey: listMyResourceDraftsQueryKey() });
+    try {
+      await discardResourceDraft({ path: { id } });
+    } finally {
+      // Gone or not, show the list as the server has it now.
+      await queryClient.invalidateQueries({ queryKey: listMyResourceDraftsQueryKey() });
+    }
   };
 
   return (

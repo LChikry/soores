@@ -602,6 +602,16 @@
             "type" : "string",
             "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
           },
+          "instructors" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "languageCode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
           "materialPurpose" : {
             "type" : "string",
             "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
@@ -610,7 +620,9 @@
             "type" : "array",
             "items" : {
               "type" : "string"
-            }
+            },
+            "maxItems" : 10,
+            "minItems" : 0
           },
           "providerName" : {
             "type" : "string",
