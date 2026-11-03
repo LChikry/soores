@@ -1,5 +1,6 @@
 package com.soores.catalog.internal;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -20,6 +21,7 @@ public class SubjectController {
     }
 
     @GetMapping
+    @Operation(operationId = "listSubjects")
     public List<SubjectResponse> list() {
         return service.findAll().stream()
                 .map(s -> new SubjectResponse(s.getId(), s.getName()))
@@ -27,6 +29,7 @@ public class SubjectController {
     }
 
     @PostMapping
+    @Operation(operationId = "createSubject")
     @ResponseStatus(HttpStatus.CREATED)
     public SubjectResponse create(@Valid @RequestBody CreateSubjectRequest request) {
         Subject s = service.create(request.name());

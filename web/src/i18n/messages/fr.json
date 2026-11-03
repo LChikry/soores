@@ -64,7 +64,8 @@
     "reviewsLabel": "Avis : {count}",
     "durationLabel": "Durée estimée : {duration}",
     "itemCount": "{count} éléments",
-    "by": "Ajouté par {name}"
+    "by": "Ajouté par {name}",
+    "deletedAccount": "Compte supprimé"
   },
   "duration": {
     "days": "{value} j",
@@ -98,5 +99,13 @@
     "title": "Page introuvable",
     "body": "Cette page n'existe pas ou a été déplacée.",
     "back": "Retour à Explorer"
+  },
+  "feed": {
+    "loadMore": "Afficher plus",
+    "loading": "Chargement…",
+    "end": "Vous avez tout vu.",
+    "error": "Impossible d'en charger plus.",
+    "retry": "Réessayer",
+    "empty": "Rien pour l'instant."
   }
 }

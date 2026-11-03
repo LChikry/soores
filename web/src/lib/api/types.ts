@@ -1,44 +1,19 @@
-// Proposed shape of the API's content card DTO (to mirror in Spring Boot).
+// Names the components use for the generated API types (./generated, from the server's OpenAPI description).
 
-export type ContentType = 'resource' | 'guide' | 'path';
-export type Level = 0 | 1 | 2 | 3 | 4; // Newcomer … Expert
-export type ExitLevel = Exclude<Level, 0>; // exit is never Newcomer
-export type ResourceType =
-  | 'course'
-  | 'article'
-  | 'playlist'
-  | 'podcast'
-  | 'panel talk'
-  | 'tutorial'
-  | 'exercise';
+import type { ContentCard, ContentPage, Contributor, Ref } from './generated';
 
-export interface Ref {
-  id: string;
-  name: string;
-}
+export type { ContentCard, ContentPage, Contributor, Ref };
+export type ContentType = ContentCard['type'];
+export type EntryLevel = ContentCard['entryLevel'];
+export type ExitLevel = ContentCard['exitLevel'];
 
-export interface ContributorSummary {
-  id: string;
-  username: string;
-  displayName: string;
-  avatarUrl: string | null;
-}
+/** Cards per request, on the server and in the browser (the API allows up to 50). Divisible by 1, 2, 3 and 4 columns. */
+export const PAGE_SIZE = 24;
 
-export interface ContentCard {
-  id: string; // ULID
-  type: ContentType;
-  title: string;
-  thumbnailUrl: string | null;
-  subject: Ref;
-  entryLevel: Level;
-  exitLevel: ExitLevel;
-  resourceType: ResourceType | null; // null for paths
-  host: Ref | null; // null for paths
-  itemCount: number | null; // paths only
-  estimatedDurationSeconds: number;
-  rankingScore: number;
-  reviewCount: number;
-  contentLanguage: string; // ISO 639-1
-  contributor: ContributorSummary;
-  createdAt: string; // ISO 8601, UTC
+/** The resource types seeded in V2__resources.sql; the API sends them as plain strings. */
+export const resourceTypes = ['course', 'article', 'playlist', 'podcast', 'panel talk', 'tutorial', 'exercise'] as const;
+export type ResourceType = (typeof resourceTypes)[number];
+
+export function isResourceType(value: string | undefined): value is ResourceType {
+  return (resourceTypes as readonly (string | undefined)[]).includes(value);
 }

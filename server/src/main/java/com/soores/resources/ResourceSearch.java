@@ -10,7 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ResourceSearch {
     public record Result(String id, String url, String title, String description, String thumbnailUrl,
-                         String host, String resourceType, Instant createdAt) {}
+                         String hostId, String host, String resourceType, String languageCode,
+                         Integer estimatedDurationMinutes, EntryLevel entryLevel, ExitLevel exitLevel,
+                         String subjectId, String contributorId, Instant createdAt) {}
 
     private final ResourceService resources;
 
@@ -21,7 +23,9 @@ public class ResourceSearch {
     @Transactional(readOnly = true)
     public CursorPage<Result> search(String query, String cursor, int limit) {
         return resources.list(query, cursor, limit).map(r -> new Result(r.getId(), r.getNormalizedUrl(), r.getTitle(),
-                r.getDescription(), r.getThumbnailUrl(), r.getHost().getName(), r.getResourceType().getName(),
+                r.getDescription(), r.getThumbnailUrl(), r.getHost().getId(), r.getHost().getName(),
+                r.getResourceType().getName(), r.getLanguage() == null ? null : r.getLanguage().getCode(),
+                r.getEstimatedDuration(), r.getEntryLevel(), r.getExitLevel(), r.getSubjectId(), r.getContributorId(),
                 r.getCreatedAt()));
     }
 }

@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { ContentGrid } from '@/components/content/ContentGrid';
+import { ContentFeed } from '@/components/content/ContentFeed';
 import { ContentGridSkeleton } from '@/components/content/ContentGridSkeleton';
+import { pickCardMessages } from '@/components/content/messages';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Locale } from '@/i18n/config';
 import { getDictionary, type Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
 import { getLocale } from '@/i18n/params';
-import { searchContents } from '@/lib/api/contents';
+import { getContentsPage } from '@/lib/api/contents';
 
 // Search: the page shell (top bar, rail, skeleton) is prerendered; the results
 // depend on ?q=, which only exists per request, so they stream in afterwards.
@@ -55,15 +56,16 @@ async function SearchResults({
     );
   }
 
-  const items = await searchContents(query);
+  const firstPage = await getContentsPage(query);
 
   return (
     <>
       <h1 dir="auto" className="mb-4 px-2 text-lg font-semibold">
         {interpolate(dict.search.resultsFor, { query })}
       </h1>
-      {items.length > 0 ? (
-        <ContentGrid items={items} lang={lang} dict={dict} />
+      {firstPage.items.length > 0 ? (
+        // key: a new query is a new list, not more pages of the old one.
+        <ContentFeed key={query} initialPage={firstPage} query={query} lang={lang} dict={pickCardMessages(dict)} />
       ) : (
         <p className="px-2 py-12 text-muted-foreground">
           {interpolate(dict.search.noResults, { query })}

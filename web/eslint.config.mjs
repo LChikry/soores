@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated from openapi.json by `pnpm api:ts`: fixed by regenerating, not by hand.
+    "src/lib/api/generated/**",
   ]),
 ]);
 

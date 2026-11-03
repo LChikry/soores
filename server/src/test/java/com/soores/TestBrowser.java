@@ -1,0 +1,67 @@
+package com.soores;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+// Keeps cookies between requests and echoes the CSRF cookie in a header, like the web client does.
+class TestBrowser {
+    final Map<String, String> cookies = new HashMap<>();
+    final Map<String, String> headers = new HashMap<>(); // sent with every request, e.g. X-Forwarded-For
+    final HttpClient http = HttpClient.newHttpClient();
+    final int port;
+    boolean sendCsrfHeader = true;
+
+    TestBrowser(int port) throws IOException, InterruptedException {
+        this.port = port;
+        get("/api/v1/resources"); // the first visit hands out the XSRF-TOKEN cookie
+    }
+
+    static JsonNode json(HttpResponse<String> response) {
+        return JsonMapper.builder().build().readTree(response.body());
+    }
+
+    HttpResponse<String> get(String path) throws IOException, InterruptedException {
+        return send("GET", path, null);
+    }
+
+    HttpResponse<String> post(String path, String body) throws IOException, InterruptedException {
+        return send("POST", path, body);
+    }
+
+    HttpResponse<String> delete(String path) throws IOException, InterruptedException {
+        return send("DELETE", path, null);
+    }
+
+    private HttpResponse<String> send(String method, String path, String body) throws IOException, InterruptedException {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
+        if (body != null) request.header("Content-Type", "application/json");
+        headers.forEach(request::header);
+        if (!cookies.isEmpty()) {
+            request.header("Cookie", cookies.entrySet().stream()
+                    .map(c -> c.getKey() + "=" + c.getValue())
+                    .collect(Collectors.joining("; ")));
+        }
+        if (sendCsrfHeader && cookies.containsKey("XSRF-TOKEN")) {
+            request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN"));
+        }
+        HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        for (String header : response.headers().allValues("Set-Cookie")) {
+            String[] nameAndValue = header.split(";")[0].split("=", 2);
+            if (nameAndValue[1].isEmpty() || header.contains("Max-Age=0")) {
+                cookies.remove(nameAndValue[0]);
+            } else {
+                cookies.put(nameAndValue[0], nameAndValue[1]);
+            }
+        }
+        return response;
+    }
+}
