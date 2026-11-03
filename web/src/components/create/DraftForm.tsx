@@ -122,7 +122,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
         body: {
           ...values,
           draftId: draft.id,
-          description: values.description?.trim() || undefined,
+          description: values.description?.trim() ?? '', // '' removes the fetched description
           providerName: values.providerName?.trim() || undefined,
           estimatedDurationMinutes: values.estimatedDurationMinutes ? Number(values.estimatedDurationMinutes) : undefined,
           prerequisiteIds: prerequisites.map((resource) => resource.id),

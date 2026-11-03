@@ -17,7 +17,7 @@ public record CreateResourceRequest(
         @NotNull MaterialPurpose materialPurpose,
         @NotBlank String resourceType,           // e.g. "course", "article"
         @Size(max = 500) String title,           // optional: overrides the fetched title
-        String description,                      // optional: overrides the fetched description
+        String description,                      // optional: overrides the fetched one; "" removes it
         @Size(max = 255) String providerName,    // optional, e.g. "MIT"
         @Positive Integer estimatedDurationMinutes,
         List<String> subtitleLanguageCodes,      // e.g. ["en", "fr"]
