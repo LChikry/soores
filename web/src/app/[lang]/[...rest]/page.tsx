@@ -16,6 +16,11 @@ export async function generateStaticParams() {
   return [{ rest: ['not-found'] }];
 }
 
+// This route only ever answers 404, so there is no page to show instantly:
+// without this, the instant-navigation check in development reports that the
+// segment "could not render" (notFound() is its only output).
+export const instant = false;
+
 export default function CatchAllPage() {
   notFound();
 }

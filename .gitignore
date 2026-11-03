@@ -1,0 +1,3 @@
+# Root workspace (pnpm). Each app has its own .gitignore too.
+node_modules/
+.DS_Store

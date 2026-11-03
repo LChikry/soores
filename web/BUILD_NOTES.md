@@ -4,15 +4,7 @@ Written by Claude (AI assistant) on 2026-10-16 from the brief in `Claude outputs
 
 ## Install and run
 
-Node.js 20.9 or later (built with Node 22.21, npm 10.9).
-
-```bash
-cd web
-npm install
-npm run dev                  # http://localhost:3000, redirects to /en, /fr or /ar
-npm run lint
-npm run build && npm start   # production build, the one to test
-```
+Node.js 20.9 or later, pnpm through Corepack (the version is pinned in `package.json`). Commands: see [README.md](README.md).
 
 ## Folder map
 
