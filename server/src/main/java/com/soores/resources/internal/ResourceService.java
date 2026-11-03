@@ -59,11 +59,13 @@ public class ResourceService {
 
     @Transactional
     public Resource create(CreateResourceRequest request, String contributorId) {
-        ResourceDraft draft = drafts.findById(request.draftId())
+        // Only the draft's owner can publish it; anyone else gets the same 404 as for a missing draft.
+        ResourceDraft draft = drafts.findByIdAndOwnerId(request.draftId(), contributorId)
+                .filter(d -> !ResourceDraftService.expired(d))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found or expired"));
-        if (resources.existsByNormalizedUrl(draft.getNormalizedUrl())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This link is already a resource");
-        }
+        resources.findByNormalizedUrl(draft.getNormalizedUrl()).ifPresent(existing -> {
+            throw new AlreadyAResourceException(existing.getId()); // someone published the same link meanwhile
+        });
         if (request.exitLevel().rank() < request.entryLevel().rank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The exit level can't be below the entry level");
         }
