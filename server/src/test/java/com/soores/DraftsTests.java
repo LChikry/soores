@@ -12,9 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import tools.jackson.databind.JsonNode;
 
@@ -28,6 +30,9 @@ class DraftsTests {
 
     @LocalServerPort
     int port;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private TestBrowser owner;
     private TestBrowser other;
@@ -68,6 +73,17 @@ class DraftsTests {
         assertThat(json(owner.post("/api/v1/resources-drafts", link)).get("id").asString()).isEqualTo(first);
         assertThat(json(other.post("/api/v1/resources-drafts", link)).get("id").asString())
                 .as("another user gets a draft of their own").isNotEqualTo(first);
+    }
+
+    @Test
+    void pastingALinkWhoseDraftExpiredStartsANewDraft() throws Exception {
+        String link = url();
+        String first = json(owner.post("/api/v1/resources-drafts", link)).get("id").asString();
+        jdbc.update("UPDATE resource_drafts SET created_at = now() - interval '25 hours' WHERE draft_id = ?", first);
+
+        HttpResponse<String> again = owner.post("/api/v1/resources-drafts", link);
+        assertThat(again.statusCode()).isEqualTo(201);
+        assertThat(json(again).get("id").asString()).isNotEqualTo(first);
     }
 
     @Test

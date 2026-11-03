@@ -43,7 +43,10 @@ public class ResourceDraftService {
         if (existing.isPresent() && !expired(existing.get())) {
             return existing.get();
         }
-        existing.ifPresent(drafts::delete);
+        existing.ifPresent(expired -> {
+            drafts.delete(expired);
+            drafts.flush(); // Hibernate inserts before it deletes: without this, the new row hits the unique index
+        });
 
         Metadata metadata = fetcher.fetch(url);
         String hostName = UrlNormalizer.hostName(url);

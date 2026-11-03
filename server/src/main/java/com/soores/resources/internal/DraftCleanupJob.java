@@ -1,7 +1,6 @@
 package com.soores.resources.internal;
 
 import java.time.Instant;
-import java.time.temporal.ChronoUnit;
 import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -20,6 +19,6 @@ public class DraftCleanupJob {
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.HOURS)
     @Transactional
     public void deleteExpiredDrafts() {
-        drafts.deleteByCreatedAtBefore(Instant.now().minus(24, ChronoUnit.HOURS));
+        drafts.deleteByCreatedAtBefore(Instant.now().minus(ResourceDraftService.LIFETIME));
     }
 }

@@ -73,7 +73,9 @@ public class ResourceService {
         if (!hasText(title)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A title is required: none could be fetched");
         }
-        String description = hasText(request.description()) ? request.description().trim() : draft.getDescription();
+        // null keeps the fetched description; an empty one removes it.
+        String description = request.description() == null ? draft.getDescription()
+                : hasText(request.description()) ? request.description().trim() : null;
         ResourceType type = types.findByNameIgnoreCase(request.resourceType().trim())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown resource type"));
         Provider provider = hasText(request.providerName()) ? findOrCreateProvider(request.providerName().trim()) : draft.getProvider();
