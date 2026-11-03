@@ -1,0 +1,76 @@
+package com.soores.iam.internal;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class UserService implements UserDetailsService {
+
+    private static final int BCRYPT_MAX_BYTES = 72; // BCrypt refuses longer input, and é or ع take 2 bytes
+
+    private final UserRepository users;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder) {
+        this.users = users;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public User signUp(SignUpRequest request) {
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This password is too long");
+        }
+        String email = normalizeEmail(request.email());
+        if (users.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This email is already registered");
+        }
+        if (users.existsByUsernameIgnoreCase(request.username())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This username is already taken");
+        }
+        try {
+            return users.saveAndFlush(new User(request.username(), request.firstName().trim(),
+                    trimToNull(request.middleName()), trimToNull(request.lastName()),
+                    email, passwordEncoder.encode(request.password())));
+        } catch (DataIntegrityViolationException e) {
+            // Two sign-ups at the same moment: both passed the checks above, the unique constraints caught the second.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This email or username is already taken");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public User get(String id) {
+        return users.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "This account no longer exists"));
+    }
+
+    // Spring Security calls this during sign-in. "Username" here means whatever the user signs in with: their email.
+    // The id becomes the principal's name, so CurrentUser.id() can return it without a database read.
+    @Override
+    @Transactional(readOnly = true)
+    public UserDetails loadUserByUsername(String email) {
+        User user = users.findByEmail(normalizeEmail(email))
+                .orElseThrow(() -> new UsernameNotFoundException("No account with this email"));
+        return org.springframework.security.core.userdetails.User.withUsername(user.getId())
+                .password(user.getPasswordHash())
+                .roles(user.getRole().name())
+                .build();
+    }
+
+    private static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static String trimToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+}

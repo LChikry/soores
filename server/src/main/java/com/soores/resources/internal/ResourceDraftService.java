@@ -1,6 +1,7 @@
 package com.soores.resources.internal;
 
-import com.soores.resources.internal.metadata.OpenGraphFetcher;
+import com.soores.resources.internal.metadata.Metadata;
+import com.soores.resources.internal.metadata.MetadataFetchers;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -14,10 +15,10 @@ public class ResourceDraftService {
     private final ResourceRepository resources;
     private final HostRepository hosts;
     private final LanguageRepository languages;
-    private final OpenGraphFetcher fetcher;
+    private final MetadataFetchers fetcher;
 
     public ResourceDraftService(ResourceDraftRepository drafts, ResourceRepository resources,
-                                HostRepository hosts, LanguageRepository languages, OpenGraphFetcher fetcher) {
+                                HostRepository hosts, LanguageRepository languages, MetadataFetchers fetcher) {
         this.drafts = drafts;
         this.resources = resources;
         this.hosts = hosts;
@@ -32,7 +33,7 @@ public class ResourceDraftService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "This link is already a resource: " + existing.getId());
         });
-        OpenGraphFetcher.Metadata metadata = fetcher.fetch(url);
+        Metadata metadata = fetcher.fetch(url);
         String hostName = UrlNormalizer.hostName(url);
         Host host = hosts.findByName(hostName).orElseGet(() -> hosts.save(new Host(hostName)));
         Language language = metadata.languageCode() == null ? null

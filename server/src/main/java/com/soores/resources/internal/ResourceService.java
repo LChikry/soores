@@ -54,7 +54,7 @@ public class ResourceService {
     }
 
     @Transactional
-    public Resource create(CreateResourceRequest request) {
+    public Resource create(CreateResourceRequest request, String contributorId) {
         ResourceDraft draft = drafts.findById(request.draftId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Draft not found or expired"));
         if (resources.existsByNormalizedUrl(draft.getNormalizedUrl())) {
@@ -71,6 +71,7 @@ public class ResourceService {
         ResourceType type = types.findByNameIgnoreCase(request.resourceType().trim())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown resource type"));
         Provider provider = hasText(request.providerName()) ? findOrCreateProvider(request.providerName().trim()) : draft.getProvider();
+        Integer duration = request.estimatedDurationMinutes() != null ? request.estimatedDurationMinutes() : draft.getEstimatedDuration();
 
         Set<String> codes = new HashSet<>();
         for (String code : orEmpty(request.subtitleLanguageCodes())) codes.add(code.trim().toLowerCase());
@@ -85,7 +86,7 @@ public class ResourceService {
         }
 
         Resource resource = resources.save(new Resource(draft, title, description, provider, type,
-                request.estimatedDurationMinutes(), request.subjectId(), request.entryLevel(), request.exitLevel(),
+                duration, contributorId, request.subjectId(), request.entryLevel(), request.exitLevel(),
                 request.materialPurpose(), subtitles, prerequisites));
         drafts.delete(draft); // a draft is deleted once it is submitted
         return resource;

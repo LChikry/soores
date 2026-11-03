@@ -1,66 +1,46 @@
 package com.soores.resources.internal.metadata;
 
 import java.io.IOException;
-import java.net.Inet6Address;
-import java.net.InetAddress;
 import java.net.URI;
-import java.net.UnknownHostException;
 import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.Optional;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.springframework.http.HttpStatus;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 
 // Reads a page's Open Graph tags (<meta property="og:title" ...>).
-// YouTube, Coursera and most blogs publish these, so one fetcher covers them for Release 1.
+// Coursera and most blogs publish these, so this is the fallback for every host without its own fetcher.
 @Component
-public class OpenGraphFetcher {
+@Order(3)
+public class OpenGraphFetcher implements MetadataFetcher {
 
-    public record Metadata(String title, String description, String thumbnailUrl, String instructors,
-                           String languageCode, Instant lastUpdateAt, boolean reachable) {
-
-        static Metadata unreachable() {
-            return new Metadata(null, null, null, null, null, null, false);
-        }
+    @Override
+    public boolean supports(URI url) {
+        return true;
     }
 
-    public Metadata fetch(URI url) {
-        requirePublicAddress(url); // SSRF protection
+    @Override
+    public Optional<Metadata> fetch(URI url) {
         try {
             Document page = Jsoup.connect(url.toString())
                     .userAgent("SOORES metadata fetcher")
                     .timeout(5000)
                     .get();
-            return new Metadata(
-                    cut(meta(page, "og:title", page.title()), 500),
+            return Optional.of(new Metadata(
+                    meta(page, "og:title", page.title()),
                     meta(page, "og:description", meta(page, "description", null)),
-                    cut(meta(page, "og:image", null), 2048),
-                    cut(meta(page, "author", null), 500),
+                    meta(page, "og:image", null),
+                    meta(page, "author", null),
                     language(page),
+                    null,
                     modified(page),
-                    true);
+                    true));
         } catch (IOException e) {
-            return Metadata.unreachable(); // still saved as a draft; the user fills in the details
+            return Optional.of(Metadata.unreachable()); // still saved as a draft; the user fills in the details
         }
-    }
-
-    // SSRF: users submit URLs that OUR server opens. Refuse any address inside our own network.
-    private static void requirePublicAddress(URI url) {
-        try {
-            for (InetAddress address : InetAddress.getAllByName(url.getHost())) {
-                boolean ipv6Private = address instanceof Inet6Address && (address.getAddress()[0] & 0xfe) == 0xfc;
-                if (address.isLoopbackAddress() || address.isSiteLocalAddress() || address.isLinkLocalAddress()
-                        || address.isAnyLocalAddress() || ipv6Private) {
-                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link points to a private address");
-                }
-            }
-        } catch (UnknownHostException e) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This website could not be found");
-        }
-        // Release 1 limit: redirects are followed without re-checking each hop.
     }
 
     private static String meta(Document page, String key, String fallback) {
@@ -71,8 +51,7 @@ public class OpenGraphFetcher {
 
     private static String language(Document page) {
         Element html = page.selectFirst("html");
-        String lang = html == null ? "" : html.attr("lang"); // e.g. "en-US"
-        return lang.isBlank() ? null : lang.split("-")[0].toLowerCase();
+        return html == null ? null : Metadata.baseLanguage(html.attr("lang")); // e.g. "en-US"
     }
 
     private static Instant modified(Document page) {
@@ -82,10 +61,6 @@ public class OpenGraphFetcher {
         } catch (RuntimeException e) {
             return null;
         }
-    }
-
-    private static String cut(String value, int max) {
-        return value == null || value.length() <= max ? value : value.substring(0, max);
     }
 
     private static String blankToNull(String value) {

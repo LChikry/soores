@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: soores
+  jpa:
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; the app only checks that the entities match it
+  mvc:
+    problemdetails:
+      enabled: true
+  session:
+    timeout: 7d # signed out after 7 days without a request
+    jdbc:
+      initialize-schema: never # the tables come from V4__sessions.sql
+
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SOORES_COOKIE_SECURE:false} # set to true in deployment, where traffic is HTTPS
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    csrf:
+      enabled: true # lets "Try it out" send the CSRF header
+
+# Secrets and per-environment values come from the environment (NFR-SEC-06).
+soores:
+  cors:
+    allowed-origins: ${SOORES_CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  youtube:
+    api-key: ${SOORES_YOUTUBE_API_KEY:} # optional: without it YouTube links use oEmbed

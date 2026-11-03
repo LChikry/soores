@@ -1,6 +1,6 @@
 package com.soores.resources.internal;
 
-import com.soores.resources.internal.metadata.OpenGraphFetcher;
+import com.soores.resources.internal.metadata.Metadata;
 import com.soores.shared.Ulid;
 import jakarta.persistence.*;
 import java.time.Instant;
@@ -48,7 +48,7 @@ public class ResourceDraft {
 
     protected ResourceDraft() {}  // JPA needs an empty constructor
 
-    public ResourceDraft(String normalizedUrl, Host host, Language language, OpenGraphFetcher.Metadata metadata) {
+    public ResourceDraft(String normalizedUrl, Host host, Language language, Metadata metadata) {
         this.id = Ulid.next();
         this.normalizedUrl = normalizedUrl;
         this.title = metadata.title();
@@ -57,6 +57,7 @@ public class ResourceDraft {
         this.instructors = metadata.instructors();
         this.host = host;
         this.language = language;
+        this.estimatedDuration = metadata.estimatedDurationMinutes();
         this.lastUpdateAt = metadata.lastUpdateAt();
         this.urlCheckedAt = Instant.now();
         this.urlValid = metadata.reachable();
