@@ -80,7 +80,7 @@ export function NavRailView({
         })}
         <li>
           {/* Sign in, or the account menu once the browser knows who is signed in. */}
-          <AccountItem lang={lang} labels={labels} side={side} />
+          <AccountItem lang={lang} labels={labels} side={side} pathname={pathname} />
         </li>
         <li className="md:hidden">
           <DropdownMenu>
