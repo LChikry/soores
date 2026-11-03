@@ -10,9 +10,11 @@ import { hueStyle } from '@/lib/format/hue';
 export function ContributorAvatar({
   contributor,
   locale,
+  className = 'size-10 text-sm',
 }: {
-  contributor: Contributor | undefined; // undefined once the account is deleted
+  contributor: Pick<Contributor, 'id' | 'displayName'> | undefined; // undefined once the account is deleted
   locale: Locale;
+  className?: string; // size and text size
 }) {
   const id = contributor?.id ?? 'deleted';
   return (
@@ -20,10 +22,10 @@ export function ContributorAvatar({
     // inherits its color, because its own bg-muted would otherwise win.
     <Avatar
       aria-hidden
-      className="avatar-tint size-10 after:hidden"
+      className={`avatar-tint after:hidden ${className}`}
       style={hueStyle(id)}
     >
-      <AvatarFallback className="bg-transparent text-sm font-semibold text-current">
+      <AvatarFallback className="bg-transparent font-semibold text-current">
         {contributor ? getInitials(contributor.displayName ?? '', locale) : '?'}
       </AvatarFallback>
     </Avatar>

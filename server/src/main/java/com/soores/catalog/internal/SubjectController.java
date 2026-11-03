@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/subjects")
 public class SubjectController {
     record SubjectResponse(String id, String name) {}
-    record CreateSubjectRequest(@NotBlank @Size(max = 100) String name) {}
+    record CreateSubjectRequest(@NotBlank @Size(min = 1, max = 100) String name) {}
 
     private final SubjectService service;
 

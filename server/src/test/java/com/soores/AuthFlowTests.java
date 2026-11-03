@@ -27,17 +27,14 @@ class AuthFlowTests {
     int port;
 
     @Test
-    void signUpSignInSignOut() throws Exception {
+    void signUpSignsInThenSignOutAndSignInAgain() throws Exception {
         TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
 
         HttpResponse<String> signUp = browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
         assertThat(signUp.statusCode()).isEqualTo(201);
         assertThat(signUp.body()).doesNotContainIgnoringCase("password");
-        assertThat(browser.cookies).doesNotContainKey("SESSION"); // sign-up doesn't sign in
-        assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(401);
-
-        assertThat(browser.post("/api/v1/sessions", signInJson(email, "correct-horse")).statusCode()).isEqualTo(201);
+        assertThat(browser.cookies).containsKey("SESSION"); // signed in right away
         HttpResponse<String> me = browser.get("/api/v1/users/me");
         assertThat(me.statusCode()).isEqualTo(200);
         assertThat(json(me).get("email").asString()).isEqualTo(email);
@@ -51,6 +48,21 @@ class AuthFlowTests {
         // Replaying the old cookie must not work: the session is gone from the database too.
         browser.cookies.put("SESSION", oldSession);
         assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(401);
+        browser.cookies.remove("SESSION");
+
+        assertThat(browser.post("/api/v1/sessions", signInJson(email, "correct-horse")).statusCode()).isEqualTo(201);
+        assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void signingUpWhileSignedInReplacesTheSessionId() throws Exception {
+        TestBrowser browser = new TestBrowser(port);
+        browser.post("/api/v1/users", signUpJson(uniqueEmail(), "correct-horse"));
+        String first = browser.cookies.get("SESSION");
+
+        browser.post("/api/v1/users", signUpJson(uniqueEmail(), "correct-horse"));
+
+        assertThat(browser.cookies.get("SESSION")).isNotEqualTo(first);
     }
 
     @Test
@@ -58,6 +70,7 @@ class AuthFlowTests {
         TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
+        browser.cookies.remove("SESSION");
 
         browser.post("/api/v1/sessions", signInJson(email, "correct-horse"));
         String first = browser.cookies.get("SESSION");
@@ -87,7 +100,41 @@ class AuthFlowTests {
         assertThat(wrongPassword.statusCode()).isEqualTo(401);
         assertThat(unknownEmail.statusCode()).isEqualTo(401);
         assertThat(json(wrongPassword).get("detail")).isEqualTo(json(unknownEmail).get("detail"));
-        assertThat(browser.cookies).doesNotContainKey("SESSION");
+    }
+
+    @Test
+    void fiveWrongPasswordsLockTheAccountForAWhileFromEveryAddress() throws Exception {
+        String email = uniqueEmail();
+        new TestBrowser(port).post("/api/v1/users", signUpJson(email, "correct-horse"));
+
+        for (int i = 0; i < 5; i++) {
+            assertThat(new TestBrowser(port).post("/api/v1/sessions", signInJson(email, "wrong-" + i)).statusCode())
+                    .isEqualTo(401);
+        }
+        // Even the right password, from a new address: the password isn't checked while the account is locked.
+        HttpResponse<String> locked = new TestBrowser(port).post("/api/v1/sessions", signInJson(email, "correct-horse"));
+        assertThat(locked.statusCode()).isEqualTo(429);
+        assertThat(locked.headers().firstValue("Retry-After")).isPresent();
+        assertThat(json(locked).get("retryAfterSeconds").asInt()).isPositive();
+
+        // Other accounts are not affected.
+        String other = uniqueEmail();
+        new TestBrowser(port).post("/api/v1/users", signUpJson(other, "correct-horse"));
+        assertThat(new TestBrowser(port).post("/api/v1/sessions", signInJson(other, "correct-horse")).statusCode())
+                .isEqualTo(201);
+    }
+
+    @Test
+    void oneAddressCanOnlySignUpSoManyTimes() throws Exception {
+        String address = TestBrowser.randomPublicAddress();
+        for (int i = 0; i < 10; i++) {
+            assertThat(new TestBrowser(port, address).post("/api/v1/users", signUpJson(uniqueEmail(), "correct-horse"))
+                    .statusCode()).isEqualTo(201);
+        }
+        assertThat(new TestBrowser(port, address).post("/api/v1/users", signUpJson(uniqueEmail(), "correct-horse"))
+                .statusCode()).isEqualTo(429);
+        assertThat(new TestBrowser(port).post("/api/v1/users", signUpJson(uniqueEmail(), "correct-horse"))
+                .statusCode()).as("another address").isEqualTo(201);
     }
 
     @Test
@@ -97,10 +144,14 @@ class AuthFlowTests {
         String username = "u" + Ulid.next();
         assertThat(browser.post("/api/v1/users", signUpJson(username, email, "correct-horse")).statusCode()).isEqualTo(201);
 
-        assertThat(browser.post("/api/v1/users", signUpJson("u" + Ulid.next(), email.toUpperCase(), "correct-horse")).statusCode())
-                .isEqualTo(409);
-        assertThat(browser.post("/api/v1/users", signUpJson(username.toLowerCase(), uniqueEmail(), "correct-horse")).statusCode())
-                .isEqualTo(409);
+        HttpResponse<String> takenEmail = browser.post("/api/v1/users",
+                signUpJson("u" + Ulid.next(), email.toUpperCase(), "correct-horse"));
+        assertThat(takenEmail.statusCode()).isEqualTo(409);
+        assertThat(json(takenEmail).get("errors").propertyNames()).containsExactly("email");
+        HttpResponse<String> takenUsername = browser.post("/api/v1/users",
+                signUpJson(username.toLowerCase(), uniqueEmail(), "correct-horse"));
+        assertThat(takenUsername.statusCode()).isEqualTo(409);
+        assertThat(json(takenUsername).get("errors").propertyNames()).containsExactly("username");
     }
 
     @Test
@@ -113,6 +164,10 @@ class AuthFlowTests {
         assertThat(browser.post("/api/v1/users", signUpJson(uniqueEmail(), "é".repeat(40))).statusCode()).isEqualTo(400);
         assertThat(browser.post("/api/v1/users", signUpJson("not-an-email", "correct-horse")).statusCode()).isEqualTo(400);
         assertThat(browser.post("/api/v1/users", signUpJson("a b", uniqueEmail(), "correct-horse")).statusCode()).isEqualTo(400);
+        assertThat(browser.post("/api/v1/users", signUpJson("ab", uniqueEmail(), "correct-horse")).statusCode()).isEqualTo(400);
+        assertThat(browser.post("/api/v1/users", """
+                {"username":"u%s","firstName":"","email":"%s","password":"correct-horse"}
+                """.formatted(Ulid.next(), uniqueEmail())).statusCode()).isEqualTo(400);
     }
 
     @Test
@@ -142,7 +197,6 @@ class AuthFlowTests {
         TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
-        browser.post("/api/v1/sessions", signInJson(email, "correct-horse"));
 
         browser.sendCsrfHeader = false;
         assertThat(browser.post("/api/v1/subjects", "{\"name\":\"x\"}").statusCode()).isEqualTo(403);
@@ -167,8 +221,7 @@ class AuthFlowTests {
 
         TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
-        browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
-        String userId = json(browser.post("/api/v1/sessions", signInJson(email, "correct-horse"))).get("id").asString();
+        String userId = json(browser.post("/api/v1/users", signUpJson(email, "correct-horse"))).get("id").asString();
 
         HttpResponse<String> subject = browser.post("/api/v1/subjects", "{\"name\":\"Subject %s\"}".formatted(Ulid.next()));
         assertThat(subject.statusCode()).isEqualTo(201);

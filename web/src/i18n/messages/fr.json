@@ -12,7 +12,10 @@
     "language": "Langue",
     "theme": "Thème",
     "help": "Aide",
-    "more": "Plus"
+    "more": "Plus",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "signedInAs": "Connecté en tant que {name}"
   },
   "search": {
     "label": "Recherche",
@@ -31,7 +34,13 @@
     "dialogBody": "Vous avez besoin d'un compte pour ajouter des ressources, des guides et des parcours.",
     "signIn": "Se connecter",
     "signUp": "Créer un compte",
-    "cancel": "Plus tard"
+    "cancel": "Plus tard",
+    "menuLabel": "Que voulez-vous ajouter ?",
+    "resource": "Ressource",
+    "resourceHint": "Un lien vers un cours, une vidéo, un article…",
+    "guide": "Guide",
+    "path": "Parcours",
+    "soon": "Bientôt"
   },
   "explore": {
     "heading": "Explorer les ressources d'apprentissage"
@@ -107,5 +116,45 @@
     "error": "Impossible d'en charger plus.",
     "retry": "Réessayer",
     "empty": "Rien pour l'instant."
+  },
+  "auth": {
+    "signInTitle": "Se connecter",
+    "signInIntro": "Bon retour parmi nous.",
+    "signInSubmit": "Se connecter",
+    "signingIn": "Connexion…",
+    "noAccount": "Nouveau sur Soores ?",
+    "toSignUp": "Créer un compte",
+    "signUpTitle": "Créer votre compte",
+    "signUpIntro": "Partagez les ressources qui vous ont aidé à apprendre.",
+    "signUpSubmit": "Créer le compte",
+    "signingUp": "Création du compte…",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "toSignIn": "Se connecter",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères ou plus.",
+    "username": "Nom d'utilisateur",
+    "usernameHint": "3 à 30 lettres, chiffres, points, tirets ou tirets bas.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "optional": "(facultatif)",
+    "wrongCredentials": "E-mail ou mot de passe incorrect.",
+    "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes} min.",
+    "unexpected": "Un problème est survenu. Veuillez réessayer.",
+    "errors": {
+      "required": "Obligatoire.",
+      "tooShort": "Au moins {min} caractères.",
+      "tooLong": "Au plus {max} caractères.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "pattern": "Utilisez 3 à 30 lettres, chiffres, points, tirets ou tirets bas.",
+      "invalid": "Vérifiez ce champ.",
+      "emailTaken": "Cet e-mail est déjà enregistré.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris."
+    }
+  },
+  "error": {
+    "title": "Impossible de charger cette page",
+    "body": "Le serveur redémarre peut-être. Réessayez dans un instant.",
+    "retry": "Réessayer"
   }
 }
