@@ -48,17 +48,24 @@ export const zCreateSubjectRequest = z.object({
 });
 
 export const zDraftResponse = z.object({
+    createdAt: z.iso.datetime(),
     description: z.string().optional(),
     estimatedDurationMinutes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    host: z.string().optional(),
-    id: z.string().optional(),
+    expiresAt: z.iso.datetime(),
+    host: z.string(),
+    id: z.string(),
     instructors: z.string().optional(),
     language: z.string().optional(),
     lastUpdateAt: z.iso.datetime().optional(),
     thumbnailUrl: z.string().optional(),
     title: z.string().optional(),
-    url: z.string().optional(),
-    urlValid: z.boolean().optional()
+    url: z.string(),
+    urlValid: z.boolean()
+});
+
+export const zLanguageResponse = z.object({
+    code: z.string(),
+    name: z.string()
 });
 
 export const zPrerequisiteSummary = z.object({
@@ -156,6 +163,10 @@ export const zCursorPageResourceResponse = z.object({
     nextCursor: z.string().optional()
 });
 
+export const zResourceTypeResponse = z.object({
+    name: z.string()
+});
+
 export const zSignInRequest = z.object({
     email: z.string().min(1).max(255),
     password: z.string().min(1).max(255)
@@ -209,6 +220,16 @@ export const zListContentsQuery = z.object({
  */
 export const zListContentsResponse = zContentPage;
 
+/**
+ * OK
+ */
+export const zListLanguagesResponse = z.array(zLanguageResponse);
+
+/**
+ * OK
+ */
+export const zListResourceTypesResponse = z.array(zResourceTypeResponse);
+
 export const zListResourcesQuery = z.object({
     q: z.string().optional(),
     cursor: z.string().optional(),
@@ -227,12 +248,35 @@ export const zCreateResourceBody = zCreateResourceRequest;
  */
 export const zCreateResourceResponse = zResourceResponse;
 
+/**
+ * OK
+ */
+export const zListMyResourceDraftsResponse = z.array(zDraftResponse);
+
 export const zCreateResourceDraftBody = zCreateDraftRequest;
 
 /**
  * Created
  */
 export const zCreateResourceDraftResponse = zDraftResponse;
+
+export const zDiscardResourceDraftPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zDiscardResourceDraftResponse = z.void();
+
+export const zGetResourceDraftPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetResourceDraftResponse = zDraftResponse;
 
 export const zGetResourcePath = z.object({
     id: z.string()

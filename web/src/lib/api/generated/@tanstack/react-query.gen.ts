@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createResource, createResourceDraft, createSubject, getCurrentUser, getResource, getSubject, getUserProfile, listContents, listResources, listSubjects, type Options, signIn, signOut, signUp } from '../sdk.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, GetCurrentUserData, GetCurrentUserResponse, GetResourceData, GetResourceResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, ListContentsData, ListContentsResponse, ListResourcesData, ListResourcesResponse, ListSubjectsData, ListSubjectsResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse } from '../types.gen';
+import { createResource, createResourceDraft, createSubject, discardResourceDraft, getCurrentUser, getResource, getResourceDraft, getSubject, getUserProfile, listContents, listLanguages, listMyResourceDrafts, listResources, listResourceTypes, listSubjects, type Options, signIn, signOut, signUp } from '../sdk.gen';
+import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, DiscardResourceDraftData, DiscardResourceDraftResponse, GetCurrentUserData, GetCurrentUserResponse, GetResourceData, GetResourceDraftData, GetResourceDraftResponse, GetResourceResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, ListContentsData, ListContentsResponse, ListLanguagesData, ListLanguagesResponse, ListMyResourceDraftsData, ListMyResourceDraftsResponse, ListResourcesData, ListResourcesResponse, ListResourceTypesData, ListResourceTypesResponse, ListSubjectsData, ListSubjectsResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -116,6 +116,39 @@ export const listContentsInfiniteOptions = (options?: Options<ListContentsData>)
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+export const listLanguagesQueryKey = (options?: Options<ListLanguagesData>) => createQueryKey('listLanguages', options);
+
+/**
+ * Languages a resource or its subtitles can be in (ISO 639-1)
+ */
+export const listLanguagesOptions = (options?: Options<ListLanguagesData>) => queryOptions<ListLanguagesResponse, DefaultError, ListLanguagesResponse, ReturnType<typeof listLanguagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listLanguages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listLanguagesQueryKey(options)
+});
+
+export const listResourceTypesQueryKey = (options?: Options<ListResourceTypesData>) => createQueryKey('listResourceTypes', options);
+
+export const listResourceTypesOptions = (options?: Options<ListResourceTypesData>) => queryOptions<ListResourceTypesResponse, DefaultError, ListResourceTypesResponse, ReturnType<typeof listResourceTypesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listResourceTypes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listResourceTypesQueryKey(options)
+});
+
 export const listResourcesQueryKey = (options?: Options<ListResourcesData>) => createQueryKey('listResources', options);
 
 export const listResourcesOptions = (options?: Options<ListResourcesData>) => queryOptions<ListResourcesResponse, DefaultError, ListResourcesResponse, ReturnType<typeof listResourcesQueryKey>>({
@@ -172,6 +205,24 @@ export const createResourceMutation = (options?: Partial<Options<CreateResourceD
     return mutationOptions;
 };
 
+export const listMyResourceDraftsQueryKey = (options?: Options<ListMyResourceDraftsData>) => createQueryKey('listMyResourceDrafts', options);
+
+/**
+ * The signed-in user's unfinished drafts, newest first
+ */
+export const listMyResourceDraftsOptions = (options?: Options<ListMyResourceDraftsData>) => queryOptions<ListMyResourceDraftsResponse, DefaultError, ListMyResourceDraftsResponse, ReturnType<typeof listMyResourceDraftsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMyResourceDrafts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMyResourceDraftsQueryKey(options)
+});
+
 export const createResourceDraftMutation = (options?: Partial<Options<CreateResourceDraftData>>): UseMutationOptions<CreateResourceDraftResponse, DefaultError, Options<CreateResourceDraftData>> => {
     const mutationOptions: UseMutationOptions<CreateResourceDraftResponse, DefaultError, Options<CreateResourceDraftData>> = {
         mutationFn: async (fnOptions) => {
@@ -185,6 +236,35 @@ export const createResourceDraftMutation = (options?: Partial<Options<CreateReso
     };
     return mutationOptions;
 };
+
+export const discardResourceDraftMutation = (options?: Partial<Options<DiscardResourceDraftData>>): UseMutationOptions<DiscardResourceDraftResponse, DefaultError, Options<DiscardResourceDraftData>> => {
+    const mutationOptions: UseMutationOptions<DiscardResourceDraftResponse, DefaultError, Options<DiscardResourceDraftData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await discardResourceDraft({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getResourceDraftQueryKey = (options: Options<GetResourceDraftData>) => createQueryKey('getResourceDraft', options);
+
+export const getResourceDraftOptions = (options: Options<GetResourceDraftData>) => queryOptions<GetResourceDraftResponse, DefaultError, GetResourceDraftResponse, ReturnType<typeof getResourceDraftQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getResourceDraft({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getResourceDraftQueryKey(options)
+});
 
 export const getResourceQueryKey = (options: Options<GetResourceData>) => createQueryKey('getResource', options);
 

@@ -23,6 +23,7 @@ export function zodMessages(messages: ErrorMessages) {
         if (empty) return messages.required;
         return issue.format === 'email' ? messages.email : messages.pattern;
       case 'invalid_type':
+      case 'invalid_value': // an enum: a <select> left on its placeholder
         return empty ? messages.required : messages.invalid;
       default:
         return messages.invalid;
