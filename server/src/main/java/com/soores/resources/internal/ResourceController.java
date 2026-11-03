@@ -1,12 +1,16 @@
 package com.soores.resources.internal;
 
+import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
+
 import com.soores.resources.EntryLevel;
 import com.soores.resources.ExitLevel;
 import com.soores.shared.CurrentUser;
 import com.soores.shared.CursorPage;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -14,11 +18,24 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/resources")
 public class ResourceController {
-    record ResourceResponse(String id, String url, String title, String description, String thumbnailUrl,
-                            String instructors, String host, String provider, String language, String resourceType,
-                            Integer estimatedDurationMinutes, String contributorId, String subjectId, EntryLevel entryLevel,
-                            ExitLevel exitLevel, MaterialPurpose materialPurpose, List<String> subtitles,
-                            List<String> prerequisiteIds, boolean urlValid, Instant lastUpdateAt, Instant createdAt) {}
+    // REQUIRED marks what is never null, for the generated TypeScript types.
+    record ResourceResponse(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String url,
+                            @Schema(requiredMode = REQUIRED) String title, String description, String thumbnailUrl,
+                            String instructors, @Schema(requiredMode = REQUIRED) String host, String provider,
+                            String language, @Schema(requiredMode = REQUIRED) String resourceType,
+                            Integer estimatedDurationMinutes,
+                            String contributorId, // null once the account is deleted (FR-ACP-03)
+                            @Schema(requiredMode = REQUIRED) String subjectId,
+                            @Schema(requiredMode = REQUIRED) EntryLevel entryLevel,
+                            @Schema(requiredMode = REQUIRED) ExitLevel exitLevel,
+                            @Schema(requiredMode = REQUIRED) MaterialPurpose materialPurpose,
+                            @Schema(requiredMode = REQUIRED) List<String> subtitles,
+                            @Schema(requiredMode = REQUIRED) List<PrerequisiteSummary> prerequisites,
+                            @Schema(requiredMode = REQUIRED) boolean urlValid, Instant lastUpdateAt,
+                            @Schema(requiredMode = REQUIRED) Instant createdAt) {}
+    // Enough to show and link a prerequisite without fetching it.
+    record PrerequisiteSummary(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String title,
+                               String thumbnailUrl) {}
 
     private final ResourceService service;
 
@@ -59,7 +76,10 @@ public class ResourceController {
                 r.getResourceType().getName(), r.getEstimatedDuration(), r.getContributorId(), r.getSubjectId(),
                 r.getEntryLevel(), r.getExitLevel(), r.getMaterialPurpose(),
                 r.getSubtitles().stream().map(Language::getCode).sorted().toList(),
-                r.getPrerequisites().stream().map(Resource::getId).sorted().toList(),
+                r.getPrerequisites().stream()
+                        .sorted(Comparator.comparing(Resource::getTitle))
+                        .map(p -> new PrerequisiteSummary(p.getId(), p.getTitle(), p.getThumbnailUrl()))
+                        .toList(),
                 r.isUrlValid(), r.getLastUpdateAt(), r.getCreatedAt());
     }
 }

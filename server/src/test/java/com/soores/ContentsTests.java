@@ -98,14 +98,40 @@ class ContentsTests {
         assertThat(second.has("nextCursor")).isFalse();
     }
 
-    private String publish(String title) throws Exception {
+    @Test
+    void visitorsSeeAResourceWithItsPrerequisitesSubjectAndContributor() throws Exception {
+        String basics = publish("Basics " + tag);
+        String advanced = publish("Advanced " + tag, basics);
+        TestBrowser visitor = new TestBrowser(port);
+
+        JsonNode resource = json(visitor.get("/api/v1/resources/" + advanced));
+        assertThat(resource.get("prerequisites").get(0).get("id").asString()).isEqualTo(basics);
+        assertThat(resource.get("prerequisites").get(0).get("title").asString()).isEqualTo("Basics " + tag);
+
+        HttpResponse<String> subject = visitor.get("/api/v1/subjects/" + resource.get("subjectId").asString());
+        assertThat(subject.statusCode()).isEqualTo(200);
+        assertThat(json(subject).get("name").asString()).startsWith("Physics ");
+
+        HttpResponse<String> profile = visitor.get("/api/v1/users/" + resource.get("contributorId").asString());
+        assertThat(profile.statusCode()).isEqualTo(200);
+        assertThat(json(profile).get("displayName").asString()).isEqualTo("Amina K.");
+        assertThat(profile.body()).doesNotContain("@example.com").doesNotContain("role");
+
+        assertThat(visitor.get("/api/v1/users/me").statusCode()).as("still private").isEqualTo(401);
+        assertThat(visitor.get("/api/v1/users/nobody").statusCode()).isEqualTo(404);
+        assertThat(visitor.get("/api/v1/subjects/nothing").statusCode()).isEqualTo(404);
+        assertThat(visitor.get("/api/v1/subjects").statusCode()).as("the full list stays private").isEqualTo(401);
+    }
+
+    private String publish(String title, String... prerequisiteIds) throws Exception {
         when(fetchers.fetch(any())).thenReturn(new Metadata(title, null, null, null, "en", 30, null, true));
         String draftId = json(contributor.post("/api/v1/resources-drafts",
                 "{\"url\":\"https://example.com/%s\"}".formatted(Ulid.next()))).get("id").asString();
         HttpResponse<String> resource = contributor.post("/api/v1/resources", """
                 {"draftId":"%s","subjectId":"%s","entryLevel":"NEWCOMER","exitLevel":"BEGINNER",
-                 "materialPurpose":"BREADTH","resourceType":"article"}
-                """.formatted(draftId, subjectId));
+                 "materialPurpose":"BREADTH","resourceType":"article","prerequisiteIds":[%s]}
+                """.formatted(draftId, subjectId, String.join(",", List.of(prerequisiteIds).stream()
+                        .map(id -> "\"" + id + "\"").toList())));
         assertThat(resource.statusCode()).isEqualTo(201);
         return json(resource).get("id").asString();
     }

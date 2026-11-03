@@ -20,6 +20,12 @@ public class SubjectService {
         return subjects.findAll(Sort.by("name"));
     }
 
+    @Transactional(readOnly = true)
+    public Subject get(String id) {
+        return subjects.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject not found"));
+    }
+
     @Transactional
     public Subject create(String name) {
         String clean = name.trim();

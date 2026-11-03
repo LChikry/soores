@@ -156,5 +156,33 @@
     "title": "Couldn't load this page",
     "body": "The server may be restarting. Try again in a moment.",
     "retry": "Try again"
+  },
+  "resource": {
+    "openOn": "Open on {host}",
+    "opensNewTab": "(opens in a new tab)",
+    "unreachable": "When it was added, this link couldn't be reached. It may need an account, or be gone.",
+    "details": "Details",
+    "levels": "Level",
+    "purpose": "Coverage",
+    "duration": "Estimated duration",
+    "type": "Type",
+    "language": "Language",
+    "subtitles": "Subtitles",
+    "instructors": "By",
+    "provider": "Published by",
+    "host": "Website",
+    "lastUpdate": "Last updated",
+    "addedBy": "Added by",
+    "addedOn": "Added",
+    "prerequisites": "Know these first",
+    "noPrerequisites": "No prerequisites: you can start here.",
+    "share": "Copy link",
+    "copied": "Link copied",
+    "purposeValues": {
+      "BREADTH_AND_DEPTH": "Comprehensive",
+      "BREADTH": "Crash course (breadth)",
+      "DEPTH": "One topic in depth"
+    },
+    "notFoundTitle": "Resource not found"
   }
 }
