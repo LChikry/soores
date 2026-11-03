@@ -6,7 +6,7 @@
 
 import { SignOutIcon, UserCircleIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { ContributorAvatar } from '@/components/content/ContributorAvatar';
 import {
@@ -29,6 +29,7 @@ import { railItemClassName, RailItemContent } from './RailItem';
 type AccountItemProps = {
   lang: Locale;
   labels: Messages['nav'];
+  pathname: string | null; // from NavRail; null in its prerendered fallback, where the URL isn't known yet
   side: 'left' | 'right'; // towards the content; on phones Radix moves the menu above the bottom bar if needed
 };
 
@@ -45,12 +46,11 @@ function LiveAccountItem(props: AccountItemProps) {
   return <AccountMenu {...props} me={{ id: me.id, username: me.username, displayName: displayName(me) }} />;
 }
 
-function SignInLink({ lang, labels, search = '' }: AccountItemProps & { search?: string }) {
-  const pathname = usePathname();
+function SignInLink({ lang, labels, pathname, search = '' }: AccountItemProps & { search?: string }) {
   const onAuthPage = pathname === `/${lang}/sign-in` || pathname === `/${lang}/sign-up`;
   // Come back here after signing in, unless "here" is already the sign-in page.
-  const here = search ? `${pathname}?${search}` : pathname;
-  const href = onAuthPage || !pathname ? `/${lang}/sign-in` : signInHref(lang, here);
+  const href =
+    onAuthPage || !pathname ? `/${lang}/sign-in` : signInHref(lang, search ? `${pathname}?${search}` : pathname);
 
   return (
     <Link href={href} aria-current={onAuthPage ? 'page' : undefined} className={railItemClassName}>
