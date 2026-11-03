@@ -7,6 +7,8 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 
+import { useErrorMessages } from '@/components/shell/Providers';
+import { Button } from '@/components/ui/button';
 import type { Locale } from '@/i18n/config';
 import { signInHref } from '@/lib/auth/next-path';
 import { useMe } from '@/lib/auth/session';
@@ -18,7 +20,8 @@ export function RequireSignIn({ lang, fallback, children }: { lang: Locale; fall
 }
 
 function Guard({ lang, fallback, children }: { lang: Locale; fallback: ReactNode; children: ReactNode }) {
-  const { me } = useMe();
+  const { me, isError, retry } = useMe();
+  const errorMessages = useErrorMessages();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -26,5 +29,17 @@ function Guard({ lang, fallback, children }: { lang: Locale; fallback: ReactNode
     if (me === null) router.replace(signInHref(lang, pathname));
   }, [me, lang, pathname, router]);
 
+  // The API didn't answer "who is this?": say so rather than show the skeleton forever.
+  if (isError && me === undefined) {
+    return (
+      <div role="alert" className="grid justify-items-start gap-3">
+        <p className="font-medium">{errorMessages.title}</p>
+        <p className="text-sm text-muted-foreground">{errorMessages.body}</p>
+        <Button variant="outline" className="rounded-full" onClick={retry}>
+          {errorMessages.retry}
+        </Button>
+      </div>
+    );
+  }
   return me ? children : fallback;
 }

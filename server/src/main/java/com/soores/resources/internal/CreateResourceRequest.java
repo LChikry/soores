@@ -18,8 +18,10 @@ public record CreateResourceRequest(
         @NotBlank String resourceType,           // e.g. "course", "article"
         @Size(max = 500) String title,           // optional: overrides the fetched title
         String description,                      // optional: overrides the fetched one; "" removes it
+        @Size(max = 500) String instructors,     // optional: overrides the fetched ones; "" removes them
+        @Size(max = 10) String languageCode,     // optional, ISO 639-1: overrides the fetched one; "" removes it
         @Size(max = 255) String providerName,    // optional, e.g. "MIT"
         @Positive Integer estimatedDurationMinutes,
         List<String> subtitleLanguageCodes,      // e.g. ["en", "fr"]
-        List<String> prerequisiteIds) {          // ids of resources to know first
+        @Size(max = 10) List<String> prerequisiteIds) { // ids of resources to know first; a long list helps no one
 }

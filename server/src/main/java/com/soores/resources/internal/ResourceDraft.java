@@ -70,6 +70,9 @@ public class ResourceDraft {
     public String getId() { return id; }
     public String getOwnerId() { return ownerId; }
     public Instant getCreatedAt() { return createdAt; }
+    // Drafts live 24 hours (release_1.md); DraftCleanupJob deletes them some time after.
+    public Instant getExpiresAt() { return createdAt.plus(ResourceDraftService.LIFETIME); }
+    public boolean isExpired() { return Instant.now().isAfter(getExpiresAt()); }
     public String getNormalizedUrl() { return normalizedUrl; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }

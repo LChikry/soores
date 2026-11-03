@@ -21,7 +21,13 @@ import { Label } from '@/components/ui/label';
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
-import { createResource, type DraftResponse } from '@/lib/api/generated';
+import {
+  createResource,
+  type DraftResponse,
+  type LanguageResponse,
+  type ResourceTypeResponse,
+  type SubjectResponse,
+} from '@/lib/api/generated';
 import {
   getResourceDraftOptions,
   listLanguagesOptions,
@@ -33,7 +39,8 @@ import { asProblem } from '@/lib/api/problem';
 import { isResourceType } from '@/lib/api/types';
 import { showServerFieldErrors, zodMessages } from '@/lib/forms/errors';
 import { hueStyle } from '@/lib/format/hue';
-import { levelRank } from '@/lib/format/level';
+import { languageNamer } from '@/lib/format/language';
+import { levelLabel, levelRank } from '@/lib/format/level';
 
 import { PrerequisitePicker, type PickedResource } from './PrerequisitePicker';
 
@@ -55,6 +62,7 @@ function formSchema(m: Messages['newResource']) {
       title: z.string().trim().min(1).max(500), // optional in the API (it keeps the fetched one); the form shows it
       description: z.string().optional(),
       estimatedDurationMinutes: z.string().regex(/^\d*$/, m.wholeMinutes),
+      languageCode: z.string(), // '' = not given
       subtitleLanguageCodes: z.array(z.string()),
     })
     .refine((values) => levelRank(values.exitLevel) >= levelRank(values.entryLevel), {
@@ -68,23 +76,44 @@ type FormOutput = z.output<ReturnType<typeof formSchema>>;
 export function DraftForm({ lang, draftId, messages }: { lang: Locale; draftId: string; messages: DraftMessages }) {
   const m = messages.newResource;
   const draft = useQuery({ ...getResourceDraftOptions({ path: { id: draftId } }), retry: false, staleTime: Infinity });
+  // The choices too: a <select> only shows its starting value (the fetched language) if its options are there.
+  const subjects = useQuery(listSubjectsOptions());
+  const types = useQuery(listResourceTypesOptions());
+  const languages = useQuery(listLanguagesOptions());
 
-  if (draft.isPending) return <DraftFormSkeleton />;
-  if (draft.isError) {
+  if (draft.isPending || subjects.isPending || types.isPending || languages.isPending) return <DraftFormSkeleton />;
+  if (draft.isError || subjects.isError || types.isError || languages.isError) {
     // 404: expired, already published, or someone else's.
     return (
       <div role="alert" className="grid justify-items-start gap-4">
-        <p>{asProblem(draft.error).status === 404 ? m.draftGone : messages.errors.invalid}</p>
+        <p>{draft.isError && asProblem(draft.error).status === 404 ? m.draftGone : messages.errors.invalid}</p>
         <Button asChild variant="outline" className="rounded-full">
           <Link href={`/${lang}/resources/new`}>{m.backToNew}</Link>
         </Button>
       </div>
     );
   }
-  return <Form lang={lang} draft={draft.data} messages={messages} />;
+  const choices = { subjects: subjects.data, types: types.data, languages: languages.data };
+  return <Form lang={lang} draft={draft.data} choices={choices} messages={messages} />;
 }
 
-function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; messages: DraftMessages }) {
+type Choices = {
+  subjects: SubjectResponse[];
+  types: ResourceTypeResponse[];
+  languages: LanguageResponse[];
+};
+
+function Form({
+  lang,
+  draft,
+  choices,
+  messages,
+}: {
+  lang: Locale;
+  draft: DraftResponse;
+  choices: Choices;
+  messages: DraftMessages;
+}) {
   const m = messages.newResource;
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -92,10 +121,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
   const [formError, setFormError] = useState<string | null>(null);
   const [prerequisites, setPrerequisites] = useState<PickedResource[]>([]);
 
-  const subjects = useQuery(listSubjectsOptions());
-  const types = useQuery(listResourceTypesOptions());
-  const languages = useQuery(listLanguagesOptions());
-  const languageNames = useMemo(() => new Intl.DisplayNames([lang], { type: 'language' }), [lang]);
+  const languageName = useMemo(() => languageNamer(lang), [lang]);
 
   const schema = useMemo(() => formSchema(m), [m]);
   const form = useForm<FormInput, unknown, FormOutput>({
@@ -109,6 +135,8 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
       exitLevel: '' as FormInput['exitLevel'],
       materialPurpose: '' as FormInput['materialPurpose'],
       providerName: '',
+      instructors: draft.instructors ?? '',
+      languageCode: draft.language ?? '',
       estimatedDurationMinutes: draft.estimatedDurationMinutes?.toString() ?? '',
       subtitleLanguageCodes: [],
     },
@@ -122,7 +150,9 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
         body: {
           ...values,
           draftId: draft.id,
-          description: values.description?.trim() ?? '', // '' removes the fetched description
+          // '' removes what was fetched, so a contributor can clear a wrong value.
+          description: values.description?.trim() ?? '',
+          instructors: values.instructors?.trim() ?? '',
           providerName: values.providerName?.trim() || undefined,
           estimatedDurationMinutes: values.estimatedDurationMinutes ? Number(values.estimatedDurationMinutes) : undefined,
           prerequisiteIds: prerequisites.map((resource) => resource.id),
@@ -134,7 +164,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
         router.push(`/${lang}/resources/${data.id}`);
         return;
       }
-      const problem = asProblem(error) as ReturnType<typeof asProblem> & { resourceId?: string };
+      const problem = asProblem(error);
       if (response?.status === 409 && problem.resourceId) {
         router.push(`/${lang}/resources/${problem.resourceId}`); // someone published the same link meanwhile
       } else if (response?.status === 404) {
@@ -147,7 +177,6 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
     }
   });
 
-  const levelLabel = (level: FormInput['entryLevel']) => messages.level[`${levelRank(level)}`];
   const errorProps = (name: keyof FormInput) => {
     const message = errors[name]?.message;
     return {
@@ -198,7 +227,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
           <Label htmlFor={`${ids}-subject`}>{m.fieldSubject}</Label>
           <select id={`${ids}-subject`} className={selectClassName} {...errorProps('subjectId')} {...form.register('subjectId')}>
             <option value="">{m.chooseSubject}</option>
-            {subjects.data?.map((subject) => (
+            {choices.subjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
                 {subject.name}
               </option>
@@ -210,7 +239,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
           <Label htmlFor={`${ids}-type`}>{m.fieldType}</Label>
           <select id={`${ids}-type`} className={selectClassName} {...errorProps('resourceType')} {...form.register('resourceType')}>
             <option value="">{m.chooseType}</option>
-            {types.data?.map(({ name }) => (
+            {choices.types.map(({ name }) => (
               <option key={name} value={name}>
                 {isResourceType(name) ? messages.resourceType[name] : name}
               </option>
@@ -224,7 +253,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
             <option value="">{m.chooseLevel}</option>
             {ENTRY_LEVELS.map((level) => (
               <option key={level} value={level}>
-                {levelLabel(level)}
+                {levelLabel(level, messages.level)}
               </option>
             ))}
           </select>
@@ -236,7 +265,7 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
             <option value="">{m.chooseLevel}</option>
             {EXIT_LEVELS.map((level) => (
               <option key={level} value={level}>
-                {levelLabel(level)}
+                {levelLabel(level, messages.level)}
               </option>
             ))}
           </select>
@@ -257,6 +286,23 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
+          label={m.fieldInstructors}
+          dir="auto"
+          error={errors.instructors?.message}
+          {...form.register('instructors')}
+        />
+        <div className="grid gap-1.5">
+          <Label htmlFor={`${ids}-language`}>{m.fieldLanguage}</Label>
+          <select id={`${ids}-language`} className={selectClassName} {...form.register('languageCode')}>
+            <option value="">{m.noLanguage}</option>
+            {choices.languages.map(({ code }) => (
+              <option key={code} value={code}>
+                {languageName(code)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <FormField
           label={m.fieldProvider}
           hint={m.providerHint}
           dir="auto"
@@ -271,14 +317,14 @@ function Form({ lang, draft, messages }: { lang: Locale; draft: DraftResponse; m
         />
       </div>
 
-      {languages.data && (
+      {choices.languages.length > 0 && (
         <fieldset className="grid gap-2">
           <legend className="mb-1 text-sm font-medium">{m.fieldSubtitles}</legend>
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            {languages.data.map(({ code }) => (
+            {choices.languages.map(({ code }) => (
               <label key={code} className="flex items-center gap-2 text-sm">
                 <input type="checkbox" value={code} className="size-4 accent-primary" {...form.register('subtitleLanguageCodes')} />
-                {languageNames.of(code) ?? code}
+                {languageName(code)}
               </label>
             ))}
           </div>

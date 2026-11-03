@@ -228,6 +228,9 @@
     "draftGone": "Ce brouillon n’existe plus : les brouillons sont gardés 24 heures, et un brouillon publié est supprimé.",
     "backToNew": "Ajouter un autre lien",
     "exitBelowEntry": "Doit être au moins égal au niveau de départ.",
-    "wholeMinutes": "En minutes entières, par ex. 90."
+    "wholeMinutes": "En minutes entières, par ex. 90.",
+    "fieldInstructors": "Enseignants ou auteurs",
+    "fieldLanguage": "Langue",
+    "noLanguage": "Non précisée"
   }
 }

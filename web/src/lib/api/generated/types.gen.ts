@@ -52,6 +52,8 @@ export type CreateResourceRequest = {
     entryLevel: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
     estimatedDurationMinutes?: number;
     exitLevel: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    instructors?: string;
+    languageCode?: string;
     materialPurpose: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
     prerequisiteIds?: Array<string>;
     providerName?: string;

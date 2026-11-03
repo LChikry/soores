@@ -9,6 +9,7 @@ import com.soores.resources.internal.metadata.MetadataFetchers;
 import com.soores.shared.Ulid;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -96,6 +97,31 @@ class DraftsTests {
         assertThat(again.statusCode()).isEqualTo(409);
         assertThat(json(again).get("resourceId").asString()).isEqualTo(resourceId);
         assertThat(owner.get("/api/v1/resources-drafts/" + draftId).statusCode()).as("published: gone").isEqualTo(404);
+    }
+
+    @Test
+    void theContributorCorrectsOrRemovesWhatWasFetched() throws Exception {
+        String draftId = json(owner.post("/api/v1/resources-drafts", url())).get("id").asString(); // fetched: "desc", en
+        HttpResponse<String> published = owner.post("/api/v1/resources", """
+                {"draftId":"%s","subjectId":"%s","entryLevel":"NEWCOMER","exitLevel":"BEGINNER",
+                 "materialPurpose":"BREADTH","resourceType":"course",
+                 "description":"","instructors":"Ada Lovelace","languageCode":"fr"}
+                """.formatted(draftId, subjectId));
+        assertThat(published.statusCode()).isEqualTo(201);
+        JsonNode resource = json(published);
+        assertThat(resource.has("description")).as("removed").isFalse();
+        assertThat(resource.get("instructors").asString()).isEqualTo("Ada Lovelace");
+        assertThat(resource.get("language").asString()).isEqualTo("fr");
+    }
+
+    @Test
+    void moreThanTenPrerequisitesAreRefused() throws Exception {
+        String draftId = json(owner.post("/api/v1/resources-drafts", url())).get("id").asString();
+        String ids = String.join(",", Collections.nCopies(11, "\"x\""));
+        HttpResponse<String> published = owner.post("/api/v1/resources", publishJson(draftId)
+                .replace("\"resourceType\":\"course\"", "\"resourceType\":\"course\",\"prerequisiteIds\":[" + ids + "]"));
+        assertThat(published.statusCode()).isEqualTo(400);
+        assertThat(json(published).get("errors").propertyNames()).contains("prerequisiteIds");
     }
 
     @Test

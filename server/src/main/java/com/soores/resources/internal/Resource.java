@@ -75,26 +75,25 @@ public class Resource {
 
     protected Resource() {}  // JPA needs an empty constructor
 
-    public Resource(ResourceDraft draft, String title, String description, Provider provider,
-                    ResourceType resourceType, Integer estimatedDuration, String contributorId, String subjectId,
+    public Resource(ResourceDraft draft, ConfirmedMetadata metadata, String contributorId, String subjectId,
                     EntryLevel entryLevel, ExitLevel exitLevel, MaterialPurpose materialPurpose,
                     Set<Language> subtitles, Set<Resource> prerequisites) {
         this.id = Ulid.next();
         // copied from the draft (fetched from the link)
         this.normalizedUrl = draft.getNormalizedUrl();
         this.thumbnailUrl = draft.getThumbnailUrl();
-        this.instructors = draft.getInstructors();
         this.host = draft.getHost();
-        this.language = draft.getLanguage();
         this.lastUpdateAt = draft.getLastUpdateAt();
         this.urlCheckedAt = draft.getUrlCheckedAt();
         this.urlValid = draft.isUrlValid();
         // added or corrected by the contributor
-        this.title = title;
-        this.description = description;
-        this.provider = provider;
-        this.resourceType = resourceType;
-        this.estimatedDuration = estimatedDuration;
+        this.title = metadata.title();
+        this.description = metadata.description();
+        this.instructors = metadata.instructors();
+        this.language = metadata.language();
+        this.provider = metadata.provider();
+        this.resourceType = metadata.resourceType();
+        this.estimatedDuration = metadata.estimatedDurationMinutes();
         this.contributorId = contributorId;
         this.subjectId = subjectId;
         this.entryLevel = entryLevel;

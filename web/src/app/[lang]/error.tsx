@@ -1,7 +1,8 @@
 'use client';
 
 // Shown inside the app shell when a page fails to render, typically because the
-// API didn't answer. reset() renders the page again.
+// API didn't answer. A Client Component because Next.js error boundaries must be:
+// they catch errors in the browser too, and reset() renders the page again.
 
 import { WarningCircleIcon } from '@phosphor-icons/react';
 

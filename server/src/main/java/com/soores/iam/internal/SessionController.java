@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,16 +43,14 @@ public class SessionController {
                                HttpServletRequest request, HttpServletResponse response) {
         String emailKey = "sign-in email " + UserService.normalizeEmail(body.email());
         limiter.take("sign-in client " + request.getRemoteAddr(), limits.signInsPerClient());
-        limiter.check(emailKey, limits.failedSignInsPerEmail());
+        // Counted before the password is checked, so parallel attempts can't all slip past the limit while the
+        // first ones are still being checked. A right password gives the attempt back: only failures add up.
+        // Unknown emails count too, so the answer gives no hint whether an account exists.
+        limiter.take(emailKey, limits.failedSignInsPerEmail());
 
-        Authentication authentication;
-        try {
-            authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
-        } catch (AuthenticationException e) {
-            limiter.recordFailure(emailKey, limits.failedSignInsPerEmail()); // also for unknown emails: no hint either way
-            throw e;
-        }
+        Authentication authentication = authenticationManager.authenticate(
+                UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+        limiter.giveBack(emailKey, limits.failedSignInsPerEmail());
         sessions.start(authentication, request, response);
         return UserResponse.from(users.get(authentication.getName()));
     }

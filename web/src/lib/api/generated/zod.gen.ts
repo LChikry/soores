@@ -30,12 +30,14 @@ export const zCreateResourceRequest = z.object({
         'COMPETENT',
         'EXPERT'
     ]),
+    instructors: z.string().min(0).max(500).optional(),
+    languageCode: z.string().min(0).max(10).optional(),
     materialPurpose: z.enum([
         'BREADTH_AND_DEPTH',
         'BREADTH',
         'DEPTH'
     ]),
-    prerequisiteIds: z.array(z.string()).optional(),
+    prerequisiteIds: z.array(z.string()).min(0).max(10).optional(),
     providerName: z.string().min(0).max(255).optional(),
     resourceType: z.string().min(1),
     subjectId: z.string().min(1),
