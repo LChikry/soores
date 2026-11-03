@@ -67,6 +67,9 @@ export const createSubject = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
+/**
+ * Create an account and sign in as it
+ */
 export const signUp = <ThrowOnError extends boolean = false>(options: Options<SignUpData, ThrowOnError>): RequestResult<SignUpResponses, unknown, ThrowOnError> => (options.client ?? client).post<SignUpResponses, unknown, ThrowOnError>({
     url: '/api/v1/users',
     ...options,

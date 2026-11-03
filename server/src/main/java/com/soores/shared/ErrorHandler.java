@@ -5,8 +5,10 @@ import java.util.TreeMap;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +30,13 @@ public class ErrorHandler {
         return problem;
     }
 
+    @ExceptionHandler(FieldConflictException.class)
+    public ProblemDetail conflict(FieldConflictException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problem.setProperty("errors", Map.of(e.field(), e.getMessage()));
+        return problem;
+    }
+
     // The database refused the row, e.g. a subjectId that doesn't exist (foreign key).
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail invalidReference(DataIntegrityViolationException e) {
@@ -39,5 +48,18 @@ public class ErrorHandler {
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail signInFailed(AuthenticationException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Wrong email or password");
+    }
+
+    // A rate limit was reached (sign-in, sign-up). Retry-After tells the browser when to try again, in seconds.
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ProblemDetail> tooManyRequests(TooManyRequestsException e) {
+        long seconds = Math.max(1, (e.retryAfter().toMillis() + 999) / 1000);
+        long minutes = (seconds + 59) / 60;
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,
+                "Too many attempts. Try again in %d minute%s.".formatted(minutes, minutes == 1 ? "" : "s"));
+        problem.setProperty("retryAfterSeconds", seconds);
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds))
+                .body(problem);
     }
 }
