@@ -156,5 +156,33 @@
     "title": "Impossible de charger cette page",
     "body": "Le serveur redémarre peut-être. Réessayez dans un instant.",
     "retry": "Réessayer"
+  },
+  "resource": {
+    "openOn": "Ouvrir sur {host}",
+    "opensNewTab": "(nouvel onglet)",
+    "unreachable": "Ce lien était injoignable lors de son ajout. Il demande peut-être un compte, ou n'existe plus.",
+    "details": "Détails",
+    "levels": "Niveau",
+    "purpose": "Couverture",
+    "duration": "Durée estimée",
+    "type": "Type",
+    "language": "Langue",
+    "subtitles": "Sous-titres",
+    "instructors": "Par",
+    "provider": "Publié par",
+    "host": "Site",
+    "lastUpdate": "Dernière mise à jour",
+    "addedBy": "Ajouté par",
+    "addedOn": "Ajouté",
+    "prerequisites": "À connaître avant",
+    "noPrerequisites": "Aucun prérequis : vous pouvez commencer ici.",
+    "share": "Copier le lien",
+    "copied": "Lien copié",
+    "purposeValues": {
+      "BREADTH_AND_DEPTH": "Complet",
+      "BREADTH": "Cours accéléré (vue d’ensemble)",
+      "DEPTH": "Un sujet en profondeur"
+    },
+    "notFoundTitle": "Ressource introuvable"
   }
 }

@@ -260,6 +260,32 @@
         "tags" : [ "subject-controller" ]
       }
     },
+    "/api/v1/subjects/{id}" : {
+      "get" : {
+        "operationId" : "getSubject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "subject-controller" ]
+      }
+    },
     "/api/v1/users" : {
       "post" : {
         "operationId" : "signUp",
@@ -298,6 +324,32 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
+      }
+    },
+    "/api/v1/users/{id}" : {
+      "get" : {
+        "operationId" : "getUserProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSummary"
                 }
               }
             },
@@ -546,6 +598,21 @@
           }
         }
       },
+      "PrerequisiteSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "title" ]
+      },
       "Ref" : {
         "type" : "object",
         "properties" : {
@@ -603,10 +670,10 @@
             "type" : "string",
             "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
           },
-          "prerequisiteIds" : {
+          "prerequisites" : {
             "type" : "array",
             "items" : {
-              "type" : "string"
+              "$ref" : "#/components/schemas/PrerequisiteSummary"
             }
           },
           "provider" : {
@@ -636,7 +703,8 @@
           "urlValid" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "createdAt", "entryLevel", "exitLevel", "host", "id", "materialPurpose", "prerequisites", "resourceType", "subjectId", "subtitles", "title", "url", "urlValid" ]
       },
       "SignInRequest" : {
         "type" : "object",
@@ -700,7 +768,8 @@
           "name" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "id", "name" ]
       },
       "UserResponse" : {
         "type" : "object",
@@ -733,6 +802,28 @@
           }
         },
         "required" : [ "createdAt", "email", "firstName", "id", "role", "username" ]
+      },
+      "UserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id", "joinedAt", "username" ]
       }
     }
   }

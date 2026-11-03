@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createResource, createResourceDraft, createSubject, getCurrentUser, getResource, listContents, listResources, listSubjects, type Options, signIn, signOut, signUp } from '../sdk.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, GetCurrentUserData, GetCurrentUserResponse, GetResourceData, GetResourceResponse, ListContentsData, ListContentsResponse, ListResourcesData, ListResourcesResponse, ListSubjectsData, ListSubjectsResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse } from '../types.gen';
+import { createResource, createResourceDraft, createSubject, getCurrentUser, getResource, getSubject, getUserProfile, listContents, listResources, listSubjects, type Options, signIn, signOut, signUp } from '../sdk.gen';
+import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, GetCurrentUserData, GetCurrentUserResponse, GetResourceData, GetResourceResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, ListContentsData, ListContentsResponse, ListResourcesData, ListResourcesResponse, ListSubjectsData, ListSubjectsResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -258,6 +258,21 @@ export const createSubjectMutation = (options?: Partial<Options<CreateSubjectDat
     return mutationOptions;
 };
 
+export const getSubjectQueryKey = (options: Options<GetSubjectData>) => createQueryKey('getSubject', options);
+
+export const getSubjectOptions = (options: Options<GetSubjectData>) => queryOptions<GetSubjectResponse, DefaultError, GetSubjectResponse, ReturnType<typeof getSubjectQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getSubject({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getSubjectQueryKey(options)
+});
+
 /**
  * Create an account and sign in as it
  */
@@ -288,4 +303,19 @@ export const getCurrentUserOptions = (options?: Options<GetCurrentUserData>) => 
         return data;
     },
     queryKey: getCurrentUserQueryKey(options)
+});
+
+export const getUserProfileQueryKey = (options: Options<GetUserProfileData>) => createQueryKey('getUserProfile', options);
+
+export const getUserProfileOptions = (options: Options<GetUserProfileData>) => queryOptions<GetUserProfileResponse, DefaultError, GetUserProfileResponse, ReturnType<typeof getUserProfileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getUserProfile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getUserProfileQueryKey(options)
 });

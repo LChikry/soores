@@ -1,7 +1,10 @@
 package com.soores.iam;
 
+import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
+
 import com.soores.iam.internal.User;
 import com.soores.iam.internal.UserRepository;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
@@ -14,7 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 // The only iam class other modules may call: what anyone may see about a user. Never the email or the role.
 @Service
 public class UserDirectory {
-    public record UserSummary(String id, String username, String displayName, String avatarUrl, Instant joinedAt) {}
+    public record UserSummary(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String username,
+                              @Schema(requiredMode = REQUIRED) String displayName, String avatarUrl,
+                              @Schema(requiredMode = REQUIRED) Instant joinedAt) {}
 
     private final UserRepository users;
 
