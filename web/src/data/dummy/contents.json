@@ -1,0 +1,516 @@
+{
+  "_note": "Fictional data for UI development only. Every title, person, score and count is made up. Host names are real platforms used only as labels. Shape = ContentCard in the brief (proposed API summary DTO).",
+  "generatedFor": "2026-10-16",
+  "items": [
+    {
+      "id": "01M4FY81M03SVXB383BMNXMMN6",
+      "type": "guide",
+      "title": "Python Basics, Annotated: Variables, Loops and Functions with Practice Notes",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 0,
+      "exitLevel": 3,
+      "resourceType": "tutorial",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 830,
+      "rankingScore": 395,
+      "reviewCount": 23,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZWZA03F8BWD6HRESWYACK",
+        "username": "amina.k",
+        "displayName": "Amina K.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-09T09:00:00Z"
+    },
+    {
+      "id": "01M4FKYER0Z84VYFQ1BJ83EG09",
+      "type": "resource",
+      "title": "How HTTP Caching Works: A Five-Minute Read",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 1,
+      "exitLevel": 2,
+      "resourceType": "article",
+      "host": {
+        "id": "01M1DZSYM8T3JFEESS2RB8CBF0",
+        "name": "Medium"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 300,
+      "rankingScore": 37000,
+      "reviewCount": 412,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX0980YQ5HX67Q76ZNMKV",
+        "username": "yassine_dev",
+        "displayName": "Yassine B.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-09T06:00:00Z"
+    },
+    {
+      "id": "01M4F9MVW0QNC8CVKJ1VXS9RH0",
+      "type": "path",
+      "title": "Designing Distributed Systems: From Consistency Models to Production Trade-offs",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 3,
+      "exitLevel": 4,
+      "resourceType": null,
+      "host": null,
+      "itemCount": 14,
+      "estimatedDurationSeconds": 169500,
+      "rankingScore": 1000,
+      "reviewCount": 58,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX27R64JCT027F5PSPE72",
+        "username": "omar.codes",
+        "displayName": "Omar H.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-09T03:00:00Z"
+    },
+    {
+      "id": "01M4D4ZKC0G2QEHNV71QDSRB46",
+      "type": "resource",
+      "title": "Introduction to Organic Chemistry",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPYXR197B61TYEYA3APAN",
+        "name": "Chemistry"
+      },
+      "entryLevel": 0,
+      "exitLevel": 1,
+      "resourceType": "course",
+      "host": {
+        "id": "01M1DZSZKG0C4FCN03E169SY7Q",
+        "name": "Khan Academy"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 15120,
+      "rankingScore": 2840,
+      "reviewCount": 96,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX370W0TTBQX8YSVQ2BDH",
+        "username": "sara.learns",
+        "displayName": "Sara N.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-08T07:00:00Z"
+    },
+    {
+      "id": "01M4AP0R00ADRNTTSPEFWJKGK5",
+      "type": "resource",
+      "title": "Calculus II: Series and Sequences, Full Lecture Playlist",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPWZ86G8G84KN0K0GK0FM",
+        "name": "Mathematics"
+      },
+      "entryLevel": 2,
+      "exitLevel": 3,
+      "resourceType": "playlist",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 75600,
+      "rankingScore": 6200,
+      "reviewCount": 181,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX468GRVGB7M7EGY589QH",
+        "username": "karim_math",
+        "displayName": "Karim T.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-07T08:00:00Z"
+    },
+    {
+      "id": "01M47BJZM00YDESQKH5E1DCGKG",
+      "type": "guide",
+      "title": "مقدمة في تعلّم الآلة: شرح مبسّط مع تمارين",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 1,
+      "exitLevel": 2,
+      "resourceType": "tutorial",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 5400,
+      "rankingScore": 860,
+      "reviewCount": 31,
+      "contentLanguage": "ar",
+      "contributor": {
+        "id": "01M1DZX27R64JCT027F5PSPE72",
+        "username": "omar.codes",
+        "displayName": "Omar H.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-06T01:00:00Z"
+    },
+    {
+      "id": "01M4328EM0477HDKSWJRAV815Z",
+      "type": "path",
+      "title": "Learn French from A1 to B1 with Free Resources",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPZX01GXJHR8GYTZHMRKE",
+        "name": "Languages"
+      },
+      "entryLevel": 0,
+      "exitLevel": 2,
+      "resourceType": null,
+      "host": null,
+      "itemCount": 22,
+      "estimatedDurationSeconds": 275400,
+      "rankingScore": 12400,
+      "reviewCount": 240,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX18GS4JW302CX92CWFCJ",
+        "username": "lea.martin",
+        "displayName": "Léa Martin",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-04T09:00:00Z"
+    },
+    {
+      "id": "01M4024940V7RJFS2EF5S31JMA",
+      "type": "resource",
+      "title": "Quantum Mechanics, Lecture 1: Wave Functions",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPXYG5XD0ATWKHV1ASE32",
+        "name": "Physics"
+      },
+      "entryLevel": 2,
+      "exitLevel": 3,
+      "resourceType": "course",
+      "host": {
+        "id": "01M1DZT2H8CQB3CZBSZZMGEJ9K",
+        "name": "MIT OpenCourseWare"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 4680,
+      "rankingScore": 5100,
+      "reviewCount": 77,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX468GRVGB7M7EGY589QH",
+        "username": "karim_math",
+        "displayName": "Karim T.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-03T05:00:00Z"
+    },
+    {
+      "id": "01M3V46JC0BGBS4R8RER10XDM4",
+      "type": "resource",
+      "title": "Git Branching Explained with Diagrams",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 1,
+      "exitLevel": 2,
+      "resourceType": "article",
+      "host": {
+        "id": "01M1DZT3GG97ZJKPTHAGW88ET4",
+        "name": "freeCodeCamp"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 720,
+      "rankingScore": 920,
+      "reviewCount": 18,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX0980YQ5HX67Q76ZNMKV",
+        "username": "yassine_dev",
+        "displayName": "Yassine B.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-10-01T07:00:00Z"
+    },
+    {
+      "id": "01M3P68VM0FNH9XFYY7P9CS3EX",
+      "type": "guide",
+      "title": "Statistics for Data Science: Probability Distributions, with Worked Exercises",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPWZ86G8G84KN0K0GK0FM",
+        "name": "Mathematics"
+      },
+      "entryLevel": 1,
+      "exitLevel": 3,
+      "resourceType": "course",
+      "host": {
+        "id": "01M1DZT0JR18T05D8KPK945VTF",
+        "name": "Coursera"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 37800,
+      "rankingScore": 3300,
+      "reviewCount": 64,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX370W0TTBQX8YSVQ2BDH",
+        "username": "sara.learns",
+        "displayName": "Sara N.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-29T09:00:00Z"
+    },
+    {
+      "id": "01M3G9EC80NRQ44VBXKW4ZZ15W",
+      "type": "resource",
+      "title": "Les bases de la thermodynamique en 20 minutes",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPXYG5XD0ATWKHV1ASE32",
+        "name": "Physics"
+      },
+      "entryLevel": 0,
+      "exitLevel": 1,
+      "resourceType": "tutorial",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 1200,
+      "rankingScore": 640,
+      "reviewCount": 15,
+      "contentLanguage": "fr",
+      "contributor": {
+        "id": "01M1DZX18GS4JW302CX92CWFCJ",
+        "username": "lea.martin",
+        "displayName": "Léa Martin",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-27T02:00:00Z"
+    },
+    {
+      "id": "01M3BWNZM0G39M472RBMVXM10F",
+      "type": "path",
+      "title": "Frontend Web Development: HTML, CSS and Accessibility First",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 0,
+      "exitLevel": 3,
+      "resourceType": null,
+      "host": null,
+      "itemCount": 31,
+      "estimatedDurationSeconds": 196800,
+      "rankingScore": 21000,
+      "reviewCount": 377,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZWZA03F8BWD6HRESWYACK",
+        "username": "amina.k",
+        "displayName": "Amina K.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-25T09:00:00Z"
+    },
+    {
+      "id": "01M2YPCSR0GCJRPFWRG8G6C5EF",
+      "type": "resource",
+      "title": "The Printing Press and the Spread of Ideas (Podcast Episode)",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZQ0W82ZJE7VD1M333M5Q8",
+        "name": "History"
+      },
+      "entryLevel": 0,
+      "exitLevel": 1,
+      "resourceType": "podcast",
+      "host": {
+        "id": "01M1DZT5F07WY47DH7A9YFG9KR",
+        "name": "Apple Podcasts"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 2820,
+      "rankingScore": 150,
+      "reviewCount": 4,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX370W0TTBQX8YSVQ2BDH",
+        "username": "sara.learns",
+        "displayName": "Sara N.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-20T06:00:00Z"
+    },
+    {
+      "id": "01M2J4PSM01QKESE7ECV0Y2AX7",
+      "type": "resource",
+      "title": "SQL Joins Practice Set: 40 Exercises with Solutions",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 1,
+      "exitLevel": 2,
+      "resourceType": "exercise",
+      "host": {
+        "id": "01M1DZT4FRKRZJGQC4DYXJDDNH",
+        "name": "GitHub"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 5400,
+      "rankingScore": 2100,
+      "reviewCount": 49,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX0980YQ5HX67Q76ZNMKV",
+        "username": "yassine_dev",
+        "displayName": "Yassine B.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-15T09:00:00Z"
+    },
+    {
+      "id": "01M203XRM0T6KSX4V70PEMWD1W",
+      "type": "guide",
+      "title": "Panel: How Open-Source Maintainers Review Pull Requests, with Summary Notes",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPW00CT84FY57225X8ASW",
+        "name": "Computer Science"
+      },
+      "entryLevel": 2,
+      "exitLevel": 3,
+      "resourceType": "panel talk",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 3960,
+      "rankingScore": 740,
+      "reviewCount": 12,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX27R64JCT027F5PSPE72",
+        "username": "omar.codes",
+        "displayName": "Omar H.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-09-08T09:00:00Z"
+    },
+    {
+      "id": "01M18YB9M0XWFCYS9TTRWXMWPS",
+      "type": "resource",
+      "title": "أساسيات الكيمياء العضوية: الروابط والتهجين",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPYXR197B61TYEYA3APAN",
+        "name": "Chemistry"
+      },
+      "entryLevel": 0,
+      "exitLevel": 1,
+      "resourceType": "course",
+      "host": {
+        "id": "01M1DZSXN04Y4G7TN9NNF6BQ8J",
+        "name": "YouTube"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 2700,
+      "rankingScore": 1900,
+      "reviewCount": 40,
+      "contentLanguage": "ar",
+      "contributor": {
+        "id": "01M1DZWZA03F8BWD6HRESWYACK",
+        "username": "amina.k",
+        "displayName": "Amina K.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-08-30T09:00:00Z"
+    },
+    {
+      "id": "01KZJW06M0YZH0RNRS97159JA9",
+      "type": "path",
+      "title": "Mathematics for Machine Learning: Linear Algebra, Calculus and Probability",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZPWZ86G8G84KN0K0GK0FM",
+        "name": "Mathematics"
+      },
+      "entryLevel": 1,
+      "exitLevel": 3,
+      "resourceType": null,
+      "host": null,
+      "itemCount": 27,
+      "estimatedDurationSeconds": 353700,
+      "rankingScore": 48000,
+      "reviewCount": 905,
+      "contentLanguage": "en",
+      "contributor": {
+        "id": "01M1DZX468GRVGB7M7EGY589QH",
+        "username": "karim_math",
+        "displayName": "Karim T.",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-08-09T09:00:00Z"
+    },
+    {
+      "id": "01KXDB8SM0Z9R6CB8DTS6WRHBF",
+      "type": "guide",
+      "title": "Écrire un CV technique : guide pratique avec exemples",
+      "thumbnailUrl": null,
+      "subject": {
+        "id": "01M1DZQ1VGD3M9PS9GCY2JTPH5",
+        "name": "Careers"
+      },
+      "entryLevel": 0,
+      "exitLevel": 2,
+      "resourceType": "article",
+      "host": {
+        "id": "01M1DZSYM8T3JFEESS2RB8CBF0",
+        "name": "Medium"
+      },
+      "itemCount": null,
+      "estimatedDurationSeconds": 900,
+      "rankingScore": 310,
+      "reviewCount": 9,
+      "contentLanguage": "fr",
+      "contributor": {
+        "id": "01M1DZX18GS4JW302CX92CWFCJ",
+        "username": "lea.martin",
+        "displayName": "Léa Martin",
+        "avatarUrl": null
+      },
+      "createdAt": "2026-07-13T09:00:00Z"
+    }
+  ]
+}

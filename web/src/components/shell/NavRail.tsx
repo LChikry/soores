@@ -1,0 +1,97 @@
+'use client';
+
+// Client Component: it needs usePathname() to know which item is selected.
+//
+// One <nav> serves both layouts: a column on the start side from 768 px up,
+// and a bottom bar on phones, where Language, Theme and Help move into "More".
+// "More" lists them as labelled groups in one menu: nested submenus don't fit
+// beside each other on a 320 px screen.
+
+import { ChartBarIcon, CompassIcon, DotsThreeIcon, UserCircleIcon } from '@phosphor-icons/react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+
+import { useDirection } from '@/components/ui/direction';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import type { Locale } from '@/i18n/config';
+import type { Messages } from '@/i18n/dictionaries';
+
+import { HelpMenu, HelpMenuGroup } from './HelpMenu';
+import { LanguageMenu, LanguageMenuGroup, type LanguageOption } from './LanguageMenu';
+import { railItemClassName, RailItemContent } from './RailItem';
+import { ThemeMenu, ThemeMenuGroup } from './ThemeMenu';
+
+type NavRailProps = {
+  lang: Locale;
+  labels: Messages['nav'];
+  themeLabels: Messages['theme'];
+  helpLabels: Messages['help'];
+  languages: LanguageOption[];
+};
+
+export function NavRail({ lang, labels, themeLabels, helpLabels, languages }: NavRailProps) {
+  const pathname = usePathname();
+  // Menus open towards the page content: to the right in LTR, to the left in RTL.
+  const side = useDirection() === 'rtl' ? 'left' : 'right';
+
+  const links = [
+    { href: `/${lang}`, label: labels.explore, icon: CompassIcon },
+    { href: `/${lang}/ranking`, label: labels.ranking, icon: ChartBarIcon },
+    { href: `/${lang}/sign-in`, label: labels.signIn, icon: UserCircleIcon },
+  ];
+
+  return (
+    <nav
+      aria-label={labels.label}
+      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background pb-[env(safe-area-inset-bottom)] md:inset-x-auto md:start-0 md:top-16 md:flex md:w-20 md:flex-col md:justify-between md:border-t-0 md:px-2 md:py-3 md:pb-3"
+    >
+      <ul role="list" className="grid grid-cols-4 gap-1 px-1 py-1 md:flex md:flex-col md:gap-2 md:p-0">
+        {links.map((link) => {
+          const selected = pathname === link.href;
+          return (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={selected ? 'page' : undefined}
+                className={railItemClassName}
+              >
+                <RailItemContent icon={link.icon} label={link.label} selected={selected} />
+              </Link>
+            </li>
+          );
+        })}
+        <li className="md:hidden">
+          <DropdownMenu>
+            <DropdownMenuTrigger className={railItemClassName}>
+              <RailItemContent icon={DotsThreeIcon} label={labels.more} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="end" sideOffset={8} className="w-60">
+              <LanguageMenuGroup lang={lang} label={labels.language} languages={languages} />
+              <DropdownMenuSeparator />
+              <ThemeMenuGroup label={labels.theme} labels={themeLabels} />
+              <DropdownMenuSeparator />
+              <HelpMenuGroup lang={lang} label={labels.help} labels={helpLabels} />
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </li>
+      </ul>
+
+      <ul role="list" className="hidden md:flex md:flex-col md:gap-1">
+        <li>
+          <LanguageMenu lang={lang} label={labels.language} languages={languages} side={side} />
+        </li>
+        <li>
+          <ThemeMenu label={labels.theme} labels={themeLabels} side={side} />
+        </li>
+        <li>
+          <HelpMenu lang={lang} label={labels.help} labels={helpLabels} side={side} />
+        </li>
+      </ul>
+    </nav>
+  );
+}

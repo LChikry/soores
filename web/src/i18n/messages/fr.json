@@ -1,0 +1,102 @@
+{
+  "app": {
+    "name": "Soores",
+    "description": "Ressources, guides et parcours d'apprentissage gratuits, classés par la communauté.",
+    "skipToContent": "Aller au contenu"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "explore": "Explorer",
+    "ranking": "Classement",
+    "signIn": "Se connecter",
+    "language": "Langue",
+    "theme": "Thème",
+    "help": "Aide",
+    "more": "Plus"
+  },
+  "search": {
+    "label": "Recherche",
+    "placeholder": "Rechercher des ressources, guides et parcours…",
+    "submit": "Rechercher",
+    "clear": "Effacer la recherche",
+    "filters": "Filtres",
+    "filtersComingSoon": "Les filtres arriveront dans une prochaine version",
+    "resultsFor": "Résultats pour « {query} »",
+    "noResults": "Aucun résultat pour « {query} ». Essayez avec moins de mots ou d'autres mots.",
+    "emptyQuery": "Saisissez un mot pour lancer la recherche."
+  },
+  "create": {
+    "button": "Créer",
+    "dialogTitle": "Connectez-vous pour contribuer",
+    "dialogBody": "Vous avez besoin d'un compte pour ajouter des ressources, des guides et des parcours.",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "cancel": "Plus tard"
+  },
+  "explore": {
+    "heading": "Explorer les ressources d'apprentissage"
+  },
+  "contentType": {
+    "resource": "Ressource",
+    "guide": "Guide",
+    "path": "Parcours"
+  },
+  "resourceType": {
+    "course": "Cours",
+    "article": "Article",
+    "playlist": "Playlist",
+    "podcast": "Podcast",
+    "panel talk": "Table ronde",
+    "tutorial": "Tutoriel",
+    "exercise": "Exercice"
+  },
+  "level": {
+    "0": "Néophyte",
+    "1": "Débutant",
+    "2": "Intermédiaire",
+    "3": "Compétent",
+    "4": "Expert"
+  },
+  "card": {
+    "levelRange": "De {entry} à {exit}",
+    "score": "{score} points",
+    "scoreLabel": "Score de classement : {score}",
+    "reviewsLabel": "Avis : {count}",
+    "durationLabel": "Durée estimée : {duration}",
+    "itemCount": "{count} éléments",
+    "by": "Ajouté par {name}"
+  },
+  "duration": {
+    "days": "{value} j",
+    "hours": "{value} h",
+    "minutes": "{value} min",
+    "minutesRead": "{value} min"
+  },
+  "theme": {
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "help": {
+    "about": "À propos",
+    "contact": "Nous contacter",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "feedback": "Envoyer un avis",
+    "copyrights": "Droits d'auteur",
+    "copyrightLine": "© 2026 Soores LLC"
+  },
+  "comingSoon": {
+    "title": "Bientôt disponible",
+    "body": "Cette page n'est pas encore prête.",
+    "back": "Retour à Explorer"
+  },
+  "time": {
+    "relativeStyle": "short"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas ou a été déplacée.",
+    "back": "Retour à Explorer"
+  }
+}

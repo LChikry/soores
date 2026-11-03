@@ -1,0 +1,104 @@
+import type { Metadata } from 'next';
+import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, IBM_Plex_Serif } from 'next/font/google';
+import { ThemeProvider } from 'next-themes';
+
+import { NavRail } from '@/components/shell/NavRail';
+import { TopBar } from '@/components/shell/TopBar';
+import { DirectionProvider } from '@/components/ui/direction';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { getDirection, getLanguageName, locales } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { getLocale } from '@/i18n/params';
+import { SITE_URL } from '@/lib/site';
+
+import '../globals.css';
+
+// Fonts are downloaded at build time and served from this app (no request to
+// Google at runtime). Each exposes a CSS variable used by globals.css.
+const plexSans = IBM_Plex_Sans({
+  // `subsets` only chooses what is preloaded; every subset stays available
+  // on demand. Latin covers English and French (é, ç, œ, « »).
+  subsets: ['latin'],
+  variable: '--font-plex-sans',
+});
+const plexSansArabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '500', '600'],
+  variable: '--font-plex-arabic',
+  // Not preloaded: English and French pages only need it for Arabic titles.
+  preload: false,
+});
+const plexSerif = IBM_Plex_Serif({
+  subsets: ['latin'],
+  weight: '600',
+  variable: '--font-plex-serif',
+});
+
+// This is the root layout (there is no app/layout.tsx): it owns <html>, and
+// its `lang` segment is prerendered once per locale at build time.
+export async function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+// LayoutProps / PageProps are global types that Next.js generates from the
+// folder structure (`next typegen`, dev or build): no import needed.
+export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
+  const dict = await getDictionary(await getLocale(params));
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: { default: dict.app.name, template: `%s · ${dict.app.name}` },
+    description: dict.app.description,
+    applicationName: dict.app.name,
+  };
+}
+
+export default async function LangLayout({ children, params }: LayoutProps<'/[lang]'>) {
+  const lang = await getLocale(params);
+  const dict = await getDictionary(lang);
+  const dir = getDirection(lang);
+  const languages = locales.map((code) => ({ code, name: getLanguageName(code) }));
+
+  return (
+    // suppressHydrationWarning: next-themes adds the `dark` class to <html>
+    // before React hydrates, so the server and browser attributes differ on
+    // purpose. It only silences this one element, not its children.
+    <html
+      lang={lang}
+      dir={dir}
+      suppressHydrationWarning
+      className={`${plexSans.variable} ${plexSansArabic.variable} ${plexSerif.variable} antialiased`}
+    >
+      <body className="min-h-dvh">
+        {/* attribute="class" matches the `dark` class the shadcn tokens use.
+            next-themes injects a tiny script that applies the saved theme
+            before the first paint, so the wrong theme never flashes. */}
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          {/* Radix primitives (menus, tooltips) read the direction from here. */}
+          <DirectionProvider dir={dir}>
+            <TooltipProvider>
+              <a
+                href="#main"
+                className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-md focus:ring-2 focus:ring-ring"
+              >
+                {dict.app.skipToContent}
+              </a>
+              <TopBar lang={lang} dict={dict} />
+              <NavRail
+                lang={lang}
+                labels={dict.nav}
+                themeLabels={dict.theme}
+                helpLabels={dict.help}
+                languages={languages}
+              />
+              {/* Room for the rail on the start side (desktop) or the bottom bar (phones). */}
+              <main id="main" tabIndex={-1} className="px-4 pt-4 pb-24 outline-none md:ps-24 md:pe-6 md:pt-6 md:pb-10">
+                {children}
+              </main>
+            </TooltipProvider>
+          </DirectionProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

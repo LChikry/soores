@@ -1,0 +1,102 @@
+{
+  "app": {
+    "name": "Soores",
+    "description": "موارد وأدلة ومسارات تعلّم مجانية يرتّبها المجتمع.",
+    "skipToContent": "انتقل إلى المحتوى"
+  },
+  "nav": {
+    "label": "التنقل الرئيسي",
+    "explore": "استكشاف",
+    "ranking": "الترتيب",
+    "signIn": "تسجيل الدخول",
+    "language": "اللغة",
+    "theme": "المظهر",
+    "help": "مساعدة",
+    "more": "المزيد"
+  },
+  "search": {
+    "label": "بحث",
+    "placeholder": "ابحث عن موارد وأدلة ومسارات…",
+    "submit": "بحث",
+    "clear": "مسح البحث",
+    "filters": "عوامل التصفية",
+    "filtersComingSoon": "ستتوفر عوامل التصفية في إصدار لاحق",
+    "resultsFor": "نتائج البحث عن «{query}»",
+    "noResults": "لا توجد نتائج لـ«{query}». جرّب كلمات أقل أو مختلفة.",
+    "emptyQuery": "اكتب كلمة للبحث."
+  },
+  "create": {
+    "button": "إنشاء",
+    "dialogTitle": "سجّل الدخول للمساهمة",
+    "dialogBody": "تحتاج إلى حساب لإضافة الموارد والأدلة والمسارات.",
+    "signIn": "تسجيل الدخول",
+    "signUp": "إنشاء حساب",
+    "cancel": "ليس الآن"
+  },
+  "explore": {
+    "heading": "استكشف موارد التعلّم"
+  },
+  "contentType": {
+    "resource": "مورد",
+    "guide": "دليل",
+    "path": "مسار"
+  },
+  "resourceType": {
+    "course": "دورة",
+    "article": "مقال",
+    "playlist": "قائمة تشغيل",
+    "podcast": "بودكاست",
+    "panel talk": "حلقة نقاش",
+    "tutorial": "درس تطبيقي",
+    "exercise": "تمرين"
+  },
+  "level": {
+    "0": "مستجدّ",
+    "1": "مبتدئ",
+    "2": "متوسط",
+    "3": "كفء",
+    "4": "خبير"
+  },
+  "card": {
+    "levelRange": "من {entry} إلى {exit}",
+    "score": "{score} نقطة",
+    "scoreLabel": "درجة الترتيب: {score}",
+    "reviewsLabel": "المراجعات: {count}",
+    "durationLabel": "المدة التقديرية: {duration}",
+    "itemCount": "عدد العناصر: {count}",
+    "by": "أضافه {name}"
+  },
+  "duration": {
+    "days": "{value} ي",
+    "hours": "{value} س",
+    "minutes": "{value} د",
+    "minutesRead": "{value} د"
+  },
+  "theme": {
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "حسب النظام"
+  },
+  "help": {
+    "about": "حول المنصة",
+    "contact": "اتصل بنا",
+    "terms": "شروط الاستخدام",
+    "privacy": "الخصوصية",
+    "feedback": "أرسل ملاحظاتك",
+    "copyrights": "حقوق النشر",
+    "copyrightLine": "© 2026 Soores LLC"
+  },
+  "comingSoon": {
+    "title": "قريبًا",
+    "body": "هذه الصفحة غير جاهزة بعد.",
+    "back": "العودة إلى الاستكشاف"
+  },
+  "time": {
+    "relativeStyle": "narrow"
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "body": "هذه الصفحة غير موجودة أو تم نقلها.",
+    "back": "العودة إلى الاستكشاف"
+  }
+}

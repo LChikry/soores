@@ -1,0 +1,102 @@
+{
+  "app": {
+    "name": "Soores",
+    "description": "Free learning resources, guides and paths, ranked by the community.",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main",
+    "explore": "Explore",
+    "ranking": "Ranking",
+    "signIn": "Sign in",
+    "language": "Language",
+    "theme": "Theme",
+    "help": "Help",
+    "more": "More"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search resources, guides and paths…",
+    "submit": "Search",
+    "clear": "Clear search",
+    "filters": "Filters",
+    "filtersComingSoon": "Filters are coming in a later release",
+    "resultsFor": "Results for “{query}”",
+    "noResults": "No results for “{query}”. Try fewer or different words.",
+    "emptyQuery": "Type a word to search."
+  },
+  "create": {
+    "button": "Create",
+    "dialogTitle": "Sign in to contribute",
+    "dialogBody": "You need an account to add resources, guides and paths.",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "cancel": "Not now"
+  },
+  "explore": {
+    "heading": "Explore learning resources"
+  },
+  "contentType": {
+    "resource": "Resource",
+    "guide": "Guide",
+    "path": "Path"
+  },
+  "resourceType": {
+    "course": "Course",
+    "article": "Article",
+    "playlist": "Playlist",
+    "podcast": "Podcast",
+    "panel talk": "Panel talk",
+    "tutorial": "Tutorial",
+    "exercise": "Exercise"
+  },
+  "level": {
+    "0": "Newcomer",
+    "1": "Beginner",
+    "2": "Intermediate",
+    "3": "Competent",
+    "4": "Expert"
+  },
+  "card": {
+    "levelRange": "From {entry} to {exit}",
+    "score": "{score} Score",
+    "scoreLabel": "Ranking score: {score}",
+    "reviewsLabel": "Reviews: {count}",
+    "durationLabel": "Estimated duration: {duration}",
+    "itemCount": "{count} items",
+    "by": "Added by {name}"
+  },
+  "duration": {
+    "days": "{value}d",
+    "hours": "{value}h",
+    "minutes": "{value}m",
+    "minutesRead": "{value} min"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "help": {
+    "about": "About",
+    "contact": "Contact us",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "feedback": "Send feedback",
+    "copyrights": "Copyrights",
+    "copyrightLine": "© 2026 Soores LLC"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "This page isn't built yet.",
+    "back": "Back to Explore"
+  },
+  "time": {
+    "relativeStyle": "narrow"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or was moved.",
+    "back": "Back to Explore"
+  }
+}
