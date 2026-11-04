@@ -245,6 +245,7 @@
   "offline": {
     "title": "You're offline",
     "body": "This page needs an internet connection. Check yours, then try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "notice": "You're offline. Pages you opened before still work, as you last saw them."
   }
 }

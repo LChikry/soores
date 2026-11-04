@@ -5,6 +5,7 @@ import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
 
 import { CreateButton } from './CreateButton';
+import { OfflineNotice } from './OfflineNotice';
 import { SearchBox, SearchForm } from './SearchBox';
 
 // Server Component. Only the pieces that need the browser (search box, Create
@@ -44,6 +45,7 @@ export function TopBar({ lang, dict }: { lang: Locale; dict: Messages }) {
           <CreateButton lang={lang} labels={dict.create} />
         </div>
       </div>
+      <OfflineNotice label={dict.offline.notice} />
     </header>
   );
 }
