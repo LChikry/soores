@@ -33,7 +33,7 @@ class AuthFlowTests {
 
     @Container
     @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:latest");
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
 
     @MockitoBean
     MetadataFetchers fetchers; // no real network calls

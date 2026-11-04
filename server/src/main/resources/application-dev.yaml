@@ -1,0 +1,5 @@
+# Local development: `pnpm dev` (or `./gradlew bootRun --args=--spring.profiles.active=dev`).
+spring:
+  flyway:
+    # db/dev-seed holds made-up users and real public links to browse (R__dev_seed.sql). Never loaded outside dev.
+    locations: classpath:db/migration,classpath:db/dev-seed
