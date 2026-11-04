@@ -40,7 +40,8 @@ async function precacheOfflinePage(locale) {
   const html = await response.text();
   const assets = new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) ?? []);
   const staticCache = await caches.open(STATIC_CACHE);
-  await Promise.all(
+  // Best effort: a file that fails now is cached the next time a page uses it, and must not block installation.
+  await Promise.allSettled(
     [...assets].map(async (asset) => {
       if (await staticCache.match(asset)) return;
       const assetResponse = await fetch(asset);
@@ -50,7 +51,8 @@ async function precacheOfflinePage(locale) {
 }
 
 self.addEventListener('install', (event) => {
-  // If any offline page fails to download, installation fails and the previous worker (if any) stays.
+  // If an offline page fails to download, installation fails and the previous worker (if any) stays. The page
+  // registers the worker again on its next load.
   event.waitUntil(Promise.all(LOCALES.map(precacheOfflinePage)).then(() => self.skipWaiting()));
 });
 
@@ -60,6 +62,8 @@ self.addEventListener('activate', (event) => {
       const keep = new Set([STATIC_CACHE, OFFLINE_CACHE]);
       const names = await caches.keys();
       await Promise.all(names.filter((name) => name.startsWith('soores-') && !keep.has(name)).map((name) => caches.delete(name)));
+      // Lets the browser start each page request while the worker is still starting up, instead of after.
+      await self.registration.navigationPreload?.enable();
       await self.clients.claim();
     })(),
   );
@@ -74,12 +78,23 @@ async function cacheFirst(request) {
   return response;
 }
 
-async function networkOrOfflinePage(request) {
+/**
+ * The offline page's language: the one in the URL, else (for "/", where an installed app opens) the first of the
+ * browser's languages we have, as proxy.ts would have chosen online.
+ */
+function offlineLocale(url) {
+  const first = new URL(url).pathname.split('/')[1];
+  if (LOCALES.includes(first)) return first;
+  const preferred = (self.navigator.languages ?? []).map((tag) => tag.toLowerCase().split('-')[0]);
+  return preferred.find((language) => LOCALES.includes(language)) ?? DEFAULT_LOCALE;
+}
+
+async function networkOrOfflinePage(event) {
   try {
-    return await fetch(request);
+    // Started by the browser in parallel with the worker's start-up (navigation preload), when available.
+    return (await event.preloadResponse) ?? (await fetch(event.request));
   } catch {
-    const first = new URL(request.url).pathname.split('/')[1];
-    const locale = LOCALES.includes(first) ? first : DEFAULT_LOCALE;
+    const locale = offlineLocale(event.request.url);
     const cache = await caches.open(OFFLINE_CACHE);
     const page = (await cache.match(offlinePath(locale))) ?? (await cache.match(offlinePath(DEFAULT_LOCALE)));
     return page ?? new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
@@ -93,7 +108,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkOrOfflinePage(request));
+    event.respondWith(networkOrOfflinePage(event));
   } else if (isStaticAsset(url)) {
     event.respondWith(cacheFirst(request));
   }

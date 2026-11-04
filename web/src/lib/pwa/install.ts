@@ -13,7 +13,7 @@ export type InstallMethod = 'prompt' | 'ios' | 'mac-safari' | null;
 type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void> };
 
 /** Browsers that install from a menu command rather than an event, decided from the User-Agent. */
-export function manualInstallMethod(userAgent: string, maxTouchPoints: number): 'ios' | 'mac-safari' | null {
+export function manualInstallMethod(userAgent: string, maxTouchPoints: number): Exclude<InstallMethod, 'prompt'> {
   // iPadOS reports itself as a Mac; a touch screen tells them apart. Every browser on iOS can add to the Home
   // Screen from its Share menu.
   if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return 'ios';
@@ -68,8 +68,8 @@ export function useInstallMethod(): InstallMethod {
 
 /**
  * Opens the browser's install dialog. An event can open it only once, so it is dropped: if the user accepts,
- * `appinstalled` follows; if they dismiss it, Chromium fires `beforeinstallprompt` again later, which brings the
- * button back.
+ * `appinstalled` follows; if they dismiss it, the button stays hidden until Chromium fires `beforeinstallprompt`
+ * again, on a later page load.
  */
 export async function promptInstall(): Promise<void> {
   const event = deferredPrompt;

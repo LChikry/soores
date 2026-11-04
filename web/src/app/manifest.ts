@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import en from '@/i18n/messages/en.json';
+import { BACKGROUND_COLOR } from '@/lib/site';
 
 // The web app manifest, served at /manifest.webmanifest: what a browser needs to install Soores as an app
 // (name, icons, colours, where it opens). Next.js links it from every page's <head>.
@@ -18,8 +19,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     // Shown behind the icon while the app starts (it cannot follow the chosen theme): the light theme's colours.
-    background_color: '#ffffff',
-    theme_color: '#ffffff',
+    background_color: BACKGROUND_COLOR.light,
+    theme_color: BACKGROUND_COLOR.light,
     categories: ['education'],
     icons: [
       { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

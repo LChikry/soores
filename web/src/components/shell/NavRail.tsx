@@ -14,6 +14,7 @@
 import { ChartBarIcon, CompassIcon, DotsThreeIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
 
 import { useDirection } from '@/components/ui/direction';
 import {
@@ -57,6 +58,7 @@ export function NavRailView({
   // Menus open towards the page content: to the right in LTR, to the left in RTL.
   const side = useDirection() === 'rtl' ? 'left' : 'right';
   const installer = useInstaller(installLabels);
+  const moreButton = useRef<HTMLButtonElement>(null);
 
   const links = [
     { href: `/${lang}`, label: labels.explore, icon: CompassIcon },
@@ -89,7 +91,7 @@ export function NavRailView({
         </li>
         <li className="md:hidden">
           <DropdownMenu>
-            <DropdownMenuTrigger className={railItemClassName}>
+            <DropdownMenuTrigger ref={moreButton} className={railItemClassName}>
               <RailItemContent icon={DotsThreeIcon} label={labels.more} />
             </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="end" sideOffset={8} className="w-60">
@@ -101,7 +103,7 @@ export function NavRailView({
               {installer.method && (
                 <>
                   <DropdownMenuSeparator />
-                  <InstallMenuItem installer={installer} label={installLabels.menu} />
+                  <InstallMenuItem installer={installer} label={installLabels.menu} menuButton={moreButton} />
                 </>
               )}
             </DropdownMenuContent>
