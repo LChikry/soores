@@ -1,5 +1,7 @@
 package com.soores.iam.internal;
 
+import com.soores.iam.UserDirectory;
+import com.soores.iam.UserDirectory.UserSummary;
 import com.soores.shared.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
@@ -7,18 +9,22 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {
 
     private final UserService service;
+    private final UserDirectory directory;
     private final SessionStarter sessions;
     private final AttemptLimiter limiter;
     private final RateLimits limits;
 
-    public UserController(UserService service, SessionStarter sessions, AttemptLimiter limiter, RateLimits limits) {
+    public UserController(UserService service, UserDirectory directory, SessionStarter sessions, AttemptLimiter limiter,
+                          RateLimits limits) {
         this.service = service;
+        this.directory = directory;
         this.sessions = sessions;
         this.limiter = limiter;
         this.limits = limits;
@@ -41,5 +47,13 @@ public class UserController {
     @Operation(operationId = "getCurrentUser")
     public UserResponse me() {
         return UserResponse.from(service.get(CurrentUser.id()));
+    }
+
+    // Public profile (FR-CNT-02): what a resource page shows about its contributor. No email, no role.
+    @GetMapping("/{id}")
+    @Operation(operationId = "getUserProfile")
+    public UserSummary profile(@PathVariable String id) {
+        return directory.find(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 }
