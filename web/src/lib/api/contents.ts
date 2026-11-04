@@ -1,56 +1,28 @@
-// Build error if a Client Component ever imports this module: the data (and,
-// later, API credentials) must stay on the server.
+// Build error if a Client Component ever imports this module: it calls the API with the server's own address.
 import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import dummy from '@/data/dummy/contents.json';
-import type { ContentCard } from './types';
+import { listContents } from './generated';
+import { serverClient } from './server-client';
+import { PAGE_SIZE, type ContentPage } from './types';
 
-// The only module that knows where content comes from. Today it reads the
-// dummy JSON; later each function body becomes a fetch to the Spring Boot API
-// and the components using it don't change.
-//
-// JSON imports are typed loosely (`type` is `string`, not 'resource' | …), so
-// the cast is needed. The API client should validate responses instead.
-const items = dummy.items as ContentCard[];
-
-function newestFirst(a: ContentCard, b: ContentCard): number {
-  return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-}
-
-/** Lowercase and strip accents, so "thermo" matches "Thermodynamique". */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
-// Later: GET /api/v1/resources (release 1), then GET /api/v1/contents
-export async function getExploreContents(): Promise<ContentCard[]> {
-  // 'use cache' stores the result so the Explore page can be prerendered at
-  // build time; 'minutes' refreshes it in the background about every minute.
-  // The 'explore' tag lets a future revalidateTag('explore') refresh it on demand.
+/**
+ * The first page of Explore (no query) or of a search. Later pages load in the browser (ContentFeed).
+ *
+ * 'use cache' stores the result, so Explore can be prerendered at build time and refreshed in the background
+ * about every minute ('minutes'); each distinct query is its own cache entry. The 'contents' tag lets a future
+ * revalidateTag('contents') refresh it on demand.
+ */
+export async function getContentsPage(query?: string): Promise<ContentPage> {
   'use cache';
   cacheLife('minutes');
-  cacheTag('explore');
+  cacheTag('contents');
 
-  return [...items].sort(newestFirst);
-}
-
-// Later: GET /api/v1/contents?search_query=…
-export async function searchContents(query: string): Promise<ContentCard[]> {
-  // The `query` argument is part of the cache key: each distinct query gets
-  // its own cache entry.
-  'use cache';
-  cacheLife('minutes');
-  cacheTag('search');
-
-  const terms = normalize(query.trim()).split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return [];
-
-  return items
-    .filter((item) => {
-      const title = normalize(item.title);
-      return terms.every((term) => title.includes(term));
-    })
-    .sort(newestFirst);
+  const { data } = await listContents({
+    client: serverClient,
+    query: { search_query: query || undefined, limit: PAGE_SIZE },
+    throwOnError: true,
+  });
+  return data;
 }

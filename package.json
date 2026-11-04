@@ -7,6 +7,7 @@
     "dev": "concurrently --names server,web --prefix-colors blue,magenta --kill-others-on-fail \"pnpm dev:server\" \"pnpm dev:web\"",
     "dev:server": "cd server && ./gradlew bootRun --args=--spring.profiles.active=dev",
     "dev:web": "pnpm --filter web dev",
+    "api:gen": "cd server && ./gradlew test --tests com.soores.OpenApiSpecTests -PwriteOpenapi=true && cd .. && pnpm --filter web api:ts",
     "test": "pnpm test:server && pnpm test:web",
     "test:server": "cd server && ./gradlew test",
     "test:web": "pnpm --filter web test",

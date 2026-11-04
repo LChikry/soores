@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import type { Locale } from '@/i18n/config';
-import type { ContributorSummary } from '@/lib/api/types';
+import type { Contributor } from '@/lib/api/types';
 import { getInitials } from '@/lib/format/initials';
 import { hueStyle } from '@/lib/format/hue';
 
@@ -11,19 +11,20 @@ export function ContributorAvatar({
   contributor,
   locale,
 }: {
-  contributor: ContributorSummary;
+  contributor: Contributor | undefined; // undefined once the account is deleted
   locale: Locale;
 }) {
+  const id = contributor?.id ?? 'deleted';
   return (
     // The tint sits on the root; the fallback is made transparent and
     // inherits its color, because its own bg-muted would otherwise win.
     <Avatar
       aria-hidden
       className="avatar-tint size-10 after:hidden"
-      style={hueStyle(contributor.id)}
+      style={hueStyle(id)}
     >
       <AvatarFallback className="bg-transparent text-sm font-semibold text-current">
-        {getInitials(contributor.displayName, locale)}
+        {contributor ? getInitials(contributor.displayName ?? '', locale) : '?'}
       </AvatarFallback>
     </Avatar>
   );

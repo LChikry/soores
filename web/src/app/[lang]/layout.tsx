@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, IBM_Plex_Serif } from 'next/font/google';
 import { Suspense } from 'react';
 import { NavRail, NavRailView } from '@/components/shell/NavRail';
+import { Providers } from '@/components/shell/Providers';
 import { ThemeProvider } from '@/components/shell/ThemeProvider';
 import { TopBar } from '@/components/shell/TopBar';
 import { DirectionProvider } from '@/components/ui/direction';
@@ -74,6 +75,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
         {/* next-themes injects a tiny script that applies the saved theme
             before the first paint, so the wrong theme never flashes. */}
         <ThemeProvider>
+          <Providers>
           {/* Radix primitives (menus, tooltips) read the direction from here. */}
           <DirectionProvider dir={dir}>
             <TooltipProvider>
@@ -93,6 +95,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
               </main>
             </TooltipProvider>
           </DirectionProvider>
+          </Providers>
         </ThemeProvider>
       </body>
     </html>

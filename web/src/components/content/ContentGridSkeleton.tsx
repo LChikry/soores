@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { gridClassName } from './ContentGrid';
+import { gridClassName } from './grid';
 
 /** Placeholder grid shown while results stream in. Hidden from screen readers. */
 export function ContentGridSkeleton() {

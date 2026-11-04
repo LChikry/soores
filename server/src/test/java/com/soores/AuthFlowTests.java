@@ -7,33 +7,18 @@ import static org.mockito.Mockito.when;
 import com.soores.resources.internal.metadata.Metadata;
 import com.soores.resources.internal.metadata.MetadataFetchers;
 import com.soores.shared.Ulid;
-import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 // Real HTTP against the real security filters and a real PostgreSQL, the way a browser would use the API.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
+@Import(TestDatabase.class)
 class AuthFlowTests {
-
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
 
     @MockitoBean
     MetadataFetchers fetchers; // no real network calls
@@ -43,7 +28,7 @@ class AuthFlowTests {
 
     @Test
     void signUpSignInSignOut() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
 
         HttpResponse<String> signUp = browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
@@ -70,7 +55,7 @@ class AuthFlowTests {
 
     @Test
     void signingInAgainGivesANewSessionId() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
 
@@ -83,7 +68,7 @@ class AuthFlowTests {
 
     @Test
     void emailCaseDoesNotMatter() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email.toUpperCase(), "correct-horse"));
 
@@ -92,7 +77,7 @@ class AuthFlowTests {
 
     @Test
     void wrongPasswordAndUnknownEmailGetTheSameAnswer() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
 
@@ -107,7 +92,7 @@ class AuthFlowTests {
 
     @Test
     void takenEmailOrUsernameIsAConflict() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         String username = "u" + Ulid.next();
         assertThat(browser.post("/api/v1/users", signUpJson(username, email, "correct-horse")).statusCode()).isEqualTo(201);
@@ -120,7 +105,7 @@ class AuthFlowTests {
 
     @Test
     void badSignUpsAreRejected() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
 
         assertThat(browser.post("/api/v1/users", signUpJson(uniqueEmail(), "short")).statusCode()).isEqualTo(400);
         assertThat(browser.post("/api/v1/users", signUpJson(uniqueEmail(), "x".repeat(73))).statusCode()).isEqualTo(400);
@@ -132,7 +117,7 @@ class AuthFlowTests {
 
     @Test
     void validationErrorsNameTheFieldsWithoutEchoingThePassword() throws Exception {
-        HttpResponse<String> response = new Browser().post("/api/v1/users", signUpJson("a b", "not-an-email", "short"));
+        HttpResponse<String> response = new TestBrowser(port).post("/api/v1/users", signUpJson("a b", "not-an-email", "short"));
 
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(json(response).get("errors").propertyNames()).containsExactlyInAnyOrder("username", "email", "password");
@@ -141,7 +126,7 @@ class AuthFlowTests {
 
     @Test
     void protectedEndpointsNeedASession() throws Exception {
-        Browser visitor = new Browser();
+        TestBrowser visitor = new TestBrowser(port);
 
         assertThat(visitor.get("/api/v1/subjects").statusCode()).isEqualTo(401);
         assertThat(visitor.get("/api/v1/users/me").statusCode()).isEqualTo(401);
@@ -154,7 +139,7 @@ class AuthFlowTests {
 
     @Test
     void changesWithoutACsrfTokenAreRefused() throws Exception {
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
         browser.post("/api/v1/sessions", signInJson(email, "correct-horse"));
@@ -166,7 +151,7 @@ class AuthFlowTests {
 
     @Test
     void visitorsCanBrowse() throws Exception {
-        Browser visitor = new Browser();
+        TestBrowser visitor = new TestBrowser(port);
 
         assertThat(visitor.get("/api/v1/resources").statusCode()).isEqualTo(200);
         assertThat(visitor.get("/api/v1/contents?search_query=spring").statusCode()).isEqualTo(200);
@@ -180,7 +165,7 @@ class AuthFlowTests {
         String title = "Spring course " + Ulid.next();
         when(fetchers.fetch(any())).thenReturn(new Metadata(title, "desc", null, "Someone", "en", 42, null, true));
 
-        Browser browser = new Browser();
+        TestBrowser browser = new TestBrowser(port);
         String email = uniqueEmail();
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
         String userId = json(browser.post("/api/v1/sessions", signInJson(email, "correct-horse"))).get("id").asString();
@@ -201,7 +186,7 @@ class AuthFlowTests {
         assertThat(json(resource).get("estimatedDurationMinutes").asInt()).isEqualTo(42);
 
         // And a visitor finds it through catalog's search.
-        HttpResponse<String> found = new Browser().get("/api/v1/contents?search_query=" + title.replace(" ", "%20"));
+        HttpResponse<String> found = new TestBrowser(port).get("/api/v1/contents?search_query=" + title.replace(" ", "%20"));
         assertThat(json(found).get("items").get(0).get("type").asString()).isEqualTo("resource");
         assertThat(json(found).get("items").get(0).get("id")).isEqualTo(json(resource).get("id"));
     }
@@ -225,53 +210,6 @@ class AuthFlowTests {
     }
 
     private static JsonNode json(HttpResponse<String> response) {
-        return JsonMapper.builder().build().readTree(response.body());
-    }
-
-    // Keeps cookies between requests and echoes the CSRF cookie in a header, like the web client will.
-    private class Browser {
-        final Map<String, String> cookies = new HashMap<>();
-        final HttpClient http = HttpClient.newHttpClient();
-        boolean sendCsrfHeader = true;
-
-        Browser() throws IOException, InterruptedException {
-            get("/api/v1/resources"); // the first visit hands out the XSRF-TOKEN cookie
-        }
-
-        HttpResponse<String> get(String path) throws IOException, InterruptedException {
-            return send("GET", path, null);
-        }
-
-        HttpResponse<String> post(String path, String body) throws IOException, InterruptedException {
-            return send("POST", path, body);
-        }
-
-        HttpResponse<String> delete(String path) throws IOException, InterruptedException {
-            return send("DELETE", path, null);
-        }
-
-        private HttpResponse<String> send(String method, String path, String body) throws IOException, InterruptedException {
-            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                    .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body));
-            if (body != null) request.header("Content-Type", "application/json");
-            if (!cookies.isEmpty()) {
-                request.header("Cookie", cookies.entrySet().stream()
-                        .map(c -> c.getKey() + "=" + c.getValue())
-                        .collect(Collectors.joining("; ")));
-            }
-            if (sendCsrfHeader && cookies.containsKey("XSRF-TOKEN")) {
-                request.header("X-XSRF-TOKEN", cookies.get("XSRF-TOKEN"));
-            }
-            HttpResponse<String> response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
-            for (String header : response.headers().allValues("Set-Cookie")) {
-                String[] nameAndValue = header.split(";")[0].split("=", 2);
-                if (nameAndValue[1].isEmpty() || header.contains("Max-Age=0")) {
-                    cookies.remove(nameAndValue[0]);
-                } else {
-                    cookies.put(nameAndValue[0], nameAndValue[1]);
-                }
-            }
-            return response;
-        }
+        return TestBrowser.json(response);
     }
 }
