@@ -1,15 +1,66 @@
-import { ComingSoon, comingSoonMetadata } from '@/components/common/ComingSoon';
-import { getRootLocale } from '@/i18n/params';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
-// Cache Components needs one sample value to validate the route at build time;
-// every real id is rendered when requested.
+import { ResourceDetail, ResourceDetailSkeleton } from '@/components/resource/ResourceDetail';
+import { locales } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
+import { getRootLocale } from '@/i18n/params';
+import { getContentsPage } from '@/lib/api/contents';
+import { getResourceById, getSubjectById, getUserProfileById } from '@/lib/api/resources';
+
+// A resource's page (FR-CNT-01). The shell (top bar, rail, skeleton) is prerendered once; the resource itself
+// streams in behind <Suspense>, from the server cache when it's warm. So a click on a card shows the page at once,
+// even for a resource added a second ago. The trade-off: an unknown id answers "not found" with status 200 (plus
+// noindex), because the status is sent with the shell; see generateMetadata for crawlers.
+
+// The newest resources are prerendered at build time; any other id is rendered on first request, then cached.
 export async function generateStaticParams() {
-  return [{ id: 'sample' }];
+  const page = await getContentsPage();
+  return page.items.map((item) => ({ id: item.id }));
 }
 
-export const generateMetadata = comingSoonMetadata;
+// Crawlers and link-preview bots get the metadata before the body, so an unknown id gives them a real 404 here.
+export async function generateMetadata({ params }: PageProps<'/[lang]/resources/[id]'>): Promise<Metadata> {
+  const [{ id }, lang] = await Promise.all([params, getRootLocale()]);
+  const resource = await getResourceById(id);
+  if (!resource) notFound();
 
-// Placeholder: the detail page isn't built yet, so `id` is not used.
-export default async function ResourcePage() {
-  return <ComingSoon lang={await getRootLocale()} />;
+  const path = `/${lang}/resources/${id}`;
+  return {
+    title: resource.title,
+    description: resource.description?.slice(0, 200),
+    alternates: {
+      canonical: path,
+      languages: Object.fromEntries(locales.map((locale) => [locale, `/${locale}/resources/${id}`])),
+    },
+    openGraph: {
+      type: 'article',
+      title: resource.title,
+      description: resource.description?.slice(0, 200),
+      url: path,
+      images: resource.thumbnailUrl ? [resource.thumbnailUrl] : undefined,
+    },
+  };
+}
+
+export default function ResourcePage({ params }: PageProps<'/[lang]/resources/[id]'>) {
+  return (
+    <Suspense fallback={<ResourceDetailSkeleton />}>
+      <Resource params={params} />
+    </Suspense>
+  );
+}
+
+async function Resource({ params }: { params: PageProps<'/[lang]/resources/[id]'>['params'] }) {
+  const [{ id }, lang] = await Promise.all([params, getRootLocale()]);
+  const resource = await getResourceById(id);
+  if (!resource) notFound();
+
+  const [dict, subject, contributor] = await Promise.all([
+    getDictionary(lang),
+    getSubjectById(resource.subjectId),
+    resource.contributorId ? getUserProfileById(resource.contributorId) : null,
+  ]);
+  return <ResourceDetail resource={resource} subject={subject} contributor={contributor} lang={lang} dict={dict} />;
 }

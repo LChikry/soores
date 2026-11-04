@@ -34,7 +34,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll() // or a public 404 would turn into a 401
                         .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/sessions").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/resources", "/api/v1/resources/*", "/api/v1/contents").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated() // before the public profiles
+                        .requestMatchers(HttpMethod.GET, "/api/v1/resources", "/api/v1/resources/*", "/api/v1/contents",
+                                "/api/v1/subjects/*", "/api/v1/users/*").permitAll()
                         .requestMatchers("/actuator/health/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()) // anything new is protected until we say otherwise
                 // Sessions live in a cookie the browser sends by itself, so other sites must be stopped from

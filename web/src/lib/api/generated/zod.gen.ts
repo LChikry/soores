@@ -61,6 +61,12 @@ export const zDraftResponse = z.object({
     urlValid: z.boolean().optional()
 });
 
+export const zPrerequisiteSummary = z.object({
+    id: z.string(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string()
+});
+
 export const zRef = z.object({
     id: z.string(),
     name: z.string()
@@ -108,7 +114,7 @@ export const zContentPage = z.object({
 
 export const zResourceResponse = z.object({
     contributorId: z.string().optional(),
-    createdAt: z.iso.datetime().optional(),
+    createdAt: z.iso.datetime(),
     description: z.string().optional(),
     entryLevel: z.enum([
         'NEWCOMER',
@@ -116,16 +122,16 @@ export const zResourceResponse = z.object({
         'INTERMEDIATE',
         'COMPETENT',
         'EXPERT'
-    ]).optional(),
+    ]),
     estimatedDurationMinutes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
     exitLevel: z.enum([
         'BEGINNER',
         'INTERMEDIATE',
         'COMPETENT',
         'EXPERT'
-    ]).optional(),
-    host: z.string().optional(),
-    id: z.string().optional(),
+    ]),
+    host: z.string(),
+    id: z.string(),
     instructors: z.string().optional(),
     language: z.string().optional(),
     lastUpdateAt: z.iso.datetime().optional(),
@@ -133,16 +139,16 @@ export const zResourceResponse = z.object({
         'BREADTH_AND_DEPTH',
         'BREADTH',
         'DEPTH'
-    ]).optional(),
-    prerequisiteIds: z.array(z.string()).optional(),
+    ]),
+    prerequisites: z.array(zPrerequisiteSummary),
     provider: z.string().optional(),
-    resourceType: z.string().optional(),
-    subjectId: z.string().optional(),
-    subtitles: z.array(z.string()).optional(),
+    resourceType: z.string(),
+    subjectId: z.string(),
+    subtitles: z.array(z.string()),
     thumbnailUrl: z.string().optional(),
-    title: z.string().optional(),
-    url: z.string().optional(),
-    urlValid: z.boolean().optional()
+    title: z.string(),
+    url: z.string(),
+    urlValid: z.boolean()
 });
 
 export const zCursorPageResourceResponse = z.object({
@@ -165,8 +171,8 @@ export const zSignUpRequest = z.object({
 });
 
 export const zSubjectResponse = z.object({
-    id: z.string().optional(),
-    name: z.string().optional()
+    id: z.string(),
+    name: z.string()
 });
 
 export const zUserResponse = z.object({
@@ -181,6 +187,14 @@ export const zUserResponse = z.object({
         'MODERATOR',
         'ADMINISTRATOR'
     ]),
+    username: z.string()
+});
+
+export const zUserSummary = z.object({
+    avatarUrl: z.string().optional(),
+    displayName: z.string(),
+    id: z.string(),
+    joinedAt: z.iso.datetime(),
     username: z.string()
 });
 
@@ -253,6 +267,15 @@ export const zCreateSubjectBody = zCreateSubjectRequest;
  */
 export const zCreateSubjectResponse = zSubjectResponse;
 
+export const zGetSubjectPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetSubjectResponse = zSubjectResponse;
+
 export const zSignUpBody = zSignUpRequest;
 
 /**
@@ -264,3 +287,12 @@ export const zSignUpResponse = zUserResponse;
  * OK
  */
 export const zGetCurrentUserResponse = zUserResponse;
+
+export const zGetUserProfilePath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetUserProfileResponse = zUserSummary;

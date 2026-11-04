@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, GetCurrentUserData, GetCurrentUserResponses, GetResourceData, GetResourceResponses, ListContentsData, ListContentsResponses, ListResourcesData, ListResourcesResponses, ListSubjectsData, ListSubjectsResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses } from './types.gen';
+import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, GetCurrentUserData, GetCurrentUserResponses, GetResourceData, GetResourceResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, ListContentsData, ListContentsResponses, ListResourcesData, ListResourcesResponses, ListSubjectsData, ListSubjectsResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -67,6 +67,8 @@ export const createSubject = <ThrowOnError extends boolean = false>(options: Opt
     }
 });
 
+export const getSubject = <ThrowOnError extends boolean = false>(options: Options<GetSubjectData, ThrowOnError>): RequestResult<GetSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetSubjectResponses, unknown, ThrowOnError>({ url: '/api/v1/subjects/{id}', ...options });
+
 /**
  * Create an account and sign in as it
  */
@@ -80,3 +82,5 @@ export const signUp = <ThrowOnError extends boolean = false>(options: Options<Si
 });
 
 export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>): RequestResult<GetCurrentUserResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCurrentUserResponses, unknown, ThrowOnError>({ url: '/api/v1/users/me', ...options });
+
+export const getUserProfile = <ThrowOnError extends boolean = false>(options: Options<GetUserProfileData, ThrowOnError>): RequestResult<GetUserProfileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetUserProfileResponses, unknown, ThrowOnError>({ url: '/api/v1/users/{id}', ...options });

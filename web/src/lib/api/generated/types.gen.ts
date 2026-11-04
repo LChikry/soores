@@ -84,6 +84,12 @@ export type DraftResponse = {
     urlValid?: boolean;
 };
 
+export type PrerequisiteSummary = {
+    id: string;
+    thumbnailUrl?: string;
+    title: string;
+};
+
 export type Ref = {
     id: string;
     name: string;
@@ -91,26 +97,26 @@ export type Ref = {
 
 export type ResourceResponse = {
     contributorId?: string;
-    createdAt?: string;
+    createdAt: string;
     description?: string;
-    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    entryLevel: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
     estimatedDurationMinutes?: number;
-    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
-    host?: string;
-    id?: string;
+    exitLevel: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    host: string;
+    id: string;
     instructors?: string;
     language?: string;
     lastUpdateAt?: string;
-    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
-    prerequisiteIds?: Array<string>;
+    materialPurpose: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    prerequisites: Array<PrerequisiteSummary>;
     provider?: string;
-    resourceType?: string;
-    subjectId?: string;
-    subtitles?: Array<string>;
+    resourceType: string;
+    subjectId: string;
+    subtitles: Array<string>;
     thumbnailUrl?: string;
-    title?: string;
-    url?: string;
-    urlValid?: boolean;
+    title: string;
+    url: string;
+    urlValid: boolean;
 };
 
 export type SignInRequest = {
@@ -128,8 +134,8 @@ export type SignUpRequest = {
 };
 
 export type SubjectResponse = {
-    id?: string;
-    name?: string;
+    id: string;
+    name: string;
 };
 
 export type UserResponse = {
@@ -140,6 +146,14 @@ export type UserResponse = {
     lastName?: string;
     middleName?: string;
     role: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
+    username: string;
+};
+
+export type UserSummary = {
+    avatarUrl?: string;
+    displayName: string;
+    id: string;
+    joinedAt: string;
     username: string;
 };
 
@@ -297,6 +311,24 @@ export type CreateSubjectResponses = {
 
 export type CreateSubjectResponse = CreateSubjectResponses[keyof CreateSubjectResponses];
 
+export type GetSubjectData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/subjects/{id}';
+};
+
+export type GetSubjectResponses = {
+    /**
+     * OK
+     */
+    200: SubjectResponse;
+};
+
+export type GetSubjectResponse = GetSubjectResponses[keyof GetSubjectResponses];
+
 export type SignUpData = {
     body: SignUpRequest;
     path?: never;
@@ -328,3 +360,21 @@ export type GetCurrentUserResponses = {
 };
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];
+
+export type GetUserProfileData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/users/{id}';
+};
+
+export type GetUserProfileResponses = {
+    /**
+     * OK
+     */
+    200: UserSummary;
+};
+
+export type GetUserProfileResponse = GetUserProfileResponses[keyof GetUserProfileResponses];
