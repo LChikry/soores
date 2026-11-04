@@ -113,9 +113,14 @@ async function cacheFirst(request) {
   const cache = await caches.open(STATIC_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
-  const response = await fetch(request);
-  if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
-  return response;
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === 'basic') await cache.put(request, response.clone());
+    return response;
+  } catch {
+    // Offline and never saved. A network error, as without the worker, rather than an uncaught rejection.
+    return Response.error();
+  }
 }
 
 /**
@@ -168,9 +173,14 @@ async function thumbnail(request) {
       corsFailed = true; // refused by CORS, or offline: the ordinary request below tells which
     }
   }
-  const response = await fetch(request); // offline: throws, and the <img> shows the placeholder art
-  if (corsFailed) noCorsHosts.add(host);
-  return response;
+  try {
+    const response = await fetch(request);
+    if (corsFailed) noCorsHosts.add(host);
+    return response;
+  } catch {
+    // Offline and never saved: the <img> fails as it would without the worker, and shows the placeholder art.
+    return Response.error();
+  }
 }
 
 self.addEventListener('fetch', (event) => {

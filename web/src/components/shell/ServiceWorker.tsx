@@ -25,6 +25,13 @@ export function ServiceWorker() {
     // The build version makes the URL change on every deploy, which makes the browser install the new worker.
     const query = new URLSearchParams({ v: process.env.SOORES_BUILD_VERSION ?? 'dev', locales: locales.join(',') });
     const register = () => {
+      // Offline (a saved page opened without a connection, or DevTools' Offline switch), the browser can't download
+      // a new build's script and reports "An unknown error occurred when fetching the script". The worker already
+      // installed keeps serving saved pages meanwhile, so registering waits for the connection to come back.
+      if (!navigator.onLine) {
+        window.addEventListener('online', register, { once: true });
+        return;
+      }
       navigator.serviceWorker.register(`/sw.js?${query}`, { scope: '/' }).catch((error: unknown) => {
         // The site works the same without it, only not offline.
         console.warn('Service worker registration failed', error);
@@ -33,10 +40,11 @@ export function ServiceWorker() {
 
     // After the load event, so the worker's downloads don't compete with the first page's.
     if (document.readyState === 'complete') register();
-    else {
-      window.addEventListener('load', register, { once: true });
-      return () => window.removeEventListener('load', register);
-    }
+    else window.addEventListener('load', register, { once: true });
+    return () => {
+      window.removeEventListener('load', register);
+      window.removeEventListener('online', register);
+    };
   }, []);
 
   return null;
@@ -56,21 +64,24 @@ export function SaveVisitedPages() {
   const search = useSearchParams().toString();
   const isFirstRender = useRef(true);
 
+  // A worker taking over starts with no saved pages: on a first visit, and after each new build (its worker deletes
+  // the previous build's pages). It is asked to keep the page on screen, which no navigation will bring it.
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const { serviceWorker } = navigator;
+    const onControllerChange = () => savePage(serviceWorker.controller);
+    serviceWorker.addEventListener('controllerchange', onControllerChange);
+    return () => serviceWorker.removeEventListener('controllerchange', onControllerChange);
+  }, []);
 
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    // The first page was loaded by the browser: the worker kept it already, if it was running.
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      // This page was loaded by the browser. The worker kept it if it was already running; on a first visit it
-      // starts afterwards, so it is asked once it takes over.
-      if (serviceWorker.controller) return;
-      const onControllerChange = () => savePage(serviceWorker.controller);
-      serviceWorker.addEventListener('controllerchange', onControllerChange, { once: true });
-      return () => serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      return;
     }
-
-    savePage(serviceWorker.controller);
+    savePage(navigator.serviceWorker.controller);
   }, [pathname, search]);
 
   return null;
