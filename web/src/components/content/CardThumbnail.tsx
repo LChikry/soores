@@ -6,7 +6,7 @@ import { interpolate } from '@/i18n/interpolate';
 import { isResourceType, type ContentCard } from '@/lib/api/types';
 import { formatDuration } from '@/lib/format/duration';
 import { hueStyle } from '@/lib/format/hue';
-import { levelRank } from '@/lib/format/level';
+import { levelLabel } from '@/lib/format/level';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format/number';
 
 import type { CardMessages } from './messages';
@@ -36,8 +36,8 @@ export function CardThumbnail({
   lang: Locale;
   dict: CardMessages;
 }) {
-  const entry = dict.level[`${levelRank(item.entryLevel)}`];
-  const exit = dict.level[`${levelRank(item.exitLevel)}`];
+  const entry = levelLabel(item.entryLevel, dict.level);
+  const exit = levelLabel(item.exitLevel, dict.level);
   const score = formatCompactNumber(item.rankingScore, lang);
   const duration =
     item.estimatedDurationMinutes == null ? null : formatDuration(item.estimatedDurationMinutes, dict.duration, lang);

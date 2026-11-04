@@ -52,6 +52,49 @@
         "tags" : [ "content-controller" ]
       }
     },
+    "/api/v1/languages" : {
+      "get" : {
+        "operationId" : "listLanguages",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LanguageResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Languages a resource or its subtitles can be in (ISO 639-1)",
+        "tags" : [ "reference-data-controller" ]
+      }
+    },
+    "/api/v1/resource-types" : {
+      "get" : {
+        "operationId" : "listResourceTypes",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ResourceTypeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "reference-data-controller" ]
+      }
+    },
     "/api/v1/resources" : {
       "get" : {
         "operationId" : "listResources",
@@ -121,6 +164,26 @@
       }
     },
     "/api/v1/resources-drafts" : {
+      "get" : {
+        "operationId" : "listMyResourceDrafts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DraftResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The signed-in user's unfinished drafts, newest first",
+        "tags" : [ "resource-draft-controller" ]
+      },
       "post" : {
         "operationId" : "createResourceDraft",
         "requestBody" : {
@@ -143,6 +206,49 @@
               }
             },
             "description" : "Created"
+          }
+        },
+        "tags" : [ "resource-draft-controller" ]
+      }
+    },
+    "/api/v1/resources-drafts/{id}" : {
+      "delete" : {
+        "operationId" : "discardResourceDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "resource-draft-controller" ]
+      },
+      "get" : {
+        "operationId" : "getResourceDraft",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DraftResponse"
+                }
+              }
+            },
+            "description" : "OK"
           }
         },
         "tags" : [ "resource-draft-controller" ]
@@ -496,6 +602,16 @@
             "type" : "string",
             "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
           },
+          "instructors" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "languageCode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
           "materialPurpose" : {
             "type" : "string",
             "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
@@ -504,7 +620,9 @@
             "type" : "array",
             "items" : {
               "type" : "string"
-            }
+            },
+            "maxItems" : 10,
+            "minItems" : 0
           },
           "providerName" : {
             "type" : "string",
@@ -561,12 +679,20 @@
       "DraftResponse" : {
         "type" : "object",
         "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
           "description" : {
             "type" : "string"
           },
           "estimatedDurationMinutes" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
           },
           "host" : {
             "type" : "string"
@@ -596,7 +722,20 @@
           "urlValid" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "createdAt", "expiresAt", "host", "id", "url", "urlValid" ]
+      },
+      "LanguageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "name" ]
       },
       "PrerequisiteSummary" : {
         "type" : "object",
@@ -705,6 +844,15 @@
           }
         },
         "required" : [ "createdAt", "entryLevel", "exitLevel", "host", "id", "materialPurpose", "prerequisites", "resourceType", "subjectId", "subtitles", "title", "url", "urlValid" ]
+      },
+      "ResourceTypeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ]
       },
       "SignInRequest" : {
         "type" : "object",

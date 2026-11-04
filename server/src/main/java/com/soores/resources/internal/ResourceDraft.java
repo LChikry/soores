@@ -13,6 +13,7 @@ public class ResourceDraft {
     @Column(name = "draft_id")
     private String id;
 
+    private String ownerId; // the user who pasted the link; a database foreign key to iam's users
     private String normalizedUrl;
     private String title;
     private String description;
@@ -48,8 +49,9 @@ public class ResourceDraft {
 
     protected ResourceDraft() {}  // JPA needs an empty constructor
 
-    public ResourceDraft(String normalizedUrl, Host host, Language language, Metadata metadata) {
+    public ResourceDraft(String ownerId, String normalizedUrl, Host host, Language language, Metadata metadata) {
         this.id = Ulid.next();
+        this.ownerId = ownerId;
         this.normalizedUrl = normalizedUrl;
         this.title = metadata.title();
         this.description = metadata.description();
@@ -66,6 +68,11 @@ public class ResourceDraft {
     }
 
     public String getId() { return id; }
+    public String getOwnerId() { return ownerId; }
+    public Instant getCreatedAt() { return createdAt; }
+    // Drafts live 24 hours (release_1.md); DraftCleanupJob deletes them some time after.
+    public Instant getExpiresAt() { return createdAt.plus(ResourceDraftService.LIFETIME); }
+    public boolean isExpired() { return Instant.now().isAfter(getExpiresAt()); }
     public String getNormalizedUrl() { return normalizedUrl; }
     public String getTitle() { return title; }
     public String getDescription() { return description; }

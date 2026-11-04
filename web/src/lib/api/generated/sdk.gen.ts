@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, GetCurrentUserData, GetCurrentUserResponses, GetResourceData, GetResourceResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, ListContentsData, ListContentsResponses, ListResourcesData, ListResourcesResponses, ListSubjectsData, ListSubjectsResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses } from './types.gen';
+import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, DiscardResourceDraftData, DiscardResourceDraftResponses, GetCurrentUserData, GetCurrentUserResponses, GetResourceData, GetResourceDraftData, GetResourceDraftResponses, GetResourceResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, ListContentsData, ListContentsResponses, ListLanguagesData, ListLanguagesResponses, ListMyResourceDraftsData, ListMyResourceDraftsResponses, ListResourcesData, ListResourcesResponses, ListResourceTypesData, ListResourceTypesResponses, ListSubjectsData, ListSubjectsResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -23,6 +23,13 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  */
 export const listContents = <ThrowOnError extends boolean = false>(options?: Options<ListContentsData, ThrowOnError>): RequestResult<ListContentsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListContentsResponses, unknown, ThrowOnError>({ url: '/api/v1/contents', ...options });
 
+/**
+ * Languages a resource or its subtitles can be in (ISO 639-1)
+ */
+export const listLanguages = <ThrowOnError extends boolean = false>(options?: Options<ListLanguagesData, ThrowOnError>): RequestResult<ListLanguagesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListLanguagesResponses, unknown, ThrowOnError>({ url: '/api/v1/languages', ...options });
+
+export const listResourceTypes = <ThrowOnError extends boolean = false>(options?: Options<ListResourceTypesData, ThrowOnError>): RequestResult<ListResourceTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListResourceTypesResponses, unknown, ThrowOnError>({ url: '/api/v1/resource-types', ...options });
+
 export const listResources = <ThrowOnError extends boolean = false>(options?: Options<ListResourcesData, ThrowOnError>): RequestResult<ListResourcesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListResourcesResponses, unknown, ThrowOnError>({ url: '/api/v1/resources', ...options });
 
 export const createResource = <ThrowOnError extends boolean = false>(options: Options<CreateResourceData, ThrowOnError>): RequestResult<CreateResourceResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateResourceResponses, unknown, ThrowOnError>({
@@ -34,6 +41,11 @@ export const createResource = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
+/**
+ * The signed-in user's unfinished drafts, newest first
+ */
+export const listMyResourceDrafts = <ThrowOnError extends boolean = false>(options?: Options<ListMyResourceDraftsData, ThrowOnError>): RequestResult<ListMyResourceDraftsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListMyResourceDraftsResponses, unknown, ThrowOnError>({ url: '/api/v1/resources-drafts', ...options });
+
 export const createResourceDraft = <ThrowOnError extends boolean = false>(options: Options<CreateResourceDraftData, ThrowOnError>): RequestResult<CreateResourceDraftResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateResourceDraftResponses, unknown, ThrowOnError>({
     url: '/api/v1/resources-drafts',
     ...options,
@@ -42,6 +54,10 @@ export const createResourceDraft = <ThrowOnError extends boolean = false>(option
         ...options.headers
     }
 });
+
+export const discardResourceDraft = <ThrowOnError extends boolean = false>(options: Options<DiscardResourceDraftData, ThrowOnError>): RequestResult<DiscardResourceDraftResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DiscardResourceDraftResponses, unknown, ThrowOnError>({ url: '/api/v1/resources-drafts/{id}', ...options });
+
+export const getResourceDraft = <ThrowOnError extends boolean = false>(options: Options<GetResourceDraftData, ThrowOnError>): RequestResult<GetResourceDraftResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetResourceDraftResponses, unknown, ThrowOnError>({ url: '/api/v1/resources-drafts/{id}', ...options });
 
 export const getResource = <ThrowOnError extends boolean = false>(options: Options<GetResourceData, ThrowOnError>): RequestResult<GetResourceResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetResourceResponses, unknown, ThrowOnError>({ url: '/api/v1/resources/{id}', ...options });
 

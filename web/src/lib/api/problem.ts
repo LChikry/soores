@@ -6,6 +6,7 @@ export interface Problem {
   detail?: string;
   errors?: Record<string, string>; // field → message, for 400 (validation) and 409 (taken email/username)
   retryAfterSeconds?: number; // 429
+  resourceId?: string; // 409: the link is already this resource
 }
 
 export function asProblem(error: unknown): Problem {

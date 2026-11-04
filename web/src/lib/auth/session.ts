@@ -10,8 +10,13 @@ import { getCurrentUserQueryKey } from '@/lib/api/generated/@tanstack/react-quer
 
 export const meQueryKey = getCurrentUserQueryKey();
 
-/** The signed-in user, null for a visitor, undefined while it is being checked. */
-export function useMe(): { me: UserResponse | null | undefined; isLoading: boolean } {
+/** The signed-in user, null for a visitor, undefined while it is being checked (or if the check failed). */
+export function useMe(): {
+  me: UserResponse | null | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  retry: () => void;
+} {
   const query = useQuery({
     queryKey: meQueryKey,
     queryFn: async () => {
@@ -23,7 +28,7 @@ export function useMe(): { me: UserResponse | null | undefined; isLoading: boole
     staleTime: 5 * 60_000,
     retry: 1,
   });
-  return { me: query.data, isLoading: query.isPending };
+  return { me: query.data, isLoading: query.isPending, isError: query.isError, retry: () => void query.refetch() };
 }
 
 /** Signs out, then forgets everything cached for the old user (drafts and the like). */
