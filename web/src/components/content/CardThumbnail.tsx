@@ -18,10 +18,15 @@ const typeIcons = {
   path: PathIcon,
 };
 
-/** Small label on the thumbnail: white on dark translucent, readable on any image. */
+/**
+ * Small label on the thumbnail: white on dark translucent, readable on any image.
+ * No backdrop-blur: with four badges per card, a feed has about a hundred of
+ * them, and the browser can't redraw that many blurs while scrolling, so new
+ * rows showed up as empty dark boxes for a moment.
+ */
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-badge px-1.5 py-0.5 text-xs font-medium text-badge-foreground backdrop-blur-sm">
+    <span className="inline-flex items-center gap-1 rounded-md bg-badge px-1.5 py-0.5 text-xs font-medium text-badge-foreground">
       {children}
     </span>
   );
