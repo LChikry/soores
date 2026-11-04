@@ -6,7 +6,7 @@
 // Chromium browsers open their own install dialog. Safari has none, so ours says where its menu command is.
 
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -24,7 +24,12 @@ import { promptInstall, useInstallMethod, type InstallMethod } from '@/lib/pwa/i
 
 import { railItemClassName, RailItemContent } from './RailItem';
 
-export type Installer = { method: InstallMethod; install: () => void; dialog: ReactNode };
+export type Installer = {
+  method: InstallMethod;
+  /** `returnFocusTo`: the button that gets focus back when the dialog closes (for a menu item, the menu's button). */
+  install: (returnFocusTo?: HTMLElement | null) => void;
+  dialog: ReactNode;
+};
 
 /**
  * One per rail: the desktop entry and the phones' "More" item share it. The dialog lives here rather than in the
@@ -33,17 +38,29 @@ export type Installer = { method: InstallMethod; install: () => void; dialog: Re
 export function useInstaller(labels: Messages['install']): Installer {
   const method = useInstallMethod();
   const [open, setOpen] = useState(false);
+  const returnFocus = useRef<HTMLElement | null>(null);
 
-  const install = () => {
-    if (method === 'prompt') void promptInstall();
-    else setOpen(true);
+  const install = (returnFocusTo?: HTMLElement | null) => {
+    if (method === 'prompt') {
+      void promptInstall();
+      return;
+    }
+    returnFocus.current = returnFocusTo ?? null;
+    setOpen(true);
   };
 
   const dialog =
     method === 'ios' || method === 'mac-safari' ? (
       <Dialog open={open} onOpenChange={setOpen}>
         {/* showCloseButton={false}: the built-in × has an English-only label; the button and Escape close it. */}
-        <DialogContent showCloseButton={false}>
+        <DialogContent
+          showCloseButton={false}
+          onCloseAutoFocus={(event) => {
+            if (!returnFocus.current) return;
+            event.preventDefault();
+            returnFocus.current.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{labels.dialogTitle}</DialogTitle>
             <DialogDescription>{labels.dialogBody}</DialogDescription>
@@ -61,23 +78,31 @@ export function useInstaller(labels: Messages['install']): Installer {
   return { method, install, dialog };
 }
 
+// Both entries assume NavRail renders them only when `installer.method` isn't null.
+
 /** Rail entry (desktop). */
 export function InstallRailItem({ installer, label }: { installer: Installer; label: string }) {
-  if (!installer.method) return null;
   return (
-    <button type="button" className={railItemClassName} onClick={installer.install}>
+    <button type="button" className={railItemClassName} onClick={(event) => installer.install(event.currentTarget)}>
       <RailItemContent icon={DownloadSimpleIcon} label={label} />
     </button>
   );
 }
 
-/** Item inside the "More" menu (phones). */
-export function InstallMenuItem({ installer, label }: { installer: Installer; label: string }) {
-  if (!installer.method) return null;
+/** Item inside the "More" menu (phones). `menuButton`: the menu's trigger, which gets focus back afterwards. */
+export function InstallMenuItem({
+  installer,
+  label,
+  menuButton,
+}: {
+  installer: Installer;
+  label: string;
+  menuButton: RefObject<HTMLElement | null>;
+}) {
   return (
     <DropdownMenuItem
-      // Wait for the menu to finish closing (and hand focus back to its button) before a dialog takes focus.
-      onSelect={() => setTimeout(installer.install, 0)}
+      // Let the menu finish closing before a dialog takes focus.
+      onSelect={() => setTimeout(() => installer.install(menuButton.current), 0)}
     >
       <DownloadSimpleIcon aria-hidden />
       {label}

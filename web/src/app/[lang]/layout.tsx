@@ -11,7 +11,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { getDirection, getLanguageName, locales } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { getLocale } from '@/i18n/params';
-import { SITE_URL } from '@/lib/site';
+import { BACKGROUND_COLOR, SITE_URL } from '@/lib/site';
 
 import '../globals.css';
 
@@ -62,8 +62,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
 // globals.css, light and dark. It follows the system theme; a theme picked in the app menu can't reach it.
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: BACKGROUND_COLOR.light },
+    { media: '(prefers-color-scheme: dark)', color: BACKGROUND_COLOR.dark },
   ],
 };
 
