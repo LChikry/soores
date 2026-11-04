@@ -258,6 +258,9 @@ export const createSubjectMutation = (options?: Partial<Options<CreateSubjectDat
     return mutationOptions;
 };
 
+/**
+ * Create an account and sign in as it
+ */
 export const signUpMutation = (options?: Partial<Options<SignUpData>>): UseMutationOptions<SignUpResponse, DefaultError, Options<SignUpData>> => {
     const mutationOptions: UseMutationOptions<SignUpResponse, DefaultError, Options<SignUpData>> = {
         mutationFn: async (fnOptions) => {

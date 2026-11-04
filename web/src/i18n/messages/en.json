@@ -12,7 +12,10 @@
     "language": "Language",
     "theme": "Theme",
     "help": "Help",
-    "more": "More"
+    "more": "More",
+    "account": "Account",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name}"
   },
   "search": {
     "label": "Search",
@@ -31,7 +34,13 @@
     "dialogBody": "You need an account to add resources, guides and paths.",
     "signIn": "Sign in",
     "signUp": "Create an account",
-    "cancel": "Not now"
+    "cancel": "Not now",
+    "menuLabel": "What do you want to add?",
+    "resource": "Resource",
+    "resourceHint": "A link to a course, video, article…",
+    "guide": "Guide",
+    "path": "Path",
+    "soon": "Coming soon"
   },
   "explore": {
     "heading": "Explore learning resources"
@@ -107,5 +116,45 @@
     "error": "Couldn't load more.",
     "retry": "Try again",
     "empty": "Nothing here yet."
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInIntro": "Welcome back.",
+    "signInSubmit": "Sign in",
+    "signingIn": "Signing in…",
+    "noAccount": "New to Soores?",
+    "toSignUp": "Create an account",
+    "signUpTitle": "Create your account",
+    "signUpIntro": "Share the resources that helped you learn.",
+    "signUpSubmit": "Create account",
+    "signingUp": "Creating your account…",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "8 characters or more.",
+    "username": "Username",
+    "usernameHint": "3 to 30 letters, digits, dots, dashes or underscores.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "optional": "(optional)",
+    "wrongCredentials": "Wrong email or password.",
+    "tooManyAttempts": "Too many attempts. Try again in {minutes} min.",
+    "unexpected": "Something went wrong. Please try again.",
+    "errors": {
+      "required": "Required.",
+      "tooShort": "At least {min} characters.",
+      "tooLong": "At most {max} characters.",
+      "email": "Enter a valid email address.",
+      "pattern": "Use 3 to 30 letters, digits, dots, dashes or underscores.",
+      "invalid": "Check this field.",
+      "emailTaken": "This email is already registered.",
+      "usernameTaken": "This username is already taken."
+    }
+  },
+  "error": {
+    "title": "Couldn't load this page",
+    "body": "The server may be restarting. Try again in a moment.",
+    "retry": "Try again"
   }
 }

@@ -285,6 +285,7 @@
             "description" : "Created"
           }
         },
+        "summary" : "Create an account and sign in as it",
         "tags" : [ "user-controller" ]
       }
     },
@@ -415,7 +416,7 @@
           "url" : {
             "type" : "string",
             "maxLength" : 2048,
-            "minLength" : 0
+            "minLength" : 1
           }
         },
         "required" : [ "url" ]
@@ -486,7 +487,7 @@
           "name" : {
             "type" : "string",
             "maxLength" : 100,
-            "minLength" : 0
+            "minLength" : 1
           }
         },
         "required" : [ "name" ]
@@ -643,12 +644,12 @@
           "email" : {
             "type" : "string",
             "maxLength" : 255,
-            "minLength" : 0
+            "minLength" : 1
           },
           "password" : {
             "type" : "string",
             "maxLength" : 255,
-            "minLength" : 0
+            "minLength" : 1
           }
         },
         "required" : [ "email", "password" ]
@@ -660,12 +661,12 @@
             "type" : "string",
             "format" : "email",
             "maxLength" : 255,
-            "minLength" : 0
+            "minLength" : 1
           },
           "firstName" : {
             "type" : "string",
             "maxLength" : 100,
-            "minLength" : 0
+            "minLength" : 1
           },
           "lastName" : {
             "type" : "string",
@@ -685,7 +686,7 @@
           "username" : {
             "type" : "string",
             "minLength" : 1,
-            "pattern" : "[A-Za-z0-9_.-]{3,30}"
+            "pattern" : "^[A-Za-z0-9_.-]{3,30}$"
           }
         },
         "required" : [ "email", "firstName", "password", "username" ]
@@ -730,7 +731,8 @@
           "username" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "createdAt", "email", "firstName", "id", "role", "username" ]
       }
     }
   }

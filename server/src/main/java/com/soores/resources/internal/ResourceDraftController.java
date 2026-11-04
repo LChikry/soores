@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/resources-drafts")
 public class ResourceDraftController {
-    record CreateDraftRequest(@NotBlank @Size(max = 2048) String url) {}
+    record CreateDraftRequest(@NotBlank @Size(min = 1, max = 2048) String url) {}
     record DraftResponse(String id, String url, String title, String description, String thumbnailUrl,
                          String instructors, String host, String language, Integer estimatedDurationMinutes,
                          Instant lastUpdateAt, boolean urlValid) {}

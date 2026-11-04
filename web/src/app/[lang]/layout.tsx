@@ -75,7 +75,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
         {/* next-themes injects a tiny script that applies the saved theme
             before the first paint, so the wrong theme never flashes. */}
         <ThemeProvider>
-          <Providers>
+          <Providers errorMessages={dict.error}>
           {/* Radix primitives (menus, tooltips) read the direction from here. */}
           <DirectionProvider dir={dir}>
             <TooltipProvider>

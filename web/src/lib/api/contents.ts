@@ -24,5 +24,7 @@ export async function getContentsPage(query?: string): Promise<ContentPage> {
     query: { search_query: query || undefined, limit: PAGE_SIZE },
     throwOnError: true,
   });
+  // An empty answer (a proxy error page, a restarting server) must not be cached as "no content".
+  if (!data?.items) throw new Error('GET /api/v1/contents returned no page');
   return data;
 }

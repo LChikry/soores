@@ -15,6 +15,12 @@ spring:
       initialize-schema: never # the tables come from V4__sessions.sql
 
 server:
+  # The browser reaches this server through a proxy (Next.js's /api rewrite, a load balancer in deployment), so the
+  # client's address comes from X-Forwarded-For. Tomcat only believes that header from private and loopback addresses
+  # (server.tomcat.remoteip.internal-proxies), so a visitor can't fake it unless they are inside our network.
+  # In deployment the proxy facing the internet must SET X-Forwarded-For (not append to one the client sent):
+  # Next.js's rewrite passes the client's header through unchanged.
+  forward-headers-strategy: native
   servlet:
     session:
       cookie:
@@ -36,6 +42,10 @@ springdoc:
 
 # Secrets and per-environment values come from the environment (NFR-SEC-06).
 soores:
+  rate-limit:
+    failed-sign-ins-per-email: { attempts: 5, window: 15m }   # brute force on one account, from anywhere
+    sign-ins-per-client: { attempts: 30, window: 15m }        # one address trying many accounts
+    sign-ups-per-client: { attempts: 10, window: 1h }         # mass sign-ups (NFR-SEC-13)
   cors:
     allowed-origins: ${SOORES_CORS_ALLOWED_ORIGINS:http://localhost:3000}
   youtube:

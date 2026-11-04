@@ -133,14 +133,14 @@ export type SubjectResponse = {
 };
 
 export type UserResponse = {
-    createdAt?: string;
-    email?: string;
-    firstName?: string;
-    id?: string;
+    createdAt: string;
+    email: string;
+    firstName: string;
+    id: string;
     lastName?: string;
     middleName?: string;
-    role?: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
-    username?: string;
+    role: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
+    username: string;
 };
 
 export type ListContentsData = {

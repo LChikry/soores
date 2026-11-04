@@ -7,21 +7,34 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 // Keeps cookies between requests and echoes the CSRF cookie in a header, like the web client does.
+// Each browser comes from its own address (X-Forwarded-For, which the server trusts from localhost, as from the
+// Next.js proxy): otherwise every test would share one sign-in rate limit.
 class TestBrowser {
     final Map<String, String> cookies = new HashMap<>();
-    final Map<String, String> headers = new HashMap<>(); // sent with every request, e.g. X-Forwarded-For
+    final Map<String, String> headers = new HashMap<>(); // sent with every request
     final HttpClient http = HttpClient.newHttpClient();
     final int port;
     boolean sendCsrfHeader = true;
 
     TestBrowser(int port) throws IOException, InterruptedException {
+        this(port, randomPublicAddress());
+    }
+
+    TestBrowser(int port, String clientAddress) throws IOException, InterruptedException {
         this.port = port;
+        headers.put("X-Forwarded-For", clientAddress);
         get("/api/v1/resources"); // the first visit hands out the XSRF-TOKEN cookie
+    }
+
+    static String randomPublicAddress() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        return "203.0.%d.%d".formatted(random.nextInt(256), random.nextInt(1, 255)); // TEST-NET-3, never routed
     }
 
     static JsonNode json(HttpResponse<String> response) {
