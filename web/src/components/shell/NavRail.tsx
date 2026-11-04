@@ -8,7 +8,8 @@
 // One <nav> serves both layouts: a column on the start side from 768 px up,
 // and a bottom bar on phones, where Language, Theme and Help move into "More".
 // "More" lists them as labelled groups in one menu: nested submenus don't fit
-// beside each other on a 320 px screen.
+// beside each other on a 320 px screen. "Install" joins them where the browser
+// can install the site as an app.
 
 import { ChartBarIcon, CompassIcon, DotsThreeIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
@@ -26,6 +27,7 @@ import type { Messages } from '@/i18n/dictionaries';
 
 import { AccountItem } from './AccountItem';
 import { HelpMenu, HelpMenuGroup } from './HelpMenu';
+import { InstallMenuItem, InstallRailItem, useInstaller } from './InstallItem';
 import { LanguageMenu, LanguageMenuGroup, type LanguageOption } from './LanguageMenu';
 import { railItemClassName, RailItemContent } from './RailItem';
 import { ThemeMenu, ThemeMenuGroup } from './ThemeMenu';
@@ -35,6 +37,7 @@ type NavRailProps = {
   labels: Messages['nav'];
   themeLabels: Messages['theme'];
   helpLabels: Messages['help'];
+  installLabels: Messages['install'];
   languages: LanguageOption[];
 };
 
@@ -47,11 +50,13 @@ export function NavRailView({
   labels,
   themeLabels,
   helpLabels,
+  installLabels,
   languages,
   pathname,
 }: NavRailProps & { pathname: string | null }) {
   // Menus open towards the page content: to the right in LTR, to the left in RTL.
   const side = useDirection() === 'rtl' ? 'left' : 'right';
+  const installer = useInstaller(installLabels);
 
   const links = [
     { href: `/${lang}`, label: labels.explore, icon: CompassIcon },
@@ -93,12 +98,23 @@ export function NavRailView({
               <ThemeMenuGroup label={labels.theme} labels={themeLabels} />
               <DropdownMenuSeparator />
               <HelpMenuGroup lang={lang} label={labels.help} labels={helpLabels} />
+              {installer.method && (
+                <>
+                  <DropdownMenuSeparator />
+                  <InstallMenuItem installer={installer} label={installLabels.menu} />
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </li>
       </ul>
 
       <ul role="list" className="hidden md:flex md:flex-col md:gap-1">
+        {installer.method && (
+          <li>
+            <InstallRailItem installer={installer} label={installLabels.rail} />
+          </li>
+        )}
         <li>
           <LanguageMenu lang={lang} label={labels.language} languages={languages} side={side} />
         </li>
@@ -109,6 +125,7 @@ export function NavRailView({
           <HelpMenu lang={lang} label={labels.help} labels={helpLabels} side={side} />
         </li>
       </ul>
+      {installer.dialog}
     </nav>
   );
 }
