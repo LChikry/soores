@@ -23,8 +23,9 @@ const nextConfig: NextConfig = {
         headers: [
           { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
-          // From the Next.js PWA guide: the worker may only load scripts from this site.
-          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+          // From the Next.js PWA guide: the worker may only load scripts from this site. connect-src: it also
+          // fetches thumbnails, which come from any website (public/sw.js); without it they are all blocked.
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'; connect-src 'self' https:" },
         ],
       },
     ];

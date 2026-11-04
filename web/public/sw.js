@@ -1,14 +1,23 @@
 // Soores service worker. A plain script, not bundled: the browser downloads it from /sw.js and runs it apart
-// from the pages. It does three things, and nothing else:
+// from the pages. What it does:
 //
 // 1. Build files (/_next/static/…) and icons: served from a cache once seen. Their names change whenever their
 //    content does, so a cached copy is never out of date.
-// 2. Pages: always fetched from the network. When the network fails, the localized /{lang}/offline page is
-//    shown instead of the browser's error page. Pages are never cached: they may hold the signed-in user's data.
-// 3. /api/*: not touched at all. Answers carry the session and must always be fresh.
+// 2. Pages: fetched from the network, and a copy of each one is kept (the last MAX_PAGES visited). When the network
+//    fails, the saved copy is shown; for a page never opened, the localized /{lang}/offline page is.
+//    Page HTML holds no personal data: who is signed in is only known in the browser (AccountItem, useMe), and
+//    Server Components call the API without the visitor's cookies. Forms (sign-in, sign-up, adding a resource)
+//    aren't kept: they need the network anyway.
+// 3. Thumbnails, which come from other websites: kept once seen (the last MAX_THUMBNAILS), when the website
+//    allows it (CORS). Other thumbnails load as before, without the worker keeping them.
+// 4. /api/*: not touched at all. Answers carry the session and must always be fresh.
+//
+// Pages opened by clicking a link inside the app don't go through point 2 (Next.js fetches only what changes), so
+// components/shell/ServiceWorker.tsx asks the worker to save them (the "save-page" message).
 //
 // It is registered by components/shell/ServiceWorker.tsx as /sw.js?v=<build>&locales=en,fr,ar. A new build
-// changes `v`, so the browser installs this script again and the old build's caches are deleted.
+// changes `v`, so the browser installs this script again and the old build's caches are deleted. Saved pages go
+// too: they name the old build's files.
 
 const params = new URL(self.location.href).searchParams;
 const VERSION = params.get('v') ?? 'dev';
@@ -17,6 +26,12 @@ const DEFAULT_LOCALE = LOCALES[0];
 
 const STATIC_CACHE = `soores-static-${VERSION}`;
 const OFFLINE_CACHE = `soores-offline-${VERSION}`;
+const PAGES_CACHE = `soores-pages-${VERSION}`;
+// Not tied to a build: a thumbnail doesn't change when the app does.
+const THUMBNAILS_CACHE = 'soores-thumbnails';
+
+const MAX_PAGES = 50;
+const MAX_THUMBNAILS = 200;
 
 const offlinePath = (locale) => `/${locale}/offline`;
 
@@ -31,23 +46,48 @@ function isStaticAsset(url) {
   );
 }
 
-/** Stores one offline page, and the build files its HTML names (styles, scripts, fonts), so it renders offline. */
+/** Pages worth keeping: any page under a locale, except forms and the offline page. */
+function isSavablePage(url) {
+  const [locale, ...rest] = url.pathname.split('/').slice(1);
+  if (url.origin !== self.location.origin || !LOCALES.includes(locale)) return false;
+  return !/^(offline|sign-in|sign-up|resources\/new)(\/|$)/.test(rest.join('/'));
+}
+
+/** Stores a response under `key`, keeping only the `max` most recently stored. Cache keys keep insertion order. */
+async function putWithLimit(cacheName, key, response, max) {
+  const cache = await caches.open(cacheName);
+  await cache.delete(key); // so that storing it again moves it to the end
+  await cache.put(key, response);
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((old) => cache.delete(old)));
+}
+
+/** Stores the build files a page's HTML names (styles, scripts, fonts), so that it renders offline. Best effort. */
+async function cacheAssetsOf(html) {
+  const assets = new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) ?? []);
+  const staticCache = await caches.open(STATIC_CACHE);
+  await Promise.allSettled(
+    [...assets].map(async (asset) => {
+      if (await staticCache.match(asset)) return;
+      const response = await fetch(asset);
+      if (response.ok) await staticCache.put(asset, response);
+    }),
+  );
+}
+
+/** Keeps a successful page response, and the files it needs. Redirects and errors aren't kept. */
+async function savePage(url, response) {
+  if (!response.ok || response.redirected || response.type !== 'basic') return;
+  if (!(response.headers.get('Content-Type') ?? '').includes('text/html')) return;
+  await putWithLimit(PAGES_CACHE, url, response.clone(), MAX_PAGES);
+  await cacheAssetsOf(await response.text());
+}
+
 async function precacheOfflinePage(locale) {
   const response = await fetch(offlinePath(locale), { cache: 'reload' });
   if (!response.ok) throw new Error(`${offlinePath(locale)} answered ${response.status}`);
   await (await caches.open(OFFLINE_CACHE)).put(offlinePath(locale), response.clone());
-
-  const html = await response.text();
-  const assets = new Set(html.match(/\/_next\/static\/[^"'\s)\\]+/g) ?? []);
-  const staticCache = await caches.open(STATIC_CACHE);
-  // Best effort: a file that fails now is cached the next time a page uses it, and must not block installation.
-  await Promise.allSettled(
-    [...assets].map(async (asset) => {
-      if (await staticCache.match(asset)) return;
-      const assetResponse = await fetch(asset);
-      if (assetResponse.ok) await staticCache.put(asset, assetResponse);
-    }),
-  );
+  await cacheAssetsOf(await response.text());
 }
 
 self.addEventListener('install', (event) => {
@@ -59,7 +99,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([STATIC_CACHE, OFFLINE_CACHE]);
+      const keep = new Set([STATIC_CACHE, OFFLINE_CACHE, PAGES_CACHE, THUMBNAILS_CACHE]);
       const names = await caches.keys();
       await Promise.all(names.filter((name) => name.startsWith('soores-') && !keep.has(name)).map((name) => caches.delete(name)));
       // Lets the browser start each page request while the worker is still starting up, instead of after.
@@ -89,28 +129,78 @@ function offlineLocale(url) {
   return preferred.find((language) => LOCALES.includes(language)) ?? DEFAULT_LOCALE;
 }
 
-async function networkOrOfflinePage(event) {
+async function networkThenSavedPage(event) {
+  const { request } = event;
   try {
     // Started by the browser in parallel with the worker's start-up (navigation preload), when available.
-    return (await event.preloadResponse) ?? (await fetch(event.request));
+    const response = (await event.preloadResponse) ?? (await fetch(request));
+    if (isSavablePage(new URL(request.url))) event.waitUntil(savePage(request.url, response.clone()));
+    return response;
   } catch {
-    const locale = offlineLocale(event.request.url);
-    const cache = await caches.open(OFFLINE_CACHE);
-    const page = (await cache.match(offlinePath(locale))) ?? (await cache.match(offlinePath(DEFAULT_LOCALE)));
+    // ignoreVary: Next.js answers vary on headers (RSC, router state) that a page load never sends anyway.
+    const saved = await (await caches.open(PAGES_CACHE)).match(request.url, { ignoreVary: true });
+    if (saved) return saved;
+    const offline = await caches.open(OFFLINE_CACHE);
+    const locale = offlineLocale(request.url);
+    const page = (await offline.match(offlinePath(locale))) ?? (await offline.match(offlinePath(DEFAULT_LOCALE)));
     return page ?? new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
   }
+}
+
+// Websites that refused a CORS request: their thumbnails load as before, and the worker stops asking.
+const noCorsHosts = new Set();
+
+async function thumbnail(request) {
+  const cache = await caches.open(THUMBNAILS_CACHE);
+  const saved = await cache.match(request.url);
+  if (saved) return saved;
+
+  const host = new URL(request.url).host;
+  let corsFailed = false;
+  if (!noCorsHosts.has(host)) {
+    try {
+      // A CORS copy can be stored for real; the <img>'s own request would give an opaque one, which browsers
+      // count as several megabytes of storage each. No cookies, no referrer, like the <img> itself.
+      const response = await fetch(request.url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer' });
+      if (response.ok) await putWithLimit(THUMBNAILS_CACHE, request.url, response.clone(), MAX_THUMBNAILS);
+      return response;
+    } catch {
+      corsFailed = true; // refused by CORS, or offline: the ordinary request below tells which
+    }
+  }
+  const response = await fetch(request); // offline: throws, and the <img> shows the placeholder art
+  if (corsFailed) noCorsHosts.add(host);
+  return response;
 }
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+
+  if (url.origin !== self.location.origin) {
+    if (request.destination === 'image' && url.protocol === 'https:') event.respondWith(thumbnail(request));
+    return;
+  }
+  if (url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(networkOrOfflinePage(event));
+    event.respondWith(networkThenSavedPage(event));
   } else if (isStaticAsset(url)) {
     event.respondWith(cacheFirst(request));
   }
   // Anything else (RSC payloads for client navigations, …) goes to the network as if there were no worker.
+});
+
+// From components/shell/ServiceWorker.tsx, after a navigation inside the app: fetch the page's HTML and keep it.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'save-page' || typeof event.data.url !== 'string') return;
+  const url = new URL(event.data.url, self.location.origin);
+  url.hash = '';
+  if (!isSavablePage(url)) return;
+  event.waitUntil(
+    fetch(url.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
+      .then((response) => savePage(url.href, response))
+      .catch(() => {}), // offline, or the server is down: nothing to save
+  );
 });

@@ -3,7 +3,7 @@ import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, IBM_Plex_Serif } from 'next/font/g
 import { Suspense } from 'react';
 import { NavRail, NavRailView } from '@/components/shell/NavRail';
 import { Providers } from '@/components/shell/Providers';
-import { ServiceWorker } from '@/components/shell/ServiceWorker';
+import { SaveVisitedPages, ServiceWorker } from '@/components/shell/ServiceWorker';
 import { ThemeProvider } from '@/components/shell/ThemeProvider';
 import { TopBar } from '@/components/shell/TopBar';
 import { DirectionProvider } from '@/components/ui/direction';
@@ -86,6 +86,9 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
     >
       <body className="min-h-dvh">
         <ServiceWorker />
+        <Suspense fallback={null}>
+          <SaveVisitedPages />
+        </Suspense>
         {/* next-themes injects a tiny script that applies the saved theme
             before the first paint, so the wrong theme never flashes. */}
         <ThemeProvider>

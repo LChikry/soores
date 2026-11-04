@@ -245,6 +245,7 @@
   "offline": {
     "title": "Vous êtes hors ligne",
     "body": "Cette page a besoin d’une connexion Internet. Vérifiez la vôtre, puis réessayez.",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "notice": "Vous êtes hors ligne. Les pages déjà ouvertes restent disponibles, telles que vous les avez vues."
   }
 }
