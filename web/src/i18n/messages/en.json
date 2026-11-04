@@ -232,5 +232,19 @@
     "fieldInstructors": "Instructors or authors",
     "fieldLanguage": "Language",
     "noLanguage": "Not given"
+  },
+  "install": {
+    "rail": "Install",
+    "menu": "Install app",
+    "dialogTitle": "Install Soores",
+    "dialogBody": "Add Soores to your device to open it like an app, in its own window.",
+    "ios": "Tap the Share button, then “Add to Home Screen”.",
+    "macSafari": "In the menu bar, choose File, then “Add to Dock”.",
+    "close": "Got it"
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "This page needs an internet connection. Check yours, then try again.",
+    "retry": "Try again"
   }
 }

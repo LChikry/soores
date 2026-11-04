@@ -232,5 +232,19 @@
     "fieldInstructors": "Enseignants ou auteurs",
     "fieldLanguage": "Langue",
     "noLanguage": "Non précisée"
+  },
+  "install": {
+    "rail": "Installer",
+    "menu": "Installer l'application",
+    "dialogTitle": "Installer Soores",
+    "dialogBody": "Ajoutez Soores à votre appareil pour l'ouvrir comme une application, dans sa propre fenêtre.",
+    "ios": "Touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
+    "macSafari": "Dans la barre des menus, choisissez Fichier, puis « Ajouter au Dock ».",
+    "close": "Compris"
+  },
+  "offline": {
+    "title": "Vous êtes hors ligne",
+    "body": "Cette page a besoin d’une connexion Internet. Vérifiez la vôtre, puis réessayez.",
+    "retry": "Réessayer"
   }
 }

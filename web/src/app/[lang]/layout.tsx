@@ -1,8 +1,9 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, IBM_Plex_Serif } from 'next/font/google';
 import { Suspense } from 'react';
 import { NavRail, NavRailView } from '@/components/shell/NavRail';
 import { Providers } from '@/components/shell/Providers';
+import { ServiceWorker } from '@/components/shell/ServiceWorker';
 import { ThemeProvider } from '@/components/shell/ThemeProvider';
 import { TopBar } from '@/components/shell/TopBar';
 import { DirectionProvider } from '@/components/ui/direction';
@@ -10,7 +11,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { getDirection, getLanguageName, locales } from '@/i18n/config';
 import { getDictionary } from '@/i18n/dictionaries';
 import { getLocale } from '@/i18n/params';
-import { SITE_URL } from '@/lib/site';
+import { BACKGROUND_COLOR, SITE_URL } from '@/lib/site';
 
 import '../globals.css';
 
@@ -51,15 +52,27 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     title: { default: dict.app.name, template: `%s · ${dict.app.name}` },
     description: dict.app.description,
     applicationName: dict.app.name,
+    // iOS reads these instead of the manifest: opened from the Home Screen, the app gets its own window
+    // (no Safari toolbar) and this title under its icon.
+    appleWebApp: { capable: true, title: dict.app.name, statusBarStyle: 'default' },
   };
 }
+
+// The browser's toolbar (and an installed app's title bar) takes the page background: --background in
+// globals.css, light and dark. It follows the system theme; a theme picked in the app menu can't reach it.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: BACKGROUND_COLOR.light },
+    { media: '(prefers-color-scheme: dark)', color: BACKGROUND_COLOR.dark },
+  ],
+};
 
 export default async function LangLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const lang = await getLocale(params);
   const dict = await getDictionary(lang);
   const dir = getDirection(lang);
   const languages = locales.map((code) => ({ code, name: getLanguageName(code) }));
-  const railProps = { lang, labels: dict.nav, themeLabels: dict.theme, helpLabels: dict.help, languages };
+  const railProps = { lang, labels: dict.nav, themeLabels: dict.theme, helpLabels: dict.help, installLabels: dict.install, languages };
 
   return (
     // suppressHydrationWarning: next-themes adds the `dark` class to <html>
@@ -72,6 +85,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
       className={`${plexSans.variable} ${plexSansArabic.variable} ${plexSerif.variable} antialiased`}
     >
       <body className="min-h-dvh">
+        <ServiceWorker />
         {/* next-themes injects a tiny script that applies the saved theme
             before the first paint, so the wrong theme never flashes. */}
         <ThemeProvider>
