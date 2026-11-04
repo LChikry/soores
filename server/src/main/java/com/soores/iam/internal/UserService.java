@@ -1,9 +1,12 @@
 package com.soores.iam.internal;
 
+import com.soores.shared.FieldConflictException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -32,10 +35,10 @@ public class UserService implements UserDetailsService {
         }
         String email = normalizeEmail(request.email());
         if (users.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This email is already registered");
+            throw new FieldConflictException("email", "This email is already registered");
         }
         if (users.existsByUsernameIgnoreCase(request.username())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This username is already taken");
+            throw new FieldConflictException("username", "This username is already taken");
         }
         try {
             return users.saveAndFlush(new User(request.username(), request.firstName().trim(),
@@ -60,13 +63,23 @@ public class UserService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) {
         User user = users.findByEmail(normalizeEmail(email))
                 .orElseThrow(() -> new UsernameNotFoundException("No account with this email"));
+        return userDetails(user);
+    }
+
+    // The same signed-in identity sign-in produces, for an account that just signed up (its password was just set).
+    Authentication authenticated(User user) {
+        UserDetails details = userDetails(user);
+        return UsernamePasswordAuthenticationToken.authenticated(details, null, details.getAuthorities());
+    }
+
+    private static UserDetails userDetails(User user) {
         return org.springframework.security.core.userdetails.User.withUsername(user.getId())
                 .password(user.getPasswordHash())
                 .roles(user.getRole().name())
                 .build();
     }
 
-    private static String normalizeEmail(String email) {
+    static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 

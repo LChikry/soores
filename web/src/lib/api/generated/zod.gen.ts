@@ -10,7 +10,7 @@ export const zContributor = z.object({
 });
 
 export const zCreateDraftRequest = z.object({
-    url: z.string().min(0).max(2048)
+    url: z.string().min(1).max(2048)
 });
 
 export const zCreateResourceRequest = z.object({
@@ -44,7 +44,7 @@ export const zCreateResourceRequest = z.object({
 });
 
 export const zCreateSubjectRequest = z.object({
-    name: z.string().min(0).max(100)
+    name: z.string().min(1).max(100)
 });
 
 export const zDraftResponse = z.object({
@@ -151,17 +151,17 @@ export const zCursorPageResourceResponse = z.object({
 });
 
 export const zSignInRequest = z.object({
-    email: z.string().min(0).max(255),
-    password: z.string().min(0).max(255)
+    email: z.string().min(1).max(255),
+    password: z.string().min(1).max(255)
 });
 
 export const zSignUpRequest = z.object({
-    email: z.email().min(0).max(255),
-    firstName: z.string().min(0).max(100),
+    email: z.email().min(1).max(255),
+    firstName: z.string().min(1).max(100),
     lastName: z.string().min(0).max(100).optional(),
     middleName: z.string().min(0).max(100).optional(),
     password: z.string().min(8).max(72),
-    username: z.string().min(1).regex(/[A-Za-z0-9_.-]{3,30}/)
+    username: z.string().min(1).regex(/^[A-Za-z0-9_.-]{3,30}$/)
 });
 
 export const zSubjectResponse = z.object({
@@ -170,18 +170,18 @@ export const zSubjectResponse = z.object({
 });
 
 export const zUserResponse = z.object({
-    createdAt: z.iso.datetime().optional(),
-    email: z.string().optional(),
-    firstName: z.string().optional(),
-    id: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    email: z.string(),
+    firstName: z.string(),
+    id: z.string(),
     lastName: z.string().optional(),
     middleName: z.string().optional(),
     role: z.enum([
         'USER',
         'MODERATOR',
         'ADMINISTRATOR'
-    ]).optional(),
-    username: z.string().optional()
+    ]),
+    username: z.string()
 });
 
 export const zListContentsQuery = z.object({

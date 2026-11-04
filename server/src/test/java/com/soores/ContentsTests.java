@@ -42,8 +42,7 @@ class ContentsTests {
         String email = "user-" + Ulid.next().toLowerCase() + "@example.com";
         contributor.post("/api/v1/users", """
                 {"username":"u%s","firstName":"Amina","lastName":"Kabbaj","email":"%s","password":"correct-horse"}
-                """.formatted(Ulid.next(), email));
-        contributor.post("/api/v1/sessions", "{\"email\":\"%s\",\"password\":\"correct-horse\"}".formatted(email));
+                """.formatted(Ulid.next(), email)); // signs in too
         subjectId = json(contributor.post("/api/v1/subjects", "{\"name\":\"Physics %s\"}".formatted(Ulid.next())))
                 .get("id").asString();
     }

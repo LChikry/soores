@@ -10,7 +10,7 @@
 // "More" lists them as labelled groups in one menu: nested submenus don't fit
 // beside each other on a 320 px screen.
 
-import { ChartBarIcon, CompassIcon, DotsThreeIcon, UserCircleIcon } from '@phosphor-icons/react';
+import { ChartBarIcon, CompassIcon, DotsThreeIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -24,6 +24,7 @@ import {
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
 
+import { AccountItem } from './AccountItem';
 import { HelpMenu, HelpMenuGroup } from './HelpMenu';
 import { LanguageMenu, LanguageMenuGroup, type LanguageOption } from './LanguageMenu';
 import { railItemClassName, RailItemContent } from './RailItem';
@@ -55,7 +56,6 @@ export function NavRailView({
   const links = [
     { href: `/${lang}`, label: labels.explore, icon: CompassIcon },
     { href: `/${lang}/ranking`, label: labels.ranking, icon: ChartBarIcon },
-    { href: `/${lang}/sign-in`, label: labels.signIn, icon: UserCircleIcon },
   ];
 
   return (
@@ -78,6 +78,10 @@ export function NavRailView({
             </li>
           );
         })}
+        <li>
+          {/* Sign in, or the account menu once the browser knows who is signed in. */}
+          <AccountItem lang={lang} labels={labels} side={side} pathname={pathname} />
+        </li>
         <li className="md:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger className={railItemClassName}>
