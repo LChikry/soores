@@ -1,0 +1,7 @@
+# web_exp is a personal sandbox and stays out of the workspace.
+packages:
+  - web
+
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

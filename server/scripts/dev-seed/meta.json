@@ -1,0 +1,514 @@
+[
+ {
+  "url": "https://www.youtube.com/watch?v=rfscVS0vtbw",
+  "ok": true,
+  "title": "Learn Python - Full Course for Beginners [Tutorial]",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/rfscVS0vtbw/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=8hly31xKli0",
+  "ok": true,
+  "title": "Algorithms and Data Structures Tutorial - Full Course for Beginners",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/8hly31xKli0/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+  "ok": true,
+  "title": "But what is a neural network? | Deep learning chapter 1",
+  "author": "3Blue1Brown",
+  "thumbnail": "https://i.ytimg.com/vi/aircAruvnKk/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=kYB8IZa5AuE",
+  "ok": true,
+  "title": "Linear transformations and matrices | Chapter 3, Essence of linear algebra",
+  "author": "3Blue1Brown",
+  "thumbnail": "https://i.ytimg.com/vi/kYB8IZa5AuE/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs",
+  "ok": true,
+  "title": "Vectors | Chapter 1, Essence of linear algebra",
+  "author": "3Blue1Brown",
+  "thumbnail": "https://i.ytimg.com/vi/fNk_zzaMoSs/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=WUvTyaaNkzM",
+  "ok": true,
+  "title": "The essence of calculus",
+  "author": "3Blue1Brown",
+  "thumbnail": "https://i.ytimg.com/vi/WUvTyaaNkzM/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+  "ok": true,
+  "title": "[1hr Talk] Intro to Large Language Models",
+  "author": "Andrej Karpathy",
+  "thumbnail": "https://i.ytimg.com/vi/zjkBMFhNj_g/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=VMj-3S1tku0",
+  "ok": true,
+  "title": "The spelled-out intro to neural networks and backpropagation: building micrograd",
+  "author": "Andrej Karpathy",
+  "thumbnail": "https://i.ytimg.com/vi/VMj-3S1tku0/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+  "ok": true,
+  "title": "Let's build GPT: from scratch, in code, spelled out.",
+  "author": "Andrej Karpathy",
+  "thumbnail": "https://i.ytimg.com/vi/kCc8FmEb1nY/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=PkZNo7MFNFg",
+  "ok": true,
+  "title": "Learn JavaScript - Full Course for Beginners",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/PkZNo7MFNFg/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=HXV3zeQKqGY",
+  "ok": true,
+  "title": "SQL Tutorial - Full Database Course for Beginners",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/HXV3zeQKqGY/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=RGOj5yH7evk",
+  "ok": true,
+  "title": "Git and GitHub for Beginners - Crash Course",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/RGOj5yH7evk/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=SqcY0GlETPk",
+  "ok": true,
+  "title": "React Tutorial for Beginners",
+  "author": "Programming with Mosh",
+  "thumbnail": "https://i.ytimg.com/vi/SqcY0GlETPk/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=vLnPwxZdW4Y",
+  "ok": true,
+  "title": "C++ Tutorial for Beginners - Full Course",
+  "author": "freeCodeCamp.org",
+  "thumbnail": "https://i.ytimg.com/vi/vLnPwxZdW4Y/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=tpIctyqH29Q",
+  "ok": true,
+  "title": "Crash Course Computer Science Preview",
+  "author": "CrashCourse",
+  "thumbnail": "https://i.ytimg.com/vi/tpIctyqH29Q/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=O5nskjZ_GoI",
+  "ok": true,
+  "title": "Early Computing: Crash Course Computer Science #1",
+  "author": "CrashCourse",
+  "thumbnail": "https://i.ytimg.com/vi/O5nskjZ_GoI/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=HtSuA80QTyo",
+  "ok": true,
+  "title": "Lecture 1: Algorithmic Thinking, Peak Finding",
+  "author": "MIT OpenCourseWare",
+  "thumbnail": "https://i.ytimg.com/vi/HtSuA80QTyo/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://www.youtube.com/watch?v=ZK3O402wf1c",
+  "ok": true,
+  "title": "Lec 1 | MIT 18.06 Linear Algebra, Spring 2005",
+  "author": "MIT OpenCourseWare",
+  "thumbnail": "https://i.ytimg.com/vi/ZK3O402wf1c/hqdefault.jpg",
+  "lang": null,
+  "description": null
+ },
+ {
+  "url": "https://cs50.harvard.edu/x/",
+  "final": "https://cs50.harvard.edu/x/",
+  "ok": true,
+  "title": "CS50x 2026",
+  "description": "This is CS50, Harvard University’s introduction to the intellectual enterprises of computer science and the art of programming, for concentrators and...",
+  "thumbnail": "https://cs50.harvard.edu/x/2026/assets/sanders.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+  "final": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/",
+  "ok": true,
+  "title": "Introduction to Computer Science and Programming in Python | Electrical Engineering and Computer Science | MIT OpenCourseWare",
+  "description": "_6.0001 Introduction to Computer Science and Programming in Python_ is intended for students with little or no programming experience. It aims to provide students with an understanding of the role computation can play in solving problems and to help students, regardless of their major, feel justifiably confident of their ability to write small programs that allow them to accomplish useful goals. The class uses the Python 3.5 programming language.",
+  "thumbnail": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/bb7bc760922abfcd37f5d8b9203d771f_6-0001f16.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+  "final": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+  "ok": true,
+  "title": "Linear Algebra | Mathematics | MIT OpenCourseWare",
+  "description": "This is a basic subject on matrix theory and linear algebra. Emphasis is given to topics that will be useful in other disciplines, including systems of equations, vector spaces, determinants, eigenvalues, similarity, and positive definite matrices.",
+  "thumbnail": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/862a5bbedf159572528b0f0766d1e611_18-06s10.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+  "final": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/",
+  "ok": true,
+  "title": "Classical Mechanics | Physics | MIT OpenCourseWare",
+  "description": "This first course in the physics curriculum introduces classical mechanics. Historically, a set of core concepts—space, time, mass, force, momentum, torque, and angular momentum—were introduced in classical mechanics in order to solve the most famous physics problem, the motion of the planets.\n\nThe principles of mechanics successfully described many other phenomena encountered in the world. Conservation laws involving energy, momentum and angular momentum provided a second parallel approach to solving many of the same problems. In this course, we will investigate both approaches: Force and conservation laws.\n\nOur goal is to develop a conceptual understanding of the core concepts, a familiarity with the experimental verification of our theoretical laws, and an ability to apply the theoretical framework to describe and predict the motions of bodies.",
+  "thumbnail": "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/424dd4989c1235387a32fbb5a17b80c1_8-01scf16.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://developer.mozilla.org/en-US/docs/Learn",
+  "final": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+  "ok": true,
+  "title": "Learn web development | MDN",
+  "description": "Welcome to MDN Learning Web Development (also known as Learn). This resource provides a structured set of tutorials teaching the essential skills and practices for being a successful front-end developer, along with challenges and further recommended resources.",
+  "thumbnail": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Caching",
+  "final": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+  "ok": true,
+  "title": "HTTP caching - HTTP | MDN",
+  "description": "The HTTP cache stores a response associated with a request and reuses the stored response for subsequent requests.",
+  "thumbnail": "https://developer.mozilla.org/mdn-social-image.46ac2375.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://docs.python.org/3/tutorial/",
+  "final": "https://docs.python.org/3/tutorial/",
+  "ok": true,
+  "title": "The Python Tutorial",
+  "description": "Python is an easy to learn, powerful programming language. It has efficient high-level data structures and a simple but effective approach to object-oriented programming. Python’s elegant syntax an...",
+  "thumbnail": "https://docs.python.org/3.15/_images/social_previews/summary_tutorial_index_4224eef5.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://doc.rust-lang.org/book/",
+  "final": "https://doc.rust-lang.org/book/",
+  "ok": true,
+  "title": "The Rust Programming Language - The Rust Programming Language",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://go.dev/tour/",
+  "final": "https://go.dev/tour/",
+  "ok": true,
+  "title": "A Tour of Go",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://react.dev/learn",
+  "final": "https://react.dev/learn",
+  "ok": true,
+  "title": "Quick Start – React",
+  "description": "The library for web and native user interfaces",
+  "thumbnail": "https://react.dev/images/og/learn.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://www.postgresql.org/docs/current/tutorial.html",
+  "final": "https://www.postgresql.org/docs/current/tutorial.html",
+  "ok": true,
+  "title": "Part I. Tutorial",
+  "description": "Part&nbsp;I.&nbsp;Tutorial Welcome to the PostgreSQL Tutorial. The tutorial is intended to give an introduction to PostgreSQL, relational database concepts, and …",
+  "thumbnail": "https://www.postgresql.org/media/img/about/press/elephant.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://missing.csail.mit.edu/",
+  "final": "https://missing.csail.mit.edu/",
+  "ok": true,
+  "title": "The Missing Semester of Your CS Education",
+  "description": "Master powerful tools that will make you a more productive computer scientist and programmer.",
+  "thumbnail": "https://missing.csail.mit.edu/static/assets/thumbnails/default.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://course.fast.ai/",
+  "final": "https://course.fast.ai/",
+  "ok": true,
+  "title": "Practical Deep Learning for Coders - Practical Deep Learning",
+  "description": "A free course designed for people with some coding experience, who want to learn how to apply deep learning and machine learning to practical problems.",
+  "thumbnail": "https://course.fast.ai/www/social.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://www.coursera.org/learn/machine-learning",
+  "final": "https://www.coursera.org/learn/machine-learning",
+  "ok": true,
+  "title": "Supervised Machine Learning: Regression and Classification",
+  "description": "In the first course of the Machine Learning Specialization, you will: • Build machine learning models in Python using popular machine ... Enroll for free.",
+  "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~machine-learning/XDP~COURSE!~machine-learning.jpeg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://www.coursera.org/learn/learning-how-to-learn",
+  "final": "https://www.coursera.org/learn/learning-how-to-learn",
+  "ok": true,
+  "title": "Learning How to Learn: Powerful mental tools to help you master tough subjects",
+  "description": "Offered by Deep Teaching Solutions. This course gives you easy access to the invaluable learning techniques used by experts in art, music, ... Enroll for free.",
+  "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~learning-how-to-learn/XDP~COURSE!~learning-how-to-learn.jpeg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://www.coursera.org/learn/financial-markets-global",
+  "final": "https://www.coursera.org/learn/financial-markets-global",
+  "ok": true,
+  "title": "Financial Markets",
+  "description": "Offered by Yale University. An overview of the ideas, methods, and institutions that permit human society to manage risks and foster ... Enroll for free.",
+  "thumbnail": "https://s3.amazonaws.com/coursera_assets/meta_images/generated/XDP/XDP~COURSE!~financial-markets-global/XDP~COURSE!~financial-markets-global.jpeg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/",
+  "final": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/",
+  "ok": true,
+  "title": "The Unreasonable Effectiveness of Recurrent Neural Networks",
+  "description": "Musings of a Computer Scientist.",
+  "thumbnail": null,
+  "author": null,
+  "lang": null
+ },
+ {
+  "url": "https://martinfowler.com/articles/microservices.html",
+  "final": "https://martinfowler.com/articles/microservices.html",
+  "ok": true,
+  "title": "Microservices",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": null
+ },
+ {
+  "url": "https://martinfowler.com/bliki/MonolithFirst.html",
+  "final": "https://martinfowler.com/bliki/MonolithFirst.html",
+  "ok": true,
+  "title": "Monolith First",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": null
+ },
+ {
+  "url": "https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/",
+  "final": "https://www.joelonsoftware.com/2003/10/08/the-absolute-minimum-every-software-developer-absolutely-positively-must-know-about-unicode-and-character-sets-no-excuses/",
+  "ok": true,
+  "title": "The Absolute Minimum Every Software Developer Absolutely, Positively Must Know About Unicode and Character Sets (No Excuses!)",
+  "description": "Ever wonder about that mysterious Content-Type tag? You know, the one you’re supposed to put in HTML and you never quite know what it should be? Did you ever get an email from your friends in…",
+  "thumbnail": "https://www.joelonsoftware.com/wp-content/uploads/2003/10/ibm.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://jakearchibald.com/2016/caching-best-practices/",
+  "final": "https://jakearchibald.com/2016/caching-best-practices/",
+  "ok": true,
+  "title": "Caching best practices & max-age gotchas",
+  "description": "How to get the most out of caching without nasty race conditions",
+  "thumbnail": "https://jakearchibald.com/c/post-DIpl4VMa.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://fr.wikipedia.org/wiki/Thermodynamique",
+  "final": "https://fr.wikipedia.org/wiki/Thermodynamique",
+  "ok": true,
+  "title": "Thermodynamique — Wikipédia",
+  "description": null,
+  "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Pac-Thermo.png/1280px-Pac-Thermo.png?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+  "author": null,
+  "lang": "fr"
+ },
+ {
+  "url": "https://fr.wikipedia.org/wiki/Algèbre_linéaire",
+  "final": "https://fr.wikipedia.org/wiki/Alg%C3%A8bre_lin%C3%A9aire",
+  "ok": true,
+  "title": "Algèbre linéaire — Wikipédia",
+  "description": null,
+  "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Linear_subspaces_with_shading.svg/1280px-Linear_subspaces_with_shading.svg.png?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+  "author": null,
+  "lang": "fr"
+ },
+ {
+  "url": "https://ar.wikipedia.org/wiki/خوارزمية",
+  "final": "https://ar.wikipedia.org/wiki/%D8%AE%D9%88%D8%A7%D8%B1%D8%B2%D9%85%D9%8A%D8%A9",
+  "ok": true,
+  "title": "خوارزمية - ويكيبيديا",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": "ar"
+ },
+ {
+  "url": "https://ar.wikipedia.org/wiki/تعلم_الآلة",
+  "final": "https://ar.wikipedia.org/wiki/%D8%AA%D8%B9%D9%84%D9%85_%D8%A7%D9%84%D8%A2%D9%84%D8%A9",
+  "ok": true,
+  "title": "تعلم الآلة - ويكيبيديا",
+  "description": null,
+  "thumbnail": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Svm_max_sep_hyperplane_with_margin.png?utm_source=ar.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+  "author": null,
+  "lang": "ar"
+ },
+ {
+  "url": "https://www.3blue1brown.com/topics/linear-algebra",
+  "final": "https://www.3blue1brown.com/?topic=linear-algebra",
+  "ok": true,
+  "title": "3Blue1Brown",
+  "description": "Mathematics with a distinct visual perspective. Linear algebra, calculus, neural networks, topology, and more.",
+  "thumbnail": "https://www.3blue1brown.com/share.jpg",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://seeing-theory.brown.edu/",
+  "final": "https://seeing-theory.brown.edu/",
+  "ok": true,
+  "title": "Seeing Theory",
+  "description": "A visual introduction to probability and statistics.",
+  "thumbnail": "https://seeing-theory.brown.edu/img/share/home.png",
+  "author": "Daniel Kunin",
+  "lang": "en"
+ },
+ {
+  "url": "https://www.feynmanlectures.caltech.edu/I_toc.html",
+  "final": "https://www.feynmanlectures.caltech.edu/I_toc.html",
+  "ok": true,
+  "title": "FLP Vol. I Table of Contents",
+  "description": null,
+  "thumbnail": null,
+  "author": null,
+  "lang": null
+ },
+ {
+  "url": "https://www.freecodecamp.org/news/learn-css-in-this-free-6-hour-video-course/",
+  "final": "https://www.freecodecamp.org/news/learn-css-in-this-free-6-hour-video-course/",
+  "ok": true,
+  "title": "Learn CSS in this free 6-hour video course",
+  "description": "It is important for all web developers to be familiar with CSS, or Cascading Style Sheets. CSS is responsible for the styling and looks of a website. Learn how to use it in this complete 6-hour course for beginners from Jad Khalili. This free video c...",
+  "thumbnail": "https://www.freecodecamp.org/news/content/images/2019/10/css.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://web.dev/learn/css",
+  "final": "https://web.dev/learn/css",
+  "ok": true,
+  "title": "Learn CSS  |  web.dev",
+  "description": "An evergreen CSS course and reference to level up your web styling expertise.",
+  "thumbnail": "https://web.dev/learn/css/card.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+  "final": "https://www.typescriptlang.org/docs/handbook/intro.html",
+  "ok": true,
+  "title": "Handbook - The TypeScript Handbook",
+  "description": "Your first step to learn TypeScript",
+  "thumbnail": null,
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://spring.io/guides/gs/rest-service",
+  "final": "https://spring.io/guides/gs/rest-service/",
+  "ok": true,
+  "title": "Getting Started | Building a RESTful Web Service",
+  "description": "Learn how to create a RESTful web service with Spring.",
+  "thumbnail": "https://spring.io/img/og-spring.png",
+  "author": null,
+  "lang": "en"
+ },
+ {
+  "url": "https://ar.wikipedia.org/wiki/جبر_خطي",
+  "final": "https://ar.wikipedia.org/wiki/%D8%AC%D8%A8%D8%B1_%D8%AE%D8%B7%D9%8A",
+  "ok": true,
+  "title": "جبر خطي - ويكيبيديا",
+  "description": null,
+  "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Linear_subspaces_with_shading.svg/1280px-Linear_subspaces_with_shading.svg.png?utm_source=ar.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+  "author": null,
+  "lang": "ar"
+ },
+ {
+  "url": "https://fr.wikipedia.org/wiki/Apprentissage_automatique",
+  "final": "https://fr.wikipedia.org/wiki/Apprentissage_automatique",
+  "ok": true,
+  "title": "Apprentissage automatique — Wikipédia",
+  "description": null,
+  "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Carto_IA_deepLearning.svg/1280px-Carto_IA_deepLearning.svg.png?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+  "author": null,
+  "lang": "fr"
+ },
+ {
+  "url": "https://fr.wikipedia.org/wiki/Mécanique_newtonienne",
+  "final": "https://fr.wikipedia.org/wiki/M%C3%A9canique_newtonienne",
+  "ok": true,
+  "title": "Mécanique newtonienne — Wikipédia",
+  "description": null,
+  "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Tartaglia-1606-parabola.jpg/960px-Tartaglia-1606-parabola.jpg?utm_source=fr.wikipedia.org&utm_campaign=index&utm_content=thumbnail",
+  "author": null,
+  "lang": "fr"
+ }
+]
