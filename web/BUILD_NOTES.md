@@ -47,10 +47,10 @@ From the brief: `next-themes`, `@phosphor-icons/react`, `@formatjs/intl-localema
 
 | Rule (brief §5–6) | Where |
 |---|---|
-| Next.js only renders | No Route Handlers, no Server Actions, no `app/api`. |
-| One data module | `lib/api/contents.ts` is the only importer of `data/dummy/contents.json`. |
+| Next.js only renders | No Route Handlers, no Server Actions, no `app/api`. `/api/*` is a rewrite to Spring (`next.config.ts`); signed-in actions call it from the browser. |
+| API access in one place | Server Components read through `lib/api/contents.ts` and `lib/api/resources.ts` (`server-only`, cached); Client Components use the generated client (`lib/api/generated`, set up in `lib/api/browser-client.ts`). |
 | Public pages read no cookies/headers | Only `proxy.ts` reads `Accept-Language`. Theme lives in `localStorage` (next-themes); the server never sees it. `/en` is served as `x-nextjs-cache: HIT` with `Cache-Control: s-maxage=60, stale-while-revalidate=3540`. |
-| Server Components by default | `'use client'` only in NavRail, SearchBox, CreateButton, LanguageMenu, ThemeMenu, HelpMenu, RelativeTime (plus the shadcn files in `ui/`). Each says why at the top. |
+| Server Components by default | `'use client'` only where the browser is needed: the shell menus, the feed (infinite + virtual), forms, session-dependent UI (`AccountItem`, `CreateButton`, `RequireSignIn`), `error.tsx` (plus the shadcn files in `ui/`). Each says why at the top. |
 | Logical directions only | start/end, ps/pe, ms/me everywhere; arrows flip with `rtl:-scale-x-100`; rail menus open to `right` or `left` from `useDirection()`. |
 | `/` redirect | `proxy.ts`: 307 to the best match of en/fr/ar, default en, with `Vary: Accept-Language`. |
 | Layout prerendered per locale | `generateStaticParams` in `app/[lang]/layout.tsx`; unknown `lang` → `notFound()`. |

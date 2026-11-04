@@ -52,6 +52,8 @@ export type CreateResourceRequest = {
     entryLevel: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
     estimatedDurationMinutes?: number;
     exitLevel: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    instructors?: string;
+    languageCode?: string;
     materialPurpose: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
     prerequisiteIds?: Array<string>;
     providerName?: string;
@@ -71,17 +73,24 @@ export type CursorPageResourceResponse = {
 };
 
 export type DraftResponse = {
+    createdAt: string;
     description?: string;
     estimatedDurationMinutes?: number;
-    host?: string;
-    id?: string;
+    expiresAt: string;
+    host: string;
+    id: string;
     instructors?: string;
     language?: string;
     lastUpdateAt?: string;
     thumbnailUrl?: string;
     title?: string;
-    url?: string;
-    urlValid?: boolean;
+    url: string;
+    urlValid: boolean;
+};
+
+export type LanguageResponse = {
+    code: string;
+    name: string;
 };
 
 export type PrerequisiteSummary = {
@@ -117,6 +126,10 @@ export type ResourceResponse = {
     title: string;
     url: string;
     urlValid: boolean;
+};
+
+export type ResourceTypeResponse = {
+    name: string;
 };
 
 export type SignInRequest = {
@@ -177,6 +190,38 @@ export type ListContentsResponses = {
 
 export type ListContentsResponse = ListContentsResponses[keyof ListContentsResponses];
 
+export type ListLanguagesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/languages';
+};
+
+export type ListLanguagesResponses = {
+    /**
+     * OK
+     */
+    200: Array<LanguageResponse>;
+};
+
+export type ListLanguagesResponse = ListLanguagesResponses[keyof ListLanguagesResponses];
+
+export type ListResourceTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/resource-types';
+};
+
+export type ListResourceTypesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ResourceTypeResponse>;
+};
+
+export type ListResourceTypesResponse = ListResourceTypesResponses[keyof ListResourceTypesResponses];
+
 export type ListResourcesData = {
     body?: never;
     path?: never;
@@ -213,6 +258,22 @@ export type CreateResourceResponses = {
 
 export type CreateResourceResponse = CreateResourceResponses[keyof CreateResourceResponses];
 
+export type ListMyResourceDraftsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/resources-drafts';
+};
+
+export type ListMyResourceDraftsResponses = {
+    /**
+     * OK
+     */
+    200: Array<DraftResponse>;
+};
+
+export type ListMyResourceDraftsResponse = ListMyResourceDraftsResponses[keyof ListMyResourceDraftsResponses];
+
 export type CreateResourceDraftData = {
     body: CreateDraftRequest;
     path?: never;
@@ -228,6 +289,42 @@ export type CreateResourceDraftResponses = {
 };
 
 export type CreateResourceDraftResponse = CreateResourceDraftResponses[keyof CreateResourceDraftResponses];
+
+export type DiscardResourceDraftData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/resources-drafts/{id}';
+};
+
+export type DiscardResourceDraftResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DiscardResourceDraftResponse = DiscardResourceDraftResponses[keyof DiscardResourceDraftResponses];
+
+export type GetResourceDraftData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/resources-drafts/{id}';
+};
+
+export type GetResourceDraftResponses = {
+    /**
+     * OK
+     */
+    200: DraftResponse;
+};
+
+export type GetResourceDraftResponse = GetResourceDraftResponses[keyof GetResourceDraftResponses];
 
 export type GetResourceData = {
     body?: never;

@@ -12,7 +12,8 @@ import { isResourceType } from '@/lib/api/types';
 import { formatAbsoluteDate } from '@/lib/format/date';
 import { formatDuration } from '@/lib/format/duration';
 import { hueStyle } from '@/lib/format/hue';
-import { levelRank } from '@/lib/format/level';
+import { languageNamer } from '@/lib/format/language';
+import { levelLabel } from '@/lib/format/level';
 
 import { CopyLinkButton } from './CopyLinkButton';
 
@@ -33,14 +34,9 @@ export function ResourceDetail({ resource, subject, contributor, lang, dict }: R
   // another resource page with the same headings.
   const prerequisitesId = `prerequisites-${resource.id}`;
   const detailsId = `details-${resource.id}`;
-  const languageNames = new Intl.DisplayNames([lang], { type: 'language' });
-  // French and Arabic name languages in lowercase ("anglais"); a detail value starts with a capital.
-  const languageName = (code: string) => {
-    const name = languageNames.of(code) ?? code;
-    return name.charAt(0).toLocaleUpperCase(lang) + name.slice(1);
-  };
-  const entry = dict.level[`${levelRank(resource.entryLevel)}`];
-  const exit = dict.level[`${levelRank(resource.exitLevel)}`];
+  const languageName = languageNamer(lang);
+  const entry = levelLabel(resource.entryLevel, dict.level);
+  const exit = levelLabel(resource.exitLevel, dict.level);
 
   const details: [label: string, value: ReactNode][] = [
     [

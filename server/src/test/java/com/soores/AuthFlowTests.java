@@ -8,6 +8,11 @@ import com.soores.resources.internal.metadata.Metadata;
 import com.soores.resources.internal.metadata.MetadataFetchers;
 import com.soores.shared.Ulid;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -122,6 +127,25 @@ class AuthFlowTests {
         new TestBrowser(port).post("/api/v1/users", signUpJson(other, "correct-horse"));
         assertThat(new TestBrowser(port).post("/api/v1/sessions", signInJson(other, "correct-horse")).statusCode())
                 .isEqualTo(201);
+    }
+
+    @Test
+    void aBurstOfWrongPasswordsSentAtOnceStillStopsAtTheLimit() throws Exception {
+        String email = uniqueEmail();
+        new TestBrowser(port).post("/api/v1/users", signUpJson(email, "correct-horse"));
+        List<TestBrowser> browsers = new ArrayList<>();
+        for (int i = 0; i < 10; i++) browsers.add(new TestBrowser(port)); // each from its own address
+
+        try (ExecutorService pool = Executors.newFixedThreadPool(10)) {
+            List<Future<Integer>> answers = new ArrayList<>();
+            for (TestBrowser browser : browsers) {
+                answers.add(pool.submit(() -> browser.post("/api/v1/sessions", signInJson(email, "wrong")).statusCode()));
+            }
+            List<Integer> statuses = new ArrayList<>();
+            for (Future<Integer> answer : answers) statuses.add(answer.get());
+            assertThat(statuses).filteredOn(status -> status == 401).hasSize(5);
+            assertThat(statuses).filteredOn(status -> status == 429).hasSize(5);
+        }
     }
 
     @Test
