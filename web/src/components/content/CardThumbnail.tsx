@@ -1,18 +1,16 @@
-import {
-  ArrowRightIcon,
-  BookOpenTextIcon,
-  LinkSimpleIcon,
-  PathIcon,
-} from '@phosphor-icons/react/ssr';
+import { ArrowRightIcon, BookOpenTextIcon, LinkSimpleIcon, PathIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 import type { Locale } from '@/i18n/config';
-import type { Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
-import type { ContentCard } from '@/lib/api/types';
+import { isResourceType, type ContentCard } from '@/lib/api/types';
 import { formatDuration } from '@/lib/format/duration';
 import { hueStyle } from '@/lib/format/hue';
+import { levelRank } from '@/lib/format/level';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format/number';
+
+import type { CardMessages } from './messages';
+import { ThumbnailImage } from './ThumbnailImage';
 
 const typeIcons = {
   resource: LinkSimpleIcon,
@@ -36,20 +34,21 @@ export function CardThumbnail({
 }: {
   item: ContentCard;
   lang: Locale;
-  dict: Messages;
+  dict: CardMessages;
 }) {
-  const entry = dict.level[`${item.entryLevel}`];
-  const exit = dict.level[`${item.exitLevel}`];
+  const entry = dict.level[`${levelRank(item.entryLevel)}`];
+  const exit = dict.level[`${levelRank(item.exitLevel)}`];
   const score = formatCompactNumber(item.rankingScore, lang);
-  const duration = formatDuration(item, dict.duration, lang);
+  const duration =
+    item.estimatedDurationMinutes == null ? null : formatDuration(item.estimatedDurationMinutes, dict.duration, lang);
   const TypeIcon = typeIcons[item.type];
 
-  // Placeholder art until real thumbnails exist (they will use next/image).
+  // Placeholder art: shown when there is no thumbnail, and under one that fails to load.
   const fallbackTitle =
     item.type === 'path'
       ? interpolate(dict.card.itemCount, { count: formatFullNumber(item.itemCount ?? 0, lang) })
       : item.host?.name;
-  const fallbackSubtitle = item.resourceType ? dict.resourceType[item.resourceType] : null;
+  const fallbackSubtitle = isResourceType(item.resourceType) ? dict.resourceType[item.resourceType] : null;
 
   return (
     <div
@@ -65,6 +64,7 @@ export function CardThumbnail({
         <span className="line-clamp-1 text-base font-semibold">{fallbackTitle}</span>
         {fallbackSubtitle && <span className="text-xs">{fallbackSubtitle}</span>}
       </div>
+      {item.thumbnailUrl && <ThumbnailImage src={item.thumbnailUrl} />}
 
       <div className="absolute start-2 top-2 flex flex-col items-start gap-1">
         <Badge>{dict.contentType[item.type]}</Badge>
@@ -86,10 +86,12 @@ export function CardThumbnail({
             {interpolate(dict.card.scoreLabel, { score: formatFullNumber(item.rankingScore, lang) })}
           </span>
         </Badge>
-        <Badge>
-          <span aria-hidden>{duration}</span>
-          <span className="sr-only">{interpolate(dict.card.durationLabel, { duration })}</span>
-        </Badge>
+        {duration && (
+          <Badge>
+            <span aria-hidden>{duration}</span>
+            <span className="sr-only">{interpolate(dict.card.durationLabel, { duration })}</span>
+          </Badge>
+        )}
       </div>
     </div>
   );

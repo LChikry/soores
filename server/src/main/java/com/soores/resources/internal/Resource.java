@@ -1,5 +1,7 @@
 package com.soores.resources.internal;
 
+import com.soores.resources.EntryLevel;
+import com.soores.resources.ExitLevel;
 import com.soores.shared.Ulid;
 import jakarta.persistence.*;
 import java.time.Instant;

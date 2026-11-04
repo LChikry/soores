@@ -3,13 +3,23 @@ name: Web
 on:
   push:
     branches: [main]
-    paths: ["web/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yaml"]
+    paths: ["web/**", "server/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yaml"]
   pull_request:
-    paths: ["web/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yaml"]
+    paths: ["web/**", "server/**", "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".github/workflows/web.yaml"]
 
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      # `next build` prerenders Explore from the API, so the build needs a running server and database.
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: soores
+          POSTGRES_USER: soores
+          POSTGRES_PASSWORD: soores
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     defaults:
       run:
         working-directory: web
@@ -20,7 +30,27 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Start the API with the dev seed
+        working-directory: server
+        env:
+          SPRING_DOCKER_COMPOSE_ENABLED: "false" # the database is the service above
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/soores
+          SPRING_DATASOURCE_USERNAME: soores
+          SPRING_DATASOURCE_PASSWORD: soores
+        run: |
+          ./gradlew bootRun --args=--spring.profiles.active=dev > ../server.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf localhost:8080/actuator/health && exit 0; sleep 2; done
+          cat ../server.log; exit 1
+
       - run: pnpm install --frozen-lockfile
+      - name: Generated API client matches openapi.json
+        run: pnpm api:ts && git diff --exit-code -- src/lib/api/generated
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

@@ -35,7 +35,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next.js internals and any path with a file extension (favicon.ico,
-  // robots.txt, images in public/).
-  matcher: ['/((?!_next/|.*\\..*).*)'],
+  // Skip Next.js internals, the API (forwarded to Spring by the rewrite in
+  // next.config.ts, which runs after this proxy) and any path with a file
+  // extension (favicon.ico, robots.txt, images in public/).
+  matcher: ['/((?!_next/|api/|.*\\..*).*)'],
 };

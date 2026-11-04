@@ -1,5 +1,12 @@
 # Build notes: Explore page, release 1, iteration 1
 
+> **Since iteration 1 (2026-11-03):** data comes from the Spring API, not `data/dummy/` (deleted).
+> `lib/api/generated/` is generated from `openapi.json` (`pnpm api:gen` at the root); `lib/api/contents.ts`
+> fetches the first page on the server, `ContentFeed` loads the next ones in the browser (TanStack Query) and
+> virtualizes rows (TanStack Virtual). Cards are therefore client code, rendered to HTML on the server for the
+> first page. Durations come in minutes, so cards show "19 min" / "4h 26m", never a clock. `/api/*` is
+> rewritten to Spring (`next.config.ts`) and skipped by `proxy.ts`. The rest of this file describes iteration 1.
+
 Written by Claude (AI assistant) on 2026-10-16 from the brief in `Claude outputs/explore-page-iteration-1/`. Nothing is committed: review, then commit.
 
 ## Install and run

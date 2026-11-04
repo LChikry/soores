@@ -4,8 +4,8 @@ import com.soores.shared.CursorPage;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,10 +37,14 @@ public class ResourceService {
     public CursorPage<Resource> list(String q, String cursor, int limit) {
         int size = Math.min(Math.max(limit, 1), MAX_PAGE_SIZE);
         String before = cursor == null || cursor.isBlank() ? AFTER_EVERY_ID : cursor;
-        PageRequest page = PageRequest.of(0, size + 1, Sort.by(Sort.Direction.DESC, "id")); // newest first, +1 to see if more exist
-        List<Resource> found = q == null || q.isBlank()
-                ? resources.findByIdLessThan(before, page)
-                : resources.findByTitleContainingIgnoreCaseAndIdLessThan(q.trim(), before, page);
+        Specification<Resource> where = ResourceSpecifications.idBefore(before);
+        if (q != null && !q.isBlank()) {
+            where = where.and(ResourceSpecifications.titleHasEveryWord(q));
+        }
+        List<Resource> found = resources.findBy(where, query -> query
+                .sortBy(Sort.by(Sort.Direction.DESC, "id")) // newest first
+                .limit(size + 1)                             // +1 to see if more exist
+                .all());
         boolean more = found.size() > size;
         List<Resource> items = more ? found.subList(0, size) : found;
         String nextCursor = more ? items.get(items.size() - 1).getId() : null;

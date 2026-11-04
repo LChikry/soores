@@ -1,9 +1,8 @@
-import { ChatCircleIcon } from '@phosphor-icons/react/ssr';
+import { ChatCircleIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
 
 import { RelativeTime } from '@/components/common/RelativeTime';
 import type { Locale } from '@/i18n/config';
-import type { Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
 import type { ContentCard as ContentCardData, ContentType } from '@/lib/api/types';
 import { formatAbsoluteDate, toRelativeTimeStyle } from '@/lib/format/date';
@@ -11,9 +10,10 @@ import { formatCompactNumber, formatFullNumber } from '@/lib/format/number';
 
 import { CardThumbnail } from './CardThumbnail';
 import { ContributorAvatar } from './ContributorAvatar';
+import type { CardMessages } from './messages';
 
-// Server Component: rendered to HTML once, ships no JavaScript of its own
-// (only <RelativeTime> and the avatar primitive hydrate).
+// Rendered by ContentFeed, a Client Component (it virtualizes long lists), so
+// this runs in the browser too. The server still renders the first page to HTML.
 
 const detailSegment: Record<ContentType, string> = {
   resource: 'resources',
@@ -28,7 +28,7 @@ export function ContentCard({
 }: {
   item: ContentCardData;
   lang: Locale;
-  dict: Messages;
+  dict: CardMessages;
 }) {
   const href = `/${lang}/${detailSegment[item.type]}/${item.id}`;
 
@@ -52,7 +52,7 @@ export function ContentCard({
 
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
             <span dir="auto" className="truncate">
-              {item.contributor.displayName}
+              {item.contributor?.displayName ?? dict.card.deletedAccount}
             </span>
             <span className="inline-flex items-center gap-1">
               <ChatCircleIcon aria-hidden className="size-4" />

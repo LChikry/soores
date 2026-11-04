@@ -1,5 +1,6 @@
 package com.soores.resources.internal;
 
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -23,6 +24,7 @@ public class ResourceDraftController {
     }
 
     @PostMapping
+    @Operation(operationId = "createResourceDraft")
     @ResponseStatus(HttpStatus.CREATED)
     public DraftResponse create(@Valid @RequestBody CreateDraftRequest request) {
         ResourceDraft d = service.create(request.url());
