@@ -75,6 +75,9 @@ async function cacheAssetsOf(html) {
   );
 }
 
+
+http://localhost:3000/en/resources/01M4Y3YFF0XX451ZCX7Y2XA5MN
+
 /** Keeps a successful page response, and the files it needs. Redirects and errors aren't kept. */
 async function savePage(url, response) {
   if (!response.ok || response.redirected || response.type !== 'basic') return;
