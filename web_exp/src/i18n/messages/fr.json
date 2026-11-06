@@ -1,0 +1,251 @@
+{
+  "app": {
+    "name": "Soores",
+    "description": "Ressources, guides et parcours d'apprentissage gratuits, classés par la communauté.",
+    "skipToContent": "Aller au contenu"
+  },
+  "nav": {
+    "label": "Navigation principale",
+    "explore": "Explorer",
+    "ranking": "Classement",
+    "signIn": "Se connecter",
+    "language": "Langue",
+    "theme": "Thème",
+    "help": "Aide",
+    "more": "Plus",
+    "account": "Compte",
+    "signOut": "Se déconnecter",
+    "signedInAs": "Connecté en tant que {name}"
+  },
+  "search": {
+    "label": "Recherche",
+    "placeholder": "Rechercher des ressources, guides et parcours…",
+    "submit": "Rechercher",
+    "clear": "Effacer la recherche",
+    "filters": "Filtres",
+    "filtersComingSoon": "Les filtres arriveront dans une prochaine version",
+    "resultsFor": "Résultats pour « {query} »",
+    "noResults": "Aucun résultat pour « {query} ». Essayez avec moins de mots ou d'autres mots.",
+    "emptyQuery": "Saisissez un mot pour lancer la recherche."
+  },
+  "create": {
+    "button": "Créer",
+    "dialogTitle": "Connectez-vous pour contribuer",
+    "dialogBody": "Vous avez besoin d'un compte pour ajouter des ressources, des guides et des parcours.",
+    "signIn": "Se connecter",
+    "signUp": "Créer un compte",
+    "cancel": "Plus tard",
+    "menuLabel": "Que voulez-vous ajouter ?",
+    "resource": "Ressource",
+    "resourceHint": "Un lien vers un cours, une vidéo, un article…",
+    "guide": "Guide",
+    "path": "Parcours",
+    "soon": "Bientôt"
+  },
+  "explore": {
+    "heading": "Explorer les ressources d'apprentissage"
+  },
+  "contentType": {
+    "resource": "Ressource",
+    "guide": "Guide",
+    "path": "Parcours"
+  },
+  "resourceType": {
+    "course": "Cours",
+    "article": "Article",
+    "playlist": "Playlist",
+    "podcast": "Podcast",
+    "panel talk": "Table ronde",
+    "tutorial": "Tutoriel",
+    "exercise": "Exercice"
+  },
+  "level": {
+    "0": "Néophyte",
+    "1": "Débutant",
+    "2": "Intermédiaire",
+    "3": "Compétent",
+    "4": "Expert"
+  },
+  "card": {
+    "levelRange": "De {entry} à {exit}",
+    "score": "{score} points",
+    "scoreLabel": "Score de classement : {score}",
+    "reviewsLabel": "Avis : {count}",
+    "durationLabel": "Durée estimée : {duration}",
+    "itemCount": "{count} éléments",
+    "by": "Ajouté par {name}",
+    "deletedAccount": "Compte supprimé"
+  },
+  "duration": {
+    "days": "{value} j",
+    "hours": "{value} h",
+    "minutes": "{value} min",
+    "minutesRead": "{value} min"
+  },
+  "theme": {
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
+  },
+  "help": {
+    "about": "À propos",
+    "contact": "Nous contacter",
+    "terms": "Conditions d'utilisation",
+    "privacy": "Confidentialité",
+    "feedback": "Envoyer un avis",
+    "copyrights": "Droits d'auteur",
+    "copyrightLine": "© 2026 Soores LLC"
+  },
+  "comingSoon": {
+    "title": "Bientôt disponible",
+    "body": "Cette page n'est pas encore prête.",
+    "back": "Retour à Explorer"
+  },
+  "time": {
+    "relativeStyle": "short"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas ou a été déplacée.",
+    "back": "Retour à Explorer"
+  },
+  "feed": {
+    "loadMore": "Afficher plus",
+    "loading": "Chargement…",
+    "end": "Vous avez tout vu.",
+    "error": "Impossible d'en charger plus.",
+    "retry": "Réessayer",
+    "empty": "Rien pour l'instant."
+  },
+  "auth": {
+    "signInTitle": "Se connecter",
+    "signInIntro": "Bon retour parmi nous.",
+    "signInSubmit": "Se connecter",
+    "signingIn": "Connexion…",
+    "noAccount": "Nouveau sur Soores ?",
+    "toSignUp": "Créer un compte",
+    "signUpTitle": "Créer votre compte",
+    "signUpIntro": "Partagez les ressources qui vous ont aidé à apprendre.",
+    "signUpSubmit": "Créer le compte",
+    "signingUp": "Création du compte…",
+    "haveAccount": "Vous avez déjà un compte ?",
+    "toSignIn": "Se connecter",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "8 caractères ou plus.",
+    "username": "Nom d'utilisateur",
+    "usernameHint": "3 à 30 lettres, chiffres, points, tirets ou tirets bas.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "optional": "(facultatif)",
+    "wrongCredentials": "E-mail ou mot de passe incorrect.",
+    "tooManyAttempts": "Trop de tentatives. Réessayez dans {minutes} min.",
+    "unexpected": "Un problème est survenu. Veuillez réessayer.",
+    "errors": {
+      "required": "Obligatoire.",
+      "tooShort": "Au moins {min} caractères.",
+      "tooLong": "Au plus {max} caractères.",
+      "email": "Saisissez une adresse e-mail valide.",
+      "pattern": "Utilisez 3 à 30 lettres, chiffres, points, tirets ou tirets bas.",
+      "invalid": "Vérifiez ce champ.",
+      "emailTaken": "Cet e-mail est déjà enregistré.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris."
+    }
+  },
+  "error": {
+    "title": "Impossible de charger cette page",
+    "body": "Le serveur redémarre peut-être. Réessayez dans un instant.",
+    "retry": "Réessayer"
+  },
+  "resource": {
+    "openOn": "Ouvrir sur {host}",
+    "opensNewTab": "(nouvel onglet)",
+    "unreachable": "Ce lien était injoignable lors de son ajout. Il demande peut-être un compte, ou n'existe plus.",
+    "details": "Détails",
+    "levels": "Niveau",
+    "purpose": "Couverture",
+    "duration": "Durée estimée",
+    "type": "Type",
+    "language": "Langue",
+    "subtitles": "Sous-titres",
+    "instructors": "Par",
+    "provider": "Publié par",
+    "host": "Site",
+    "lastUpdate": "Dernière mise à jour",
+    "addedBy": "Ajouté par",
+    "addedOn": "Ajouté",
+    "prerequisites": "À connaître avant",
+    "noPrerequisites": "Aucun prérequis : vous pouvez commencer ici.",
+    "share": "Copier le lien",
+    "copied": "Lien copié",
+    "purposeValues": {
+      "BREADTH_AND_DEPTH": "Complet",
+      "BREADTH": "Cours accéléré (vue d’ensemble)",
+      "DEPTH": "Un sujet en profondeur"
+    },
+    "notFoundTitle": "Ressource introuvable"
+  },
+  "newResource": {
+    "title": "Ajouter une ressource",
+    "intro": "Collez le lien d’un cours, d’une vidéo, d’un article ou d’un podcast gratuit. Nous récupérons ce que nous pouvons ; vous complétez le reste.",
+    "urlLabel": "Lien",
+    "urlPlaceholder": "https://…",
+    "fetch": "Récupérer les détails",
+    "fetching": "Récupération…",
+    "invalidUrl": "Saisissez un lien commençant par http:// ou https://.",
+    "alreadyExists": "Ce lien est déjà sur Soores.",
+    "viewIt": "Voir",
+    "myDrafts": "Vos brouillons en cours",
+    "noDrafts": "Aucun brouillon. Les brouillons sont gardés 24 heures.",
+    "continue": "Continuer",
+    "discard": "Supprimer",
+    "expires": "Gardé jusqu’à {time}",
+    "draftTitle": "Compléter les détails",
+    "draftIntro": "Vérifiez ce que nous avons trouvé, puis ajoutez ce que seul un apprenant peut dire.",
+    "fetched": "Trouvé sur {host}",
+    "unreachable": "Ce lien est injoignable, rien n’a été récupéré. Vérifiez qu’il s’ouvre chez vous, puis remplissez les détails.",
+    "fieldTitle": "Titre",
+    "fieldDescription": "Description",
+    "fieldSubject": "Sujet",
+    "chooseSubject": "Choisissez un sujet",
+    "fieldType": "Type",
+    "chooseType": "Choisissez un type",
+    "fieldEntry": "Niveau requis pour commencer",
+    "fieldExit": "Niveau atteint à la fin",
+    "chooseLevel": "Choisissez un niveau",
+    "fieldPurpose": "Couverture",
+    "fieldProvider": "Publié par",
+    "providerHint": "L’école, l’entreprise ou la chaîne, par ex. MIT.",
+    "fieldDuration": "Durée estimée (minutes)",
+    "fieldSubtitles": "Sous-titres disponibles en",
+    "fieldPrerequisites": "Prérequis",
+    "prerequisitesHint": "Les ressources à connaître avant. Cherchez par titre.",
+    "searchResources": "Chercher des ressources",
+    "noMatches": "Aucune ressource ne correspond.",
+    "remove": "Retirer {title}",
+    "publish": "Publier",
+    "publishing": "Publication…",
+    "draftGone": "Ce brouillon n’existe plus : les brouillons sont gardés 24 heures, et un brouillon publié est supprimé.",
+    "backToNew": "Ajouter un autre lien",
+    "exitBelowEntry": "Doit être au moins égal au niveau de départ.",
+    "wholeMinutes": "En minutes entières, par ex. 90.",
+    "fieldInstructors": "Enseignants ou auteurs",
+    "fieldLanguage": "Langue",
+    "noLanguage": "Non précisée"
+  },
+  "install": {
+    "rail": "Installer",
+    "menu": "Installer l'application",
+    "dialogTitle": "Installer Soores",
+    "dialogBody": "Ajoutez Soores à votre appareil pour l'ouvrir comme une application, dans sa propre fenêtre.",
+    "ios": "Touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
+    "macSafari": "Dans la barre des menus, choisissez Fichier, puis « Ajouter au Dock ».",
+    "close": "Compris"
+  },
+  "offline": {
+    "title": "Vous êtes hors ligne",
+    "body": "Cette page a besoin d’une connexion Internet. Vérifiez la vôtre, puis réessayez.",
+    "retry": "Réessayer",
+    "notice": "Vous êtes hors ligne. Les pages déjà ouvertes restent disponibles, telles que vous les avez vues."
+  }
+}

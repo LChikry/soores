@@ -12,6 +12,8 @@
 		"check": "pn check:lint && pn check:format && pn check:type"
 	},
 	"dependencies": {
+		"@formatjs/intl-localematcher": "^0.10.1",
+		"negotiator": "^1.1.0",
 		"next": "16.4.3",
 		"react": "19.3.0",
 		"react-dom": "19.3.0"
@@ -19,6 +21,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "2.4.2",
 		"@tailwindcss/turbopack": "^4",
+		"@types/negotiator": "^0.6.5",
 		"@types/node": "^20",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",

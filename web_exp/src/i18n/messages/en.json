@@ -1,0 +1,251 @@
+{
+  "app": {
+    "name": "Soores",
+    "description": "Free learning resources, guides and paths, ranked by the community.",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main",
+    "explore": "Explore",
+    "ranking": "Ranking",
+    "signIn": "Sign in",
+    "language": "Language",
+    "theme": "Theme",
+    "help": "Help",
+    "more": "More",
+    "account": "Account",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name}"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search resources, guides and paths…",
+    "submit": "Search",
+    "clear": "Clear search",
+    "filters": "Filters",
+    "filtersComingSoon": "Filters are coming in a later release",
+    "resultsFor": "Results for “{query}”",
+    "noResults": "No results for “{query}”. Try fewer or different words.",
+    "emptyQuery": "Type a word to search."
+  },
+  "create": {
+    "button": "Create",
+    "dialogTitle": "Sign in to contribute",
+    "dialogBody": "You need an account to add resources, guides and paths.",
+    "signIn": "Sign in",
+    "signUp": "Create an account",
+    "cancel": "Not now",
+    "menuLabel": "What do you want to add?",
+    "resource": "Resource",
+    "resourceHint": "A link to a course, video, article…",
+    "guide": "Guide",
+    "path": "Path",
+    "soon": "Coming soon"
+  },
+  "explore": {
+    "heading": "Explore learning resources"
+  },
+  "contentType": {
+    "resource": "Resource",
+    "guide": "Guide",
+    "path": "Path"
+  },
+  "resourceType": {
+    "course": "Course",
+    "article": "Article",
+    "playlist": "Playlist",
+    "podcast": "Podcast",
+    "panel talk": "Panel talk",
+    "tutorial": "Tutorial",
+    "exercise": "Exercise"
+  },
+  "level": {
+    "0": "Newcomer",
+    "1": "Beginner",
+    "2": "Intermediate",
+    "3": "Competent",
+    "4": "Expert"
+  },
+  "card": {
+    "levelRange": "From {entry} to {exit}",
+    "score": "{score} Score",
+    "scoreLabel": "Ranking score: {score}",
+    "reviewsLabel": "Reviews: {count}",
+    "durationLabel": "Estimated duration: {duration}",
+    "itemCount": "{count} items",
+    "by": "Added by {name}",
+    "deletedAccount": "Deleted account"
+  },
+  "duration": {
+    "days": "{value}d",
+    "hours": "{value}h",
+    "minutes": "{value}m",
+    "minutesRead": "{value} min"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "help": {
+    "about": "About",
+    "contact": "Contact us",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "feedback": "Send feedback",
+    "copyrights": "Copyrights",
+    "copyrightLine": "© 2026 Soores LLC"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "This page isn't built yet.",
+    "back": "Back to Explore"
+  },
+  "time": {
+    "relativeStyle": "narrow"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page doesn't exist or was moved.",
+    "back": "Back to Explore"
+  },
+  "feed": {
+    "loadMore": "Load more",
+    "loading": "Loading more…",
+    "end": "You've reached the end.",
+    "error": "Couldn't load more.",
+    "retry": "Try again",
+    "empty": "Nothing here yet."
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInIntro": "Welcome back.",
+    "signInSubmit": "Sign in",
+    "signingIn": "Signing in…",
+    "noAccount": "New to Soores?",
+    "toSignUp": "Create an account",
+    "signUpTitle": "Create your account",
+    "signUpIntro": "Share the resources that helped you learn.",
+    "signUpSubmit": "Create account",
+    "signingUp": "Creating your account…",
+    "haveAccount": "Already have an account?",
+    "toSignIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "8 characters or more.",
+    "username": "Username",
+    "usernameHint": "3 to 30 letters, digits, dots, dashes or underscores.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "optional": "(optional)",
+    "wrongCredentials": "Wrong email or password.",
+    "tooManyAttempts": "Too many attempts. Try again in {minutes} min.",
+    "unexpected": "Something went wrong. Please try again.",
+    "errors": {
+      "required": "Required.",
+      "tooShort": "At least {min} characters.",
+      "tooLong": "At most {max} characters.",
+      "email": "Enter a valid email address.",
+      "pattern": "Use 3 to 30 letters, digits, dots, dashes or underscores.",
+      "invalid": "Check this field.",
+      "emailTaken": "This email is already registered.",
+      "usernameTaken": "This username is already taken."
+    }
+  },
+  "error": {
+    "title": "Couldn't load this page",
+    "body": "The server may be restarting. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "resource": {
+    "openOn": "Open on {host}",
+    "opensNewTab": "(opens in a new tab)",
+    "unreachable": "When it was added, this link couldn't be reached. It may need an account, or be gone.",
+    "details": "Details",
+    "levels": "Level",
+    "purpose": "Coverage",
+    "duration": "Estimated duration",
+    "type": "Type",
+    "language": "Language",
+    "subtitles": "Subtitles",
+    "instructors": "By",
+    "provider": "Published by",
+    "host": "Website",
+    "lastUpdate": "Last updated",
+    "addedBy": "Added by",
+    "addedOn": "Added",
+    "prerequisites": "Know these first",
+    "noPrerequisites": "No prerequisites: you can start here.",
+    "share": "Copy link",
+    "copied": "Link copied",
+    "purposeValues": {
+      "BREADTH_AND_DEPTH": "Comprehensive",
+      "BREADTH": "Crash course (breadth)",
+      "DEPTH": "One topic in depth"
+    },
+    "notFoundTitle": "Resource not found"
+  },
+  "newResource": {
+    "title": "Add a resource",
+    "intro": "Paste a link to a free course, video, article or podcast. We fetch what we can; you add the rest.",
+    "urlLabel": "Link",
+    "urlPlaceholder": "https://…",
+    "fetch": "Fetch details",
+    "fetching": "Fetching details…",
+    "invalidUrl": "Enter a link starting with http:// or https://.",
+    "alreadyExists": "This link is already on Soores.",
+    "viewIt": "See it",
+    "myDrafts": "Your unfinished drafts",
+    "noDrafts": "No drafts. Drafts are kept for 24 hours.",
+    "continue": "Continue",
+    "discard": "Discard",
+    "expires": "Kept until {time}",
+    "draftTitle": "Complete the details",
+    "draftIntro": "Check what we found, then add what only a learner can tell.",
+    "fetched": "Found on {host}",
+    "unreachable": "We couldn't reach this link, so nothing was fetched. Check it opens for you, then fill in the details.",
+    "fieldTitle": "Title",
+    "fieldDescription": "Description",
+    "fieldSubject": "Subject",
+    "chooseSubject": "Choose a subject",
+    "fieldType": "Type",
+    "chooseType": "Choose a type",
+    "fieldEntry": "Level needed to start",
+    "fieldExit": "Level reached at the end",
+    "chooseLevel": "Choose a level",
+    "fieldPurpose": "Coverage",
+    "fieldProvider": "Published by",
+    "providerHint": "The school, company or channel, e.g. MIT.",
+    "fieldDuration": "Estimated duration (minutes)",
+    "fieldSubtitles": "Subtitles available in",
+    "fieldPrerequisites": "Prerequisites",
+    "prerequisitesHint": "Resources to know first. Search by title.",
+    "searchResources": "Search resources",
+    "noMatches": "No resource matches.",
+    "remove": "Remove {title}",
+    "publish": "Publish",
+    "publishing": "Publishing…",
+    "draftGone": "This draft no longer exists: drafts are kept for 24 hours, and a published draft is removed.",
+    "backToNew": "Add another link",
+    "exitBelowEntry": "Must be at or above the starting level.",
+    "wholeMinutes": "Whole minutes, e.g. 90.",
+    "fieldInstructors": "Instructors or authors",
+    "fieldLanguage": "Language",
+    "noLanguage": "Not given"
+  },
+  "install": {
+    "rail": "Install",
+    "menu": "Install app",
+    "dialogTitle": "Install Soores",
+    "dialogBody": "Add Soores to your device to open it like an app, in its own window.",
+    "ios": "Tap the Share button, then “Add to Home Screen”.",
+    "macSafari": "In the menu bar, choose File, then “Add to Dock”.",
+    "close": "Got it"
+  },
+  "offline": {
+    "title": "You're offline",
+    "body": "This page needs an internet connection. Check yours, then try again.",
+    "retry": "Try again",
+    "notice": "You're offline. Pages you opened before still work, as you last saw them."
+  }
+}
