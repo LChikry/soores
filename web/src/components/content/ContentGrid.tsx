@@ -11,11 +11,13 @@ export function ContentGrid({
   lang,
   dict,
   setSize,
+  numbered,
 }: {
   items: ContentCardData[];
   lang: Locale;
   dict: CardMessages;
   setSize: number; // -1 while more pages exist
+  numbered?: boolean;
 }) {
   return (
     // role="list": Safari drops list semantics from lists styled with
@@ -23,7 +25,7 @@ export function ContentGrid({
     <ul role="list" className={gridClassName}>
       {items.map((item, index) => (
         <li key={item.id} aria-posinset={index + 1} aria-setsize={setSize}>
-          <ContentCard item={item} lang={lang} dict={dict} />
+          <ContentCard item={item} lang={lang} dict={dict} rank={numbered ? index + 1 : undefined} />
         </li>
       ))}
     </ul>

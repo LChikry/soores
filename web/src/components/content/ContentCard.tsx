@@ -25,10 +25,12 @@ export function ContentCard({
   item,
   lang,
   dict,
+  rank,
 }: {
   item: ContentCardData;
   lang: Locale;
   dict: CardMessages;
+  rank?: number; // on the ranking page
 }) {
   const href = `/${lang}/${detailSegment[item.type]}/${item.id}`;
 
@@ -36,7 +38,15 @@ export function ContentCard({
     // The whole card is one link: the <a> sits on the title and its ::after
     // stretches over the card, so there is no interactive element inside another.
     <article className="relative flex flex-col gap-3 rounded-2xl p-2 transition-shadow hover:shadow-md hover:ring-1 hover:ring-border dark:hover:bg-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring motion-reduce:transition-none">
-      <CardThumbnail item={item} lang={lang} dict={dict} />
+      <div className="relative">
+        <CardThumbnail item={item} lang={lang} dict={dict} />
+        {rank !== undefined && (
+          <span className="absolute -end-1 -top-1 grid min-w-9 place-items-center rounded-full bg-foreground px-2 py-1 text-sm font-bold text-background tabular-nums shadow-md ring-2 ring-background">
+            <span className="sr-only">{dict.card.rank}</span>
+            {formatFullNumber(rank, lang)}
+          </span>
+        )}
+      </div>
 
       <div className="flex gap-3">
         <ContributorAvatar contributor={item.contributor} locale={lang} />

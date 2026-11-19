@@ -23,10 +23,11 @@
     "submit": "Search",
     "clear": "Clear search",
     "filters": "Filters",
-    "filtersComingSoon": "Filters are coming in a later release",
     "resultsFor": "Results for “{query}”",
     "noResults": "No results for “{query}”. Try fewer or different words.",
-    "emptyQuery": "Type a word to search."
+    "emptyQuery": "Type a word to search.",
+    "filteredResults": "Filtered results",
+    "noFilteredResults": "Nothing matches these filters. Try removing some."
   },
   "create": {
     "button": "Create",
@@ -75,7 +76,8 @@
     "deletedAccount": "Deleted account",
     "netVotesLabel": "Net votes: {count}",
     "commentsLabel": "Comments: {count}",
-    "profileOf": "{name}'s profile"
+    "profileOf": "{name}'s profile",
+    "rank": "Rank"
   },
   "duration": {
     "days": "{value}d",
@@ -422,5 +424,48 @@
       "items": "Items {from}–{to}",
       "read": "Read: {sections}"
     }
+  },
+  "filters": {
+    "title": "Filters",
+    "intro": "Narrow resources, guides and paths.",
+    "open": "Filters",
+    "openWithCount": "Filters, {count} active",
+    "apply": "Show results",
+    "clearAll": "Clear all",
+    "close": "Close filters",
+    "contentType": "Content type",
+    "subject": "Subject",
+    "anySubject": "Any subject",
+    "entry": "Level needed to start",
+    "exit": "Level reached",
+    "anyLevel": "Any level",
+    "language": "Language",
+    "resourceType": "Resource type",
+    "host": "Website",
+    "hostPlaceholder": "Search websites…",
+    "provider": "Published by",
+    "providerPlaceholder": "Search publishers…",
+    "noMatches": "No matches.",
+    "purpose": "Coverage",
+    "anyPurpose": "Any coverage",
+    "duration": "Duration",
+    "anyDuration": "Any length",
+    "durations": {
+      "short": "Under 1 h",
+      "medium": "1–5 h",
+      "long": "5–20 h",
+      "veryLong": "20 h or more"
+    },
+    "sort": "Sort by",
+    "sorts": {
+      "relevance": "Most relevant",
+      "newest": "Newest",
+      "score": "Top rated",
+      "longest": "Longest",
+      "shortest": "Shortest"
+    },
+    "active": "Active filters",
+    "remove": "Remove filter: {label}",
+    "remove_value": "Remove {value}"
   }
 }

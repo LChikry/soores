@@ -16,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/i18n/config';
 import { listContentsInfiniteOptions } from '@/lib/api/generated/@tanstack/react-query.gen';
+import type { ListContentsData } from '@/lib/api/generated';
 import { PAGE_SIZE, type ContentPage } from '@/lib/api/types';
 import { chunk } from '@/lib/chunk';
 
@@ -47,7 +48,9 @@ function useColumns(): number | null {
 
 type FeedProps = {
   initialPage: ContentPage;
-  query?: string; // none on Explore
+  query?: NonNullable<ListContentsData['query']>; // GET /contents' filters and sort; none on Explore (newest)
+  numbered?: boolean; // the ranking page shows each card's rank
+  emptyMessage?: string; // instead of dict.feed.empty
   lang: Locale;
   dict: CardMessages;
 };
@@ -57,21 +60,21 @@ export function ContentFeed(props: FeedProps) {
   const { initialPage, lang, dict } = props;
 
   if (initialPage.items.length === 0) {
-    return <p className="py-16 text-center text-muted-foreground">{dict.feed.empty}</p>;
+    return <p className="py-16 text-center text-muted-foreground">{props.emptyMessage ?? dict.feed.empty}</p>;
   }
   // Prerendering and hydration: the first page as plain HTML. TanStack Query
   // reads the clock when it creates a query, which a prerendered page must not
   // do, so the live feed only starts once the page runs in the browser.
   if (columns === null) {
     const setSize = initialPage.nextCursor ? -1 : initialPage.items.length;
-    return <ContentGrid items={initialPage.items} lang={lang} dict={dict} setSize={setSize} />;
+    return <ContentGrid items={initialPage.items} lang={lang} dict={dict} setSize={setSize} numbered={props.numbered} />;
   }
   return <LiveFeed {...props} columns={columns} />;
 }
 
-function LiveFeed({ initialPage, query, lang, dict, columns }: FeedProps & { columns: number }) {
+function LiveFeed({ initialPage, query, lang, dict, columns, numbered }: FeedProps & { columns: number }) {
   const feed = useInfiniteQuery({
-    ...listContentsInfiniteOptions({ query: { q: query || undefined, limit: PAGE_SIZE } }),
+    ...listContentsInfiniteOptions({ query: { ...query, limit: PAGE_SIZE } }),
     initialPageParam: '', // a blank cursor = the first page
     getNextPageParam: (last) => last.nextCursor, // undefined on the last page: no more to load
     initialData: { pages: [initialPage], pageParams: [''] },
@@ -90,6 +93,7 @@ function LiveFeed({ initialPage, query, lang, dict, columns }: FeedProps & { col
         setSize={setSize}
         lang={lang}
         dict={dict}
+        numbered={numbered}
         onNearEnd={() => {
           if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) {
             void feed.fetchNextPage();
@@ -126,6 +130,7 @@ function VirtualRows({
   setSize,
   lang,
   dict,
+  numbered,
   onNearEnd,
 }: {
   rows: ContentPage['items'][];
@@ -133,6 +138,7 @@ function VirtualRows({
   setSize: number;
   lang: Locale;
   dict: CardMessages;
+  numbered?: boolean;
   onNearEnd: () => void;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -182,7 +188,7 @@ function VirtualRows({
               aria-posinset={row.index * columns + column + 1}
               aria-setsize={setSize}
             >
-              <ContentCard item={item} lang={lang} dict={dict} />
+              <ContentCard item={item} lang={lang} dict={dict} rank={numbered ? row.index * columns + column + 1 : undefined} />
             </div>
           ))}
         </div>

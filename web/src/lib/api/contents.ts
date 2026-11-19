@@ -3,7 +3,9 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { listContents } from './generated';
+import { filtersToApiQuery, type SearchFilters } from '@/lib/search/filters';
+
+import { listContents, type ListContentsData } from './generated';
 import { serverClient } from './server-client';
 import { PAGE_SIZE, type ContentPage } from './types';
 
@@ -14,16 +16,17 @@ import { PAGE_SIZE, type ContentPage } from './types';
  * about every minute ('minutes'); each distinct query is its own cache entry. The 'contents' tag lets a future
  * revalidateTag('contents') refresh it on demand.
  */
-export async function getContentsPage(query?: string): Promise<ContentPage> {
+export async function getContentsPage(filters?: SearchFilters): Promise<ContentPage> {
+  return getContents(filters ? filtersToApiQuery(filters, PAGE_SIZE) : { limit: PAGE_SIZE });
+}
+
+/** Any first page of GET /contents (search, ranking, profiles), cached per distinct query. */
+export async function getContents(query: NonNullable<ListContentsData['query']>): Promise<ContentPage> {
   'use cache';
   cacheLife('minutes');
   cacheTag('contents');
 
-  const { data } = await listContents({
-    client: serverClient,
-    query: { q: query || undefined, limit: PAGE_SIZE },
-    throwOnError: true,
-  });
+  const { data } = await listContents({ client: serverClient, query, throwOnError: true });
   // An empty answer (a proxy error page, a restarting server) must not be cached as "no content".
   if (!data?.items) throw new Error('GET /api/v1/contents returned no page');
   return data;

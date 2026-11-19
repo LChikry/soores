@@ -23,10 +23,11 @@
     "submit": "بحث",
     "clear": "مسح البحث",
     "filters": "عوامل التصفية",
-    "filtersComingSoon": "ستتوفر عوامل التصفية في إصدار لاحق",
     "resultsFor": "نتائج البحث عن «{query}»",
     "noResults": "لا توجد نتائج لـ«{query}». جرّب كلمات أقل أو مختلفة.",
-    "emptyQuery": "اكتب كلمة للبحث."
+    "emptyQuery": "اكتب كلمة للبحث.",
+    "filteredResults": "نتائج مصفّاة",
+    "noFilteredResults": "لا شيء يطابق هذه المرشحات. جرّب إزالة بعضها."
   },
   "create": {
     "button": "إنشاء",
@@ -75,7 +76,8 @@
     "deletedAccount": "حساب محذوف",
     "netVotesLabel": "صافي الأصوات: {count}",
     "commentsLabel": "التعليقات: {count}",
-    "profileOf": "الملف الشخصي لـ {name}"
+    "profileOf": "الملف الشخصي لـ {name}",
+    "rank": "الترتيب"
   },
   "duration": {
     "days": "{value} ي",
@@ -422,5 +424,48 @@
       "items": "العناصر {from}–{to}",
       "read": "اقرأ: {sections}"
     }
+  },
+  "filters": {
+    "title": "المرشحات",
+    "intro": "ضيّق نطاق الموارد والأدلة والمسارات.",
+    "open": "المرشحات",
+    "openWithCount": "المرشحات، {count} مفعّلة",
+    "apply": "عرض النتائج",
+    "clearAll": "مسح الكل",
+    "close": "إغلاق المرشحات",
+    "contentType": "نوع المحتوى",
+    "subject": "الموضوع",
+    "anySubject": "كل المواضيع",
+    "entry": "المستوى المطلوب للبدء",
+    "exit": "المستوى المكتسب",
+    "anyLevel": "كل المستويات",
+    "language": "اللغة",
+    "resourceType": "نوع المورد",
+    "host": "الموقع",
+    "hostPlaceholder": "ابحث عن موقع…",
+    "provider": "الناشر",
+    "providerPlaceholder": "ابحث عن ناشر…",
+    "noMatches": "لا نتائج.",
+    "purpose": "التغطية",
+    "anyPurpose": "أي تغطية",
+    "duration": "المدة",
+    "anyDuration": "أي مدة",
+    "durations": {
+      "short": "أقل من ساعة",
+      "medium": "من 1 إلى 5 ساعات",
+      "long": "من 5 إلى 20 ساعة",
+      "veryLong": "20 ساعة أو أكثر"
+    },
+    "sort": "الترتيب حسب",
+    "sorts": {
+      "relevance": "الأكثر صلة",
+      "newest": "الأحدث",
+      "score": "الأعلى تقييمًا",
+      "longest": "الأطول",
+      "shortest": "الأقصر"
+    },
+    "active": "المرشحات المفعّلة",
+    "remove": "إزالة المرشح: {label}",
+    "remove_value": "إزالة {value}"
   }
 }

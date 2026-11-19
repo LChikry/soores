@@ -23,10 +23,11 @@
     "submit": "Rechercher",
     "clear": "Effacer la recherche",
     "filters": "Filtres",
-    "filtersComingSoon": "Les filtres arriveront dans une prochaine version",
     "resultsFor": "Résultats pour « {query} »",
     "noResults": "Aucun résultat pour « {query} ». Essayez avec moins de mots ou d'autres mots.",
-    "emptyQuery": "Saisissez un mot pour lancer la recherche."
+    "emptyQuery": "Saisissez un mot pour lancer la recherche.",
+    "filteredResults": "Résultats filtrés",
+    "noFilteredResults": "Rien ne correspond à ces filtres. Essayez d'en retirer."
   },
   "create": {
     "button": "Créer",
@@ -75,7 +76,8 @@
     "deletedAccount": "Compte supprimé",
     "netVotesLabel": "Votes nets : {count}",
     "commentsLabel": "Commentaires : {count}",
-    "profileOf": "Profil de {name}"
+    "profileOf": "Profil de {name}",
+    "rank": "Rang"
   },
   "duration": {
     "days": "{value} j",
@@ -422,5 +424,48 @@
       "items": "Éléments {from} à {to}",
       "read": "Lire : {sections}"
     }
+  },
+  "filters": {
+    "title": "Filtres",
+    "intro": "Affinez les ressources, guides et parcours.",
+    "open": "Filtres",
+    "openWithCount": "Filtres, {count} actifs",
+    "apply": "Voir les résultats",
+    "clearAll": "Tout effacer",
+    "close": "Fermer les filtres",
+    "contentType": "Type de contenu",
+    "subject": "Sujet",
+    "anySubject": "Tous les sujets",
+    "entry": "Niveau requis pour commencer",
+    "exit": "Niveau atteint",
+    "anyLevel": "Tous les niveaux",
+    "language": "Langue",
+    "resourceType": "Type de ressource",
+    "host": "Site web",
+    "hostPlaceholder": "Chercher un site…",
+    "provider": "Publié par",
+    "providerPlaceholder": "Chercher un éditeur…",
+    "noMatches": "Aucun résultat.",
+    "purpose": "Couverture",
+    "anyPurpose": "Toute couverture",
+    "duration": "Durée",
+    "anyDuration": "Toute durée",
+    "durations": {
+      "short": "Moins d'1 h",
+      "medium": "1 à 5 h",
+      "long": "5 à 20 h",
+      "veryLong": "20 h ou plus"
+    },
+    "sort": "Trier par",
+    "sorts": {
+      "relevance": "Les plus pertinents",
+      "newest": "Les plus récents",
+      "score": "Les mieux notés",
+      "longest": "Les plus longs",
+      "shortest": "Les plus courts"
+    },
+    "active": "Filtres actifs",
+    "remove": "Retirer le filtre : {label}",
+    "remove_value": "Retirer {value}"
   }
 }
