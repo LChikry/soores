@@ -1,7 +1,7 @@
 # Release 2 backend: the whole contract is real (not 501 stubs)
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: every operationId below, `ContentCard`, `UserResponse`, `ResourceResponse`, `listContents`, `listSubjects`,
   `createSubject`, the dev seed, `SOORES_BOOTSTRAP_ADMINS`
 
@@ -77,3 +77,5 @@ An administrator can't change their own role or another administrator's, and can
    `commentCount` and `hosts`.
 3. Translate the error codes above, including the new `invalid`.
 4. Drop MSW handlers as you wire each page: every endpoint is real now.
+
+- Handled 2026-11-19 by frontend: regenerated the client, renamed `search_query` to `q`, cards show `netVotes`, `commentCount` and `hosts` (guides and paths too), every error code (including `invalid`) is translated in en/fr/ar; no MSW was used.

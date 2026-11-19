@@ -1,4 +1,4 @@
-import { ArrowRightIcon, BookOpenTextIcon, LinkSimpleIcon, PathIcon } from '@phosphor-icons/react';
+import { ArrowFatDownIcon, ArrowFatUpIcon, ArrowRightIcon, BookOpenTextIcon, LinkSimpleIcon, PathIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 import type { Locale } from '@/i18n/config';
@@ -43,17 +43,22 @@ export function CardThumbnail({
 }) {
   const entry = levelLabel(item.entryLevel, dict.level);
   const exit = levelLabel(item.exitLevel, dict.level);
-  const score = formatCompactNumber(item.rankingScore, lang);
+  const votes = formatCompactNumber(item.netVotes, lang);
   const duration =
     item.estimatedDurationMinutes == null ? null : formatDuration(item.estimatedDurationMinutes, dict.duration, lang);
   const TypeIcon = typeIcons[item.type];
 
   // Placeholder art: shown when there is no thumbnail, and under one that fails to load.
   const fallbackTitle =
-    item.type === 'path'
-      ? interpolate(dict.card.itemCount, { count: formatFullNumber(item.itemCount ?? 0, lang) })
-      : item.host?.name;
-  const fallbackSubtitle = isResourceType(item.resourceType) ? dict.resourceType[item.resourceType] : null;
+    item.type === 'resource'
+      ? item.hosts[0]
+      : interpolate(dict.card.itemCount, { count: formatFullNumber(item.itemCount ?? 0, lang) });
+  const fallbackSubtitle =
+    item.type === 'resource'
+      ? isResourceType(item.resourceType)
+        ? dict.resourceType[item.resourceType]
+        : null
+      : item.hosts.slice(0, 3).join(' · ');
 
   return (
     <div
@@ -86,9 +91,16 @@ export function CardThumbnail({
 
       <div className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-2">
         <Badge>
-          <span aria-hidden>{interpolate(dict.card.score, { score })}</span>
+          <span aria-hidden className="inline-flex items-center gap-1">
+            {item.netVotes < 0 ? (
+              <ArrowFatDownIcon weight="fill" className="size-3" />
+            ) : (
+              <ArrowFatUpIcon weight="fill" className="size-3" />
+            )}
+            {votes}
+          </span>
           <span className="sr-only">
-            {interpolate(dict.card.scoreLabel, { score: formatFullNumber(item.rankingScore, lang) })}
+            {interpolate(dict.card.netVotesLabel, { count: formatFullNumber(item.netVotes, lang) })}
           </span>
         </Badge>
         {duration && (

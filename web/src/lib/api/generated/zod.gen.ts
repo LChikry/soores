@@ -2,11 +2,100 @@
 
 import * as z from 'zod';
 
+export const zAdminUser = z.object({
+    banReason: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    email: z.string(),
+    firstName: z.string(),
+    id: z.string(),
+    lastName: z.string().optional(),
+    role: z.enum([
+        'USER',
+        'MODERATOR',
+        'ADMINISTRATOR'
+    ]),
+    status: z.enum(['ACTIVE', 'BANNED']),
+    username: z.string()
+});
+
+export const zAggregates = z.object({
+    durationMinutes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    hosts: z.array(z.string()),
+    languages: z.array(z.string()),
+    newestUpdateAt: z.iso.datetime().optional(),
+    oldestUpdateAt: z.iso.datetime().optional(),
+    providers: z.array(z.string()),
+    resourceTypes: z.array(z.string())
+});
+
+export const zAnnotation = z.object({
+    endSeconds: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    fromItem: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    kind: z.enum([
+        'TIME_RANGE',
+        'ITEM_RANGE',
+        'SECTIONS'
+    ]).optional(),
+    note: z.string().min(0).max(500).optional(),
+    sections: z.array(z.string().min(1).max(200)).min(0).max(20).optional(),
+    startSeconds: z.int().gte(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    toItem: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
+});
+
+export const zAuditEntry = z.object({
+    action: z.string(),
+    actorId: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    id: z.string(),
+    payload: z.record(z.string(), z.unknown()),
+    reason: z.string(),
+    seq: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
+    targetId: z.string(),
+    targetType: z.string()
+});
+
+export const zBanRequest = z.object({
+    reason: z.string().min(1).max(500),
+    removeContent: z.boolean().optional()
+});
+
+export const zBlockEntryResponse = z.object({
+    createdAt: z.iso.datetime(),
+    createdBy: z.string().optional(),
+    kind: z.enum(['URL', 'HOST']),
+    reason: z.string(),
+    value: z.string()
+});
+
+export const zBlockRequest = z.object({
+    kind: z.enum(['URL', 'HOST']),
+    reason: z.string().min(1).max(500),
+    value: z.string().min(1).max(2048)
+});
+
+export const zContributionCounts = z.object({
+    guides: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    paths: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    resources: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
 export const zContributor = z.object({
     avatarUrl: z.string().optional(),
     displayName: z.string(),
     id: z.string(),
     username: z.string()
+});
+
+export const zCreateCommentRequest = z.object({
+    body: z.string().min(1).max(2000),
+    parentId: z.string().optional(),
+    targetId: z.string().min(1),
+    targetType: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ])
 });
 
 export const zCreateDraftRequest = z.object({
@@ -49,6 +138,31 @@ export const zCreateSubjectRequest = z.object({
     name: z.string().min(1).max(100)
 });
 
+export const zCursorPageAdminUser = z.object({
+    items: z.array(zAdminUser).optional(),
+    nextCursor: z.string().optional()
+});
+
+export const zCursorPageAuditEntry = z.object({
+    items: z.array(zAuditEntry).optional(),
+    nextCursor: z.string().optional()
+});
+
+export const zDismissResponse = z.object({
+    dismissedReports: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zDraftItem = z.object({
+    id: z.string(),
+    title: z.string().optional(),
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH'
+    ]),
+    updatedAt: z.iso.datetime()
+});
+
 export const zDraftResponse = z.object({
     createdAt: z.iso.datetime(),
     description: z.string().optional(),
@@ -65,9 +179,37 @@ export const zDraftResponse = z.object({
     urlValid: z.boolean()
 });
 
+export const zEditCommentRequest = z.object({
+    body: z.string().min(1).max(2000)
+});
+
+export const zGuideItem = z.object({
+    durationMinutes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    id: z.string(),
+    itemCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    removed: z.boolean(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string().optional()
+});
+
+export const zItemInput = z.object({
+    annotation: zAnnotation.optional(),
+    refId: z.string().min(1),
+    type: z.enum(['RESOURCE', 'GUIDE'])
+});
+
 export const zLanguageResponse = z.object({
     code: z.string(),
     name: z.string()
+});
+
+export const zPrerequisiteInput = z.object({
+    id: z.string().min(1),
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH'
+    ])
 });
 
 export const zPrerequisiteSummary = z.object({
@@ -76,12 +218,56 @@ export const zPrerequisiteSummary = z.object({
     title: z.string()
 });
 
+export const zPrerequisiteView = z.object({
+    id: z.string(),
+    removed: z.boolean(),
+    title: z.string().optional(),
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH'
+    ])
+});
+
+export const zProfileResponse = z.object({
+    avatarUrl: z.string().optional(),
+    bio: z.string().optional(),
+    contributions: zContributionCounts,
+    displayName: z.string(),
+    id: z.string(),
+    joinedAt: z.iso.datetime(),
+    links: z.array(z.string()),
+    username: z.string()
+});
+
+export const zReasonCount = z.object({
+    count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    reason: z.enum([
+        'INAPPROPRIATE_CONTENT',
+        'NO_LONGER_FREE',
+        'MISLEADING_OR_INCORRECT',
+        'MALICIOUS_OR_PHISHING_LINK',
+        'BROKEN_LINK',
+        'INAPPROPRIATE_LANGUAGE',
+        'BOT_OR_INHUMAN',
+        'MALICIOUS_ACTOR',
+        'LOW_QUALITY_CONTRIBUTIONS',
+        'INAPPROPRIATE_BEHAVIOR',
+        'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS'
+    ])
+});
+
+export const zReasonRequest = z.object({
+    reason: z.string().min(1).max(500)
+});
+
 export const zRef = z.object({
     id: z.string(),
     name: z.string()
 });
 
 export const zContentCard = z.object({
+    commentCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     contentLanguage: z.string().optional(),
     contributor: zContributor.optional(),
     createdAt: z.iso.datetime(),
@@ -99,12 +285,11 @@ export const zContentCard = z.object({
         'COMPETENT',
         'EXPERT'
     ]),
-    host: zRef.optional(),
+    hosts: z.array(z.string()),
     id: z.string(),
     itemCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
-    rankingScore: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    netVotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     resourceType: z.string().optional(),
-    reviewCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     subject: zRef,
     thumbnailUrl: z.string().optional(),
     title: z.string(),
@@ -119,6 +304,125 @@ export const zContentCard = z.object({
 export const zContentPage = z.object({
     items: z.array(zContentCard),
     nextCursor: z.string().optional()
+});
+
+export const zRenameSubjectRequest = z.object({
+    name: z.string().min(1).max(100)
+});
+
+export const zReportRequest = z.object({
+    details: z.string().min(0).max(1000).optional(),
+    reason: z.enum([
+        'INAPPROPRIATE_CONTENT',
+        'NO_LONGER_FREE',
+        'MISLEADING_OR_INCORRECT',
+        'MALICIOUS_OR_PHISHING_LINK',
+        'BROKEN_LINK',
+        'INAPPROPRIATE_LANGUAGE',
+        'BOT_OR_INHUMAN',
+        'MALICIOUS_ACTOR',
+        'LOW_QUALITY_CONTRIBUTIONS',
+        'INAPPROPRIATE_BEHAVIOR',
+        'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS'
+    ]),
+    targetId: z.string().min(1),
+    targetType: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT',
+        'USER'
+    ])
+});
+
+export const zReportResponse = z.object({
+    createdAt: z.iso.datetime(),
+    details: z.string().optional(),
+    id: z.string(),
+    reason: z.enum([
+        'INAPPROPRIATE_CONTENT',
+        'NO_LONGER_FREE',
+        'MISLEADING_OR_INCORRECT',
+        'MALICIOUS_OR_PHISHING_LINK',
+        'BROKEN_LINK',
+        'INAPPROPRIATE_LANGUAGE',
+        'BOT_OR_INHUMAN',
+        'MALICIOUS_ACTOR',
+        'LOW_QUALITY_CONTRIBUTIONS',
+        'INAPPROPRIATE_BEHAVIOR',
+        'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS'
+    ]),
+    status: z.enum([
+        'OPEN',
+        'RESOLVED',
+        'DISMISSED'
+    ]),
+    targetId: z.string(),
+    targetType: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT',
+        'USER'
+    ])
+});
+
+export const zResourceEdit = z.object({
+    description: z.string().optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    estimatedDurationMinutes: z.int().gt(0).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    instructors: z.string().min(0).max(500).optional(),
+    languageCode: z.string().min(0).max(10).optional(),
+    materialPurpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    providerName: z.string().min(0).max(255).optional(),
+    resourceType: z.string().optional(),
+    subjectId: z.string().optional(),
+    thumbnailUrl: z.string().min(0).max(2048).optional(),
+    title: z.string().min(1).max(500).optional()
+});
+
+export const zEditResourceRequest = z.object({
+    changes: zResourceEdit,
+    reason: z.string().min(1).max(500)
+});
+
+export const zResourceItem = z.object({
+    durationMinutes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    host: z.string().optional(),
+    id: z.string(),
+    languageCode: z.string().optional(),
+    lastUpdateAt: z.iso.datetime().optional(),
+    provider: z.string().optional(),
+    removed: z.boolean(),
+    resourceType: z.string().optional(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string().optional(),
+    url: z.string().optional()
+});
+
+export const zItemView = z.object({
+    annotation: zAnnotation.optional(),
+    guide: zGuideItem.optional(),
+    id: z.string(),
+    removed: z.boolean(),
+    resource: zResourceItem.optional(),
+    type: z.enum(['RESOURCE', 'GUIDE'])
 });
 
 export const zResourceResponse = z.object({
@@ -151,7 +455,9 @@ export const zResourceResponse = z.object({
     ]),
     prerequisites: z.array(zPrerequisiteSummary),
     provider: z.string().optional(),
+    removedReason: z.string().optional(),
     resourceType: z.string(),
+    status: z.enum(['VISIBLE', 'REMOVED']),
     subjectId: z.string(),
     subtitles: z.array(z.string()),
     thumbnailUrl: z.string().optional(),
@@ -167,6 +473,51 @@ export const zCursorPageResourceResponse = z.object({
 
 export const zResourceTypeResponse = z.object({
     name: z.string()
+});
+
+export const zSectionInput = z.object({
+    description: z.string().min(0).max(2000).optional(),
+    items: z.array(zItemInput).optional(),
+    title: z.string().min(0).max(200).optional()
+});
+
+export const zPathDocument = z.object({
+    description: z.string().min(0).max(2000).optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    materialPurpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    prerequisites: z.array(zPrerequisiteInput).min(0).max(10).optional(),
+    sections: z.array(zSectionInput).optional(),
+    subjectId: z.string().optional(),
+    thumbnailResourceId: z.string().optional(),
+    title: z.string().min(0).max(200).optional(),
+    version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSectionView = z.object({
+    description: z.string().optional(),
+    id: z.string(),
+    items: z.array(zItemView),
+    title: z.string().optional()
+});
+
+export const zSetRoleRequest = z.object({
+    role: z.enum(['USER', 'MODERATOR'])
 });
 
 export const zSignInRequest = z.object({
@@ -188,18 +539,83 @@ export const zSubjectResponse = z.object({
     name: z.string()
 });
 
+export const zSupplementInput = z.object({
+    annotation: zAnnotation.optional(),
+    resourceId: z.string().min(1)
+});
+
+export const zGuideDocument = z.object({
+    bodyMd: z.string().min(0).max(100000).optional(),
+    description: z.string().min(0).max(2000).optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    mainAnnotation: zAnnotation.optional(),
+    mainResourceId: z.string().optional(),
+    materialPurpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    prerequisites: z.array(zPrerequisiteInput).min(0).max(10).optional(),
+    subjectId: z.string().optional(),
+    supplements: z.array(zSupplementInput).optional(),
+    thumbnailResourceId: z.string().optional(),
+    title: z.string().min(0).max(200).optional(),
+    version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zSupplementView = z.object({
+    annotation: zAnnotation.optional(),
+    resource: zResourceItem
+});
+
+export const zUpdateProfileRequest = z.object({
+    avatarUrl: z.string().min(0).max(2048).regex(/^(https:\/\/\S+)?$/).optional(),
+    bio: z.string().min(0).max(300).optional(),
+    firstName: z.string().min(1).max(100).optional(),
+    lastName: z.string().min(0).max(100).optional(),
+    links: z.array(z.string().min(1).max(2048).regex(/^https:\/\/\S+$/)).min(0).max(5).optional(),
+    username: z.string().regex(/^[A-Za-z0-9_.-]{3,30}$/).optional()
+});
+
+export const zUsedInItem = z.object({
+    id: z.string(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string(),
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH'
+    ])
+});
+
 export const zUserResponse = z.object({
+    avatarUrl: z.string().optional(),
+    bio: z.string().optional(),
     createdAt: z.iso.datetime(),
     email: z.string(),
     firstName: z.string(),
     id: z.string(),
     lastName: z.string().optional(),
+    links: z.array(z.string()),
     middleName: z.string().optional(),
     role: z.enum([
         'USER',
         'MODERATOR',
         'ADMINISTRATOR'
     ]),
+    status: z.enum(['ACTIVE', 'BANNED']),
     username: z.string()
 });
 
@@ -211,8 +627,289 @@ export const zUserSummary = z.object({
     username: z.string()
 });
 
+export const zCommentResponse = z.object({
+    author: zUserSummary.optional(),
+    authorVote: z.enum(['UP', 'DOWN']).optional(),
+    body: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    edited: z.boolean(),
+    id: z.string(),
+    parentId: z.string().optional(),
+    removedReason: z.string().optional(),
+    replies: z.array(z.lazy((): any => zCommentResponse)),
+    status: z.enum([
+        'VISIBLE',
+        'REMOVED',
+        'DELETED'
+    ])
+});
+
+export const zCursorPageCommentResponse = z.object({
+    items: z.array(zCommentResponse).optional(),
+    nextCursor: z.string().optional()
+});
+
+export const zGuideResponse = z.object({
+    aggregates: zAggregates,
+    author: zUserSummary.optional(),
+    bodyMd: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    description: z.string().optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    id: z.string(),
+    mainAnnotation: zAnnotation.optional(),
+    mainResource: zResourceItem.optional(),
+    materialPurpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    prerequisites: z.array(zPrerequisiteView),
+    publishedAt: z.iso.datetime().optional(),
+    removedReason: z.string().optional(),
+    status: z.enum([
+        'DRAFT',
+        'PUBLISHED',
+        'REMOVED',
+        'DELETED'
+    ]),
+    subjectId: z.string().optional(),
+    supplements: z.array(zSupplementView),
+    thumbnailResourceId: z.string().optional(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string().optional(),
+    updatedAt: z.iso.datetime(),
+    version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    visible: z.boolean()
+});
+
+export const zPathResponse = z.object({
+    aggregates: zAggregates,
+    author: zUserSummary.optional(),
+    createdAt: z.iso.datetime(),
+    description: z.string().optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    id: z.string(),
+    materialPurpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    prerequisites: z.array(zPrerequisiteView),
+    publishedAt: z.iso.datetime().optional(),
+    removedReason: z.string().optional(),
+    sections: z.array(zSectionView),
+    status: z.enum([
+        'DRAFT',
+        'PUBLISHED',
+        'REMOVED',
+        'DELETED'
+    ]),
+    subjectId: z.string().optional(),
+    thumbnailResourceId: z.string().optional(),
+    thumbnailUrl: z.string().optional(),
+    title: z.string().optional(),
+    updatedAt: z.iso.datetime(),
+    version: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    visible: z.boolean()
+});
+
+export const zReportLine = z.object({
+    createdAt: z.iso.datetime(),
+    details: z.string().optional(),
+    id: z.string(),
+    reason: z.enum([
+        'INAPPROPRIATE_CONTENT',
+        'NO_LONGER_FREE',
+        'MISLEADING_OR_INCORRECT',
+        'MALICIOUS_OR_PHISHING_LINK',
+        'BROKEN_LINK',
+        'INAPPROPRIATE_LANGUAGE',
+        'BOT_OR_INHUMAN',
+        'MALICIOUS_ACTOR',
+        'LOW_QUALITY_CONTRIBUTIONS',
+        'INAPPROPRIATE_BEHAVIOR',
+        'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS'
+    ]),
+    reporter: zUserSummary.optional()
+});
+
+export const zQueueItem = z.object({
+    author: zUserSummary.optional(),
+    firstReportedAt: z.iso.datetime(),
+    reasons: z.array(zReasonCount),
+    reportCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    reports: z.array(zReportLine),
+    targetId: z.string(),
+    targetType: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT',
+        'USER'
+    ]),
+    title: z.string().optional(),
+    visible: z.boolean()
+});
+
+export const zCursorPageQueueItem = z.object({
+    items: z.array(zQueueItem).optional(),
+    nextCursor: z.string().optional()
+});
+
+export const zVoteRequest = z.object({
+    value: z.enum(['UP', 'DOWN'])
+});
+
+export const zVoteSummary = z.object({
+    downvotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    myVote: z.enum(['UP', 'DOWN']).optional(),
+    netVotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
+    score: z.number(),
+    upvotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' })
+});
+
+export const zAdminListUsersQuery = z.object({
+    q: z.string().optional(),
+    role: z.enum([
+        'USER',
+        'MODERATOR',
+        'ADMINISTRATOR'
+    ]).optional(),
+    status: z.enum(['ACTIVE', 'BANNED']).optional(),
+    cursor: z.string().optional(),
+    limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
+});
+
+/**
+ * OK
+ */
+export const zAdminListUsersResponse = zCursorPageAdminUser;
+
+export const zAdminSetUserRoleBody = zSetRoleRequest;
+
+export const zAdminSetUserRolePath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zAdminSetUserRoleResponse = zAdminUser;
+
+export const zListCommentsQuery = z.object({
+    targetType: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    targetId: z.string(),
+    cursor: z.string().optional(),
+    limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
+});
+
+/**
+ * OK
+ */
+export const zListCommentsResponse = zCursorPageCommentResponse;
+
+export const zCreateCommentBody = zCreateCommentRequest;
+
+/**
+ * Created
+ */
+export const zCreateCommentResponse = zCommentResponse;
+
+export const zDeleteCommentPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zDeleteCommentResponse = z.void();
+
+export const zEditCommentBody = zEditCommentRequest;
+
+export const zEditCommentPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zEditCommentResponse = zCommentResponse;
+
 export const zListContentsQuery = z.object({
-    search_query: z.string().optional(),
+    q: z.string().optional(),
+    type: z.array(z.enum([
+        'resource',
+        'guide',
+        'path'
+    ])).optional(),
+    subjectId: z.string().optional(),
+    entryLevel: z.enum([
+        'NEWCOMER',
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    exitLevel: z.enum([
+        'BEGINNER',
+        'INTERMEDIATE',
+        'COMPETENT',
+        'EXPERT'
+    ]).optional(),
+    language: z.array(z.string()).optional(),
+    resourceType: z.array(z.string()).optional(),
+    host: z.array(z.string()).optional(),
+    provider: z.array(z.string()).optional(),
+    purpose: z.enum([
+        'BREADTH_AND_DEPTH',
+        'BREADTH',
+        'DEPTH'
+    ]).optional(),
+    durationMin: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    durationMax: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional(),
+    contributorId: z.string().optional(),
+    sort: z.enum([
+        'relevance',
+        'newest',
+        'score',
+        'longest',
+        'shortest'
+    ]).optional(),
+    period: z.enum([
+        'week',
+        'month',
+        'all'
+    ]).optional(),
     cursor: z.string().optional(),
     limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
 });
@@ -223,9 +920,267 @@ export const zListContentsQuery = z.object({
 export const zListContentsResponse = zContentPage;
 
 /**
+ * Created
+ */
+export const zCreateGuideResponse = zGuideResponse;
+
+export const zDeleteGuidePath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zDeleteGuideResponse = z.void();
+
+export const zGetGuidePath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetGuideResponse = zGuideResponse;
+
+export const zSaveGuideBody = zGuideDocument;
+
+export const zSaveGuidePath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zSaveGuideResponse = zGuideResponse;
+
+export const zPublishGuidePath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zPublishGuideResponse = zGuideResponse;
+
+export const zGetGuideUsedInPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetGuideUsedInResponse = z.array(zUsedInItem);
+
+export const zListHostsQuery = z.object({
+    q: z.string().optional().default('')
+});
+
+/**
+ * OK
+ */
+export const zListHostsResponse = z.array(z.string());
+
+/**
  * OK
  */
 export const zListLanguagesResponse = z.array(zLanguageResponse);
+
+/**
+ * OK
+ */
+export const zListMyDraftsResponse = z.array(zDraftItem);
+
+export const zGetAuditLogQuery = z.object({
+    cursor: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
+});
+
+/**
+ * OK
+ */
+export const zGetAuditLogResponse = zCursorPageAuditEntry;
+
+export const zUnblockUrlOrHostBody = zBlockRequest;
+
+/**
+ * No Content
+ */
+export const zUnblockUrlOrHostResponse = z.void();
+
+/**
+ * OK
+ */
+export const zGetBlocklistResponse = z.array(zBlockEntryResponse);
+
+export const zBlockUrlOrHostBody = zBlockRequest;
+
+/**
+ * Created
+ */
+export const zBlockUrlOrHostResponse = zBlockEntryResponse;
+
+export const zRemoveContentBody = zReasonRequest;
+
+export const zRemoveContentPath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zRemoveContentResponse = z.void();
+
+export const zRestoreContentBody = zReasonRequest;
+
+export const zRestoreContentPath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zRestoreContentResponse = z.void();
+
+export const zGetModerationQueueQuery = z.object({
+    cursor: z.string().optional(),
+    limit: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional().default(20)
+});
+
+/**
+ * OK
+ */
+export const zGetModerationQueueResponse = zCursorPageQueueItem;
+
+export const zModerateResourceMetadataBody = zEditResourceRequest;
+
+export const zModerateResourceMetadataPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zModerateResourceMetadataResponse = z.void();
+
+export const zDismissReportsBody = zReasonRequest;
+
+export const zDismissReportsPath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT',
+        'USER'
+    ]),
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zDismissReportsResponse = zDismissResponse;
+
+export const zBanUserBody = zBanRequest;
+
+export const zBanUserPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zBanUserResponse = z.void();
+
+export const zUnbanUserBody = zReasonRequest;
+
+export const zUnbanUserPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zUnbanUserResponse = z.void();
+
+/**
+ * Created
+ */
+export const zCreatePathResponse = zPathResponse;
+
+export const zDeletePathPath = z.object({
+    id: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zDeletePathResponse = z.void();
+
+export const zGetPathPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetPathResponse = zPathResponse;
+
+export const zSavePathBody = zPathDocument;
+
+export const zSavePathPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zSavePathResponse = zPathResponse;
+
+export const zPublishPathPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zPublishPathResponse = zPathResponse;
+
+export const zGetProfilePath = z.object({
+    username: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetProfileResponse = zProfileResponse;
+
+export const zListProvidersQuery = z.object({
+    q: z.string().optional().default('')
+});
+
+/**
+ * OK
+ */
+export const zListProvidersResponse = z.array(z.string());
+
+export const zCreateReportBody = zReportRequest;
+
+/**
+ * Created
+ */
+export const zCreateReportResponse = zReportResponse;
 
 /**
  * OK
@@ -289,6 +1244,15 @@ export const zGetResourcePath = z.object({
  */
 export const zGetResourceResponse = zResourceResponse;
 
+export const zGetResourceUsedInPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetResourceUsedInResponse = z.array(zUsedInItem);
+
 export const zSignInBody = zSignInRequest;
 
 /**
@@ -322,6 +1286,17 @@ export const zGetSubjectPath = z.object({
  */
 export const zGetSubjectResponse = zSubjectResponse;
 
+export const zRenameSubjectBody = zRenameSubjectRequest;
+
+export const zRenameSubjectPath = z.object({
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zRenameSubjectResponse = zSubjectResponse;
+
 export const zSignUpBody = zSignUpRequest;
 
 /**
@@ -334,6 +1309,13 @@ export const zSignUpResponse = zUserResponse;
  */
 export const zGetCurrentUserResponse = zUserResponse;
 
+export const zUpdateCurrentUserBody = zUpdateProfileRequest;
+
+/**
+ * OK
+ */
+export const zUpdateCurrentUserResponse = zUserResponse;
+
 export const zGetUserProfilePath = z.object({
     id: z.string()
 });
@@ -342,3 +1324,50 @@ export const zGetUserProfilePath = z.object({
  * OK
  */
 export const zGetUserProfileResponse = zUserSummary;
+
+export const zWithdrawVotePath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zWithdrawVoteResponse = zVoteSummary;
+
+export const zGetVotesPath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zGetVotesResponse = zVoteSummary;
+
+export const zCastVoteBody = zVoteRequest;
+
+export const zCastVotePath = z.object({
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ]),
+    id: z.string()
+});
+
+/**
+ * OK
+ */
+export const zCastVoteResponse = zVoteSummary;

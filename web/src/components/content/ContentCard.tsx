@@ -51,14 +51,23 @@ export function ContentCard({
           </h2>
 
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-            <span dir="auto" className="truncate">
-              {item.contributor?.displayName ?? dict.card.deletedAccount}
-            </span>
+            {item.contributor ? (
+              // Above the card's stretched link (z-10), so it is a link of its own, not one inside another.
+              <Link
+                href={`/${lang}/u/${item.contributor.username}`}
+                dir="auto"
+                className="relative z-10 truncate rounded hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {item.contributor.displayName}
+              </Link>
+            ) : (
+              <span className="truncate">{dict.card.deletedAccount}</span>
+            )}
             <span className="inline-flex items-center gap-1">
               <ChatCircleIcon aria-hidden className="size-4" />
-              <span aria-hidden>{formatCompactNumber(item.reviewCount, lang)}</span>
+              <span aria-hidden>{formatCompactNumber(item.commentCount, lang)}</span>
               <span className="sr-only">
-                {interpolate(dict.card.reviewsLabel, { count: formatFullNumber(item.reviewCount, lang) })}
+                {interpolate(dict.card.commentsLabel, { count: formatFullNumber(item.commentCount, lang) })}
               </span>
             </span>
             <RelativeTime

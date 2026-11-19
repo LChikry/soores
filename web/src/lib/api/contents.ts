@@ -21,7 +21,7 @@ export async function getContentsPage(query?: string): Promise<ContentPage> {
 
   const { data } = await listContents({
     client: serverClient,
-    query: { search_query: query || undefined, limit: PAGE_SIZE },
+    query: { q: query || undefined, limit: PAGE_SIZE },
     throwOnError: true,
   });
   // An empty answer (a proxy error page, a restarting server) must not be cached as "no content".

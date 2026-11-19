@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { createResource, createResourceDraft, createSubject, discardResourceDraft, getCurrentUser, getResource, getResourceDraft, getSubject, getUserProfile, listContents, listLanguages, listMyResourceDrafts, listResources, listResourceTypes, listSubjects, type Options, signIn, signOut, signUp } from '../sdk.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, DiscardResourceDraftData, DiscardResourceDraftResponse, GetCurrentUserData, GetCurrentUserResponse, GetResourceData, GetResourceDraftData, GetResourceDraftResponse, GetResourceResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, ListContentsData, ListContentsResponse, ListLanguagesData, ListLanguagesResponse, ListMyResourceDraftsData, ListMyResourceDraftsResponse, ListResourcesData, ListResourcesResponse, ListResourceTypesData, ListResourceTypesResponse, ListSubjectsData, ListSubjectsResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse } from '../types.gen';
+import { adminListUsers, adminSetUserRole, banUser, blockUrlOrHost, castVote, createComment, createGuide, createPath, createReport, createResource, createResourceDraft, createSubject, deleteComment, deleteGuide, deletePath, discardResourceDraft, dismissReports, editComment, getAuditLog, getBlocklist, getCurrentUser, getGuide, getGuideUsedIn, getModerationQueue, getPath, getProfile, getResource, getResourceDraft, getResourceUsedIn, getSubject, getUserProfile, getVotes, listComments, listContents, listHosts, listLanguages, listMyDrafts, listMyResourceDrafts, listProviders, listResources, listResourceTypes, listSubjects, moderateResourceMetadata, type Options, publishGuide, publishPath, removeContent, renameSubject, restoreContent, saveGuide, savePath, signIn, signOut, signUp, unbanUser, unblockUrlOrHost, updateCurrentUser, withdrawVote } from '../sdk.gen';
+import type { AdminListUsersData, AdminListUsersResponse, AdminSetUserRoleData, AdminSetUserRoleResponse, BanUserData, BanUserResponse, BlockUrlOrHostData, BlockUrlOrHostResponse, CastVoteData, CastVoteResponse, CreateCommentData, CreateCommentResponse, CreateGuideData, CreateGuideResponse, CreatePathData, CreatePathResponse, CreateReportData, CreateReportResponse, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, DeleteCommentData, DeleteCommentResponse, DeleteGuideData, DeleteGuideResponse, DeletePathData, DeletePathResponse, DiscardResourceDraftData, DiscardResourceDraftResponse, DismissReportsData, DismissReportsResponse, EditCommentData, EditCommentResponse, GetAuditLogData, GetAuditLogResponse, GetBlocklistData, GetBlocklistResponse, GetCurrentUserData, GetCurrentUserResponse, GetGuideData, GetGuideResponse, GetGuideUsedInData, GetGuideUsedInResponse, GetModerationQueueData, GetModerationQueueResponse, GetPathData, GetPathResponse, GetProfileData, GetProfileResponse, GetResourceData, GetResourceDraftData, GetResourceDraftResponse, GetResourceResponse, GetResourceUsedInData, GetResourceUsedInResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, GetVotesData, GetVotesResponse, ListCommentsData, ListCommentsResponse, ListContentsData, ListContentsResponse, ListHostsData, ListHostsResponse, ListLanguagesData, ListLanguagesResponse, ListMyDraftsData, ListMyDraftsResponse, ListMyResourceDraftsData, ListMyResourceDraftsResponse, ListProvidersData, ListProvidersResponse, ListResourcesData, ListResourcesResponse, ListResourceTypesData, ListResourceTypesResponse, ListSubjectsData, ListSubjectsResponse, ModerateResourceMetadataData, ModerateResourceMetadataResponse, PublishGuideData, PublishGuideResponse, PublishPathData, PublishPathResponse, RemoveContentData, RemoveContentResponse, RenameSubjectData, RenameSubjectResponse, RestoreContentData, RestoreContentResponse, SaveGuideData, SaveGuideResponse, SavePathData, SavePathResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse, UnbanUserData, UnbanUserResponse, UnblockUrlOrHostData, UnblockUrlOrHostResponse, UpdateCurrentUserData, UpdateCurrentUserResponse, WithdrawVoteData, WithdrawVoteResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -39,14 +39,14 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
     return [params];
 };
 
-export const listContentsQueryKey = (options?: Options<ListContentsData>) => createQueryKey('listContents', options);
+export const adminListUsersQueryKey = (options?: Options<AdminListUsersData>) => createQueryKey('adminListUsers', options);
 
 /**
- * Browse or search content cards, newest first
+ * Search users by username or email (administrators)
  */
-export const listContentsOptions = (options?: Options<ListContentsData>) => queryOptions<ListContentsResponse, DefaultError, ListContentsResponse, ReturnType<typeof listContentsQueryKey>>({
+export const adminListUsersOptions = (options?: Options<AdminListUsersData>) => queryOptions<AdminListUsersResponse, DefaultError, AdminListUsersResponse, ReturnType<typeof adminListUsersQueryKey>>({
     queryFn: async ({ queryKey, signal }) => {
-        const { data } = await listContents({
+        const { data } = await adminListUsers({
             ...options,
             ...queryKey[0],
             signal,
@@ -54,7 +54,7 @@ export const listContentsOptions = (options?: Options<ListContentsData>) => quer
         });
         return data;
     },
-    queryKey: listContentsQueryKey(options)
+    queryKey: adminListUsersQueryKey(options)
 });
 
 const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'headers' | 'path' | 'query'>>(queryKey: QueryKey<Options>, page: K) => {
@@ -86,10 +86,159 @@ const createInfiniteParams = <K extends Pick<QueryKey<Options>[0], 'body' | 'hea
     return params as unknown as typeof page;
 };
 
+export const adminListUsersInfiniteQueryKey = (options?: Options<AdminListUsersData>): QueryKey<Options<AdminListUsersData>> => createQueryKey('adminListUsers', options, true);
+
+/**
+ * Search users by username or email (administrators)
+ */
+export const adminListUsersInfiniteOptions = (options?: Options<AdminListUsersData>) => {
+    const opts = infiniteQueryOptions<AdminListUsersResponse, DefaultError, InfiniteData<AdminListUsersResponse>, QueryKey<Options<AdminListUsersData>>, string | Pick<QueryKey<Options<AdminListUsersData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<AdminListUsersData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await adminListUsers({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: adminListUsersInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Promote to MODERATOR or demote to USER (administrators)
+ */
+export const adminSetUserRoleMutation = (options?: Partial<Options<AdminSetUserRoleData>>): UseMutationOptions<AdminSetUserRoleResponse, DefaultError, Options<AdminSetUserRoleData>> => {
+    const mutationOptions: UseMutationOptions<AdminSetUserRoleResponse, DefaultError, Options<AdminSetUserRoleData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await adminSetUserRole({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listCommentsQueryKey = (options: Options<ListCommentsData>) => createQueryKey('listComments', options);
+
+export const listCommentsOptions = (options: Options<ListCommentsData>) => queryOptions<ListCommentsResponse, DefaultError, ListCommentsResponse, ReturnType<typeof listCommentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listComments({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listCommentsQueryKey(options)
+});
+
+export const listCommentsInfiniteQueryKey = (options: Options<ListCommentsData>): QueryKey<Options<ListCommentsData>> => createQueryKey('listComments', options, true);
+
+export const listCommentsInfiniteOptions = (options: Options<ListCommentsData>) => {
+    const opts = infiniteQueryOptions<ListCommentsResponse, DefaultError, InfiniteData<ListCommentsResponse>, QueryKey<Options<ListCommentsData>>, string | Pick<QueryKey<Options<ListCommentsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListCommentsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listComments({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listCommentsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const createCommentMutation = (options?: Partial<Options<CreateCommentData>>): UseMutationOptions<CreateCommentResponse, DefaultError, Options<CreateCommentData>> => {
+    const mutationOptions: UseMutationOptions<CreateCommentResponse, DefaultError, Options<CreateCommentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createComment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deleteCommentMutation = (options?: Partial<Options<DeleteCommentData>>): UseMutationOptions<DeleteCommentResponse, DefaultError, Options<DeleteCommentData>> => {
+    const mutationOptions: UseMutationOptions<DeleteCommentResponse, DefaultError, Options<DeleteCommentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteComment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const editCommentMutation = (options?: Partial<Options<EditCommentData>>): UseMutationOptions<EditCommentResponse, DefaultError, Options<EditCommentData>> => {
+    const mutationOptions: UseMutationOptions<EditCommentResponse, DefaultError, Options<EditCommentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await editComment({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listContentsQueryKey = (options?: Options<ListContentsData>) => createQueryKey('listContents', options);
+
+/**
+ * Search, filter and sort resources, guides and paths
+ */
+export const listContentsOptions = (options?: Options<ListContentsData>) => queryOptions<ListContentsResponse, DefaultError, ListContentsResponse, ReturnType<typeof listContentsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listContents({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listContentsQueryKey(options)
+});
+
 export const listContentsInfiniteQueryKey = (options?: Options<ListContentsData>): QueryKey<Options<ListContentsData>> => createQueryKey('listContents', options, true);
 
 /**
- * Browse or search content cards, newest first
+ * Search, filter and sort resources, guides and paths
  */
 export const listContentsInfiniteOptions = (options?: Options<ListContentsData>) => {
     const opts = infiniteQueryOptions<ListContentsResponse, DefaultError, InfiniteData<ListContentsResponse>, QueryKey<Options<ListContentsData>>, string | Pick<QueryKey<Options<ListContentsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
@@ -116,6 +265,122 @@ export const listContentsInfiniteOptions = (options?: Options<ListContentsData>)
     return opts as Omit<typeof opts, 'initialData'>;
 };
 
+/**
+ * Start an empty guide draft
+ */
+export const createGuideMutation = (options?: Partial<Options<CreateGuideData>>): UseMutationOptions<CreateGuideResponse, DefaultError, Options<CreateGuideData>> => {
+    const mutationOptions: UseMutationOptions<CreateGuideResponse, DefaultError, Options<CreateGuideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createGuide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deleteGuideMutation = (options?: Partial<Options<DeleteGuideData>>): UseMutationOptions<DeleteGuideResponse, DefaultError, Options<DeleteGuideData>> => {
+    const mutationOptions: UseMutationOptions<DeleteGuideResponse, DefaultError, Options<DeleteGuideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteGuide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getGuideQueryKey = (options: Options<GetGuideData>) => createQueryKey('getGuide', options);
+
+export const getGuideOptions = (options: Options<GetGuideData>) => queryOptions<GetGuideResponse, DefaultError, GetGuideResponse, ReturnType<typeof getGuideQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGuide({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGuideQueryKey(options)
+});
+
+/**
+ * Replace the whole guide; 409 stale_version, 422 invalid
+ */
+export const saveGuideMutation = (options?: Partial<Options<SaveGuideData>>): UseMutationOptions<SaveGuideResponse, DefaultError, Options<SaveGuideData>> => {
+    const mutationOptions: UseMutationOptions<SaveGuideResponse, DefaultError, Options<SaveGuideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await saveGuide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Publish a draft; 422 incomplete with the missing fields
+ */
+export const publishGuideMutation = (options?: Partial<Options<PublishGuideData>>): UseMutationOptions<PublishGuideResponse, DefaultError, Options<PublishGuideData>> => {
+    const mutationOptions: UseMutationOptions<PublishGuideResponse, DefaultError, Options<PublishGuideData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await publishGuide({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getGuideUsedInQueryKey = (options: Options<GetGuideUsedInData>) => createQueryKey('getGuideUsedIn', options);
+
+/**
+ * Published paths that include this guide
+ */
+export const getGuideUsedInOptions = (options: Options<GetGuideUsedInData>) => queryOptions<GetGuideUsedInResponse, DefaultError, GetGuideUsedInResponse, ReturnType<typeof getGuideUsedInQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getGuideUsedIn({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getGuideUsedInQueryKey(options)
+});
+
+export const listHostsQueryKey = (options?: Options<ListHostsData>) => createQueryKey('listHosts', options);
+
+/**
+ * Websites resources come from, by prefix (top 20)
+ */
+export const listHostsOptions = (options?: Options<ListHostsData>) => queryOptions<ListHostsResponse, DefaultError, ListHostsResponse, ReturnType<typeof listHostsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listHosts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listHostsQueryKey(options)
+});
+
 export const listLanguagesQueryKey = (options?: Options<ListLanguagesData>) => createQueryKey('listLanguages', options);
 
 /**
@@ -133,6 +398,389 @@ export const listLanguagesOptions = (options?: Options<ListLanguagesData>) => qu
     },
     queryKey: listLanguagesQueryKey(options)
 });
+
+export const listMyDraftsQueryKey = (options?: Options<ListMyDraftsData>) => createQueryKey('listMyDrafts', options);
+
+/**
+ * The signed-in user's guide and path drafts
+ */
+export const listMyDraftsOptions = (options?: Options<ListMyDraftsData>) => queryOptions<ListMyDraftsResponse, DefaultError, ListMyDraftsResponse, ReturnType<typeof listMyDraftsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listMyDrafts({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listMyDraftsQueryKey(options)
+});
+
+export const getAuditLogQueryKey = (options?: Options<GetAuditLogData>) => createQueryKey('getAuditLog', options);
+
+/**
+ * Moderator and administrator actions, newest first
+ */
+export const getAuditLogOptions = (options?: Options<GetAuditLogData>) => queryOptions<GetAuditLogResponse, DefaultError, GetAuditLogResponse, ReturnType<typeof getAuditLogQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAuditLog({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAuditLogQueryKey(options)
+});
+
+export const getAuditLogInfiniteQueryKey = (options?: Options<GetAuditLogData>): QueryKey<Options<GetAuditLogData>> => createQueryKey('getAuditLog', options, true);
+
+/**
+ * Moderator and administrator actions, newest first
+ */
+export const getAuditLogInfiniteOptions = (options?: Options<GetAuditLogData>) => {
+    const opts = infiniteQueryOptions<GetAuditLogResponse, DefaultError, InfiniteData<GetAuditLogResponse>, QueryKey<Options<GetAuditLogData>>, number | Pick<QueryKey<Options<GetAuditLogData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<GetAuditLogData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await getAuditLog({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: getAuditLogInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+export const unblockUrlOrHostMutation = (options?: Partial<Options<UnblockUrlOrHostData>>): UseMutationOptions<UnblockUrlOrHostResponse, DefaultError, Options<UnblockUrlOrHostData>> => {
+    const mutationOptions: UseMutationOptions<UnblockUrlOrHostResponse, DefaultError, Options<UnblockUrlOrHostData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unblockUrlOrHost({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getBlocklistQueryKey = (options?: Options<GetBlocklistData>) => createQueryKey('getBlocklist', options);
+
+export const getBlocklistOptions = (options?: Options<GetBlocklistData>) => queryOptions<GetBlocklistResponse, DefaultError, GetBlocklistResponse, ReturnType<typeof getBlocklistQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getBlocklist({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getBlocklistQueryKey(options)
+});
+
+/**
+ * Block a URL or a whole host; matching resources are removed
+ */
+export const blockUrlOrHostMutation = (options?: Partial<Options<BlockUrlOrHostData>>): UseMutationOptions<BlockUrlOrHostResponse, DefaultError, Options<BlockUrlOrHostData>> => {
+    const mutationOptions: UseMutationOptions<BlockUrlOrHostResponse, DefaultError, Options<BlockUrlOrHostData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await blockUrlOrHost({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Remove a resource, guide, path or comment (in place)
+ */
+export const removeContentMutation = (options?: Partial<Options<RemoveContentData>>): UseMutationOptions<RemoveContentResponse, DefaultError, Options<RemoveContentData>> => {
+    const mutationOptions: UseMutationOptions<RemoveContentResponse, DefaultError, Options<RemoveContentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removeContent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const restoreContentMutation = (options?: Partial<Options<RestoreContentData>>): UseMutationOptions<RestoreContentResponse, DefaultError, Options<RestoreContentData>> => {
+    const mutationOptions: UseMutationOptions<RestoreContentResponse, DefaultError, Options<RestoreContentData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await restoreContent({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getModerationQueueQueryKey = (options?: Options<GetModerationQueueData>) => createQueryKey('getModerationQueue', options);
+
+/**
+ * Open reports grouped by target, oldest first
+ */
+export const getModerationQueueOptions = (options?: Options<GetModerationQueueData>) => queryOptions<GetModerationQueueResponse, DefaultError, GetModerationQueueResponse, ReturnType<typeof getModerationQueueQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getModerationQueue({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getModerationQueueQueryKey(options)
+});
+
+export const getModerationQueueInfiniteQueryKey = (options?: Options<GetModerationQueueData>): QueryKey<Options<GetModerationQueueData>> => createQueryKey('getModerationQueue', options, true);
+
+/**
+ * Open reports grouped by target, oldest first
+ */
+export const getModerationQueueInfiniteOptions = (options?: Options<GetModerationQueueData>) => {
+    const opts = infiniteQueryOptions<GetModerationQueueResponse, DefaultError, InfiniteData<GetModerationQueueResponse>, QueryKey<Options<GetModerationQueueData>>, string | Pick<QueryKey<Options<GetModerationQueueData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<GetModerationQueueData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await getModerationQueue({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: getModerationQueueInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Edit a resource's metadata
+ */
+export const moderateResourceMetadataMutation = (options?: Partial<Options<ModerateResourceMetadataData>>): UseMutationOptions<ModerateResourceMetadataResponse, DefaultError, Options<ModerateResourceMetadataData>> => {
+    const mutationOptions: UseMutationOptions<ModerateResourceMetadataResponse, DefaultError, Options<ModerateResourceMetadataData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await moderateResourceMetadata({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Dismiss every open report on a target
+ */
+export const dismissReportsMutation = (options?: Partial<Options<DismissReportsData>>): UseMutationOptions<DismissReportsResponse, DefaultError, Options<DismissReportsData>> => {
+    const mutationOptions: UseMutationOptions<DismissReportsResponse, DefaultError, Options<DismissReportsData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await dismissReports({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Ban a user: ends their sessions and blocks sign-in
+ */
+export const banUserMutation = (options?: Partial<Options<BanUserData>>): UseMutationOptions<BanUserResponse, DefaultError, Options<BanUserData>> => {
+    const mutationOptions: UseMutationOptions<BanUserResponse, DefaultError, Options<BanUserData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await banUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const unbanUserMutation = (options?: Partial<Options<UnbanUserData>>): UseMutationOptions<UnbanUserResponse, DefaultError, Options<UnbanUserData>> => {
+    const mutationOptions: UseMutationOptions<UnbanUserResponse, DefaultError, Options<UnbanUserData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unbanUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Start an empty path draft
+ */
+export const createPathMutation = (options?: Partial<Options<CreatePathData>>): UseMutationOptions<CreatePathResponse, DefaultError, Options<CreatePathData>> => {
+    const mutationOptions: UseMutationOptions<CreatePathResponse, DefaultError, Options<CreatePathData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createPath({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const deletePathMutation = (options?: Partial<Options<DeletePathData>>): UseMutationOptions<DeletePathResponse, DefaultError, Options<DeletePathData>> => {
+    const mutationOptions: UseMutationOptions<DeletePathResponse, DefaultError, Options<DeletePathData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deletePath({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getPathQueryKey = (options: Options<GetPathData>) => createQueryKey('getPath', options);
+
+export const getPathOptions = (options: Options<GetPathData>) => queryOptions<GetPathResponse, DefaultError, GetPathResponse, ReturnType<typeof getPathQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getPath({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getPathQueryKey(options)
+});
+
+/**
+ * Replace the whole path; 409 stale_version, 422 invalid
+ */
+export const savePathMutation = (options?: Partial<Options<SavePathData>>): UseMutationOptions<SavePathResponse, DefaultError, Options<SavePathData>> => {
+    const mutationOptions: UseMutationOptions<SavePathResponse, DefaultError, Options<SavePathData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await savePath({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Publish a draft; 422 incomplete with the missing fields
+ */
+export const publishPathMutation = (options?: Partial<Options<PublishPathData>>): UseMutationOptions<PublishPathResponse, DefaultError, Options<PublishPathData>> => {
+    const mutationOptions: UseMutationOptions<PublishPathResponse, DefaultError, Options<PublishPathData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await publishPath({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getProfileQueryKey = (options: Options<GetProfileData>) => createQueryKey('getProfile', options);
+
+export const getProfileOptions = (options: Options<GetProfileData>) => queryOptions<GetProfileResponse, DefaultError, GetProfileResponse, ReturnType<typeof getProfileQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getProfile({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getProfileQueryKey(options)
+});
+
+export const listProvidersQueryKey = (options?: Options<ListProvidersData>) => createQueryKey('listProviders', options);
+
+/**
+ * Organizations that published resources, by prefix (top 20)
+ */
+export const listProvidersOptions = (options?: Options<ListProvidersData>) => queryOptions<ListProvidersResponse, DefaultError, ListProvidersResponse, ReturnType<typeof listProvidersQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listProviders({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listProvidersQueryKey(options)
+});
+
+export const createReportMutation = (options?: Partial<Options<CreateReportData>>): UseMutationOptions<CreateReportResponse, DefaultError, Options<CreateReportData>> => {
+    const mutationOptions: UseMutationOptions<CreateReportResponse, DefaultError, Options<CreateReportData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createReport({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 export const listResourceTypesQueryKey = (options?: Options<ListResourceTypesData>) => createQueryKey('listResourceTypes', options);
 
@@ -281,6 +929,24 @@ export const getResourceOptions = (options: Options<GetResourceData>) => queryOp
     queryKey: getResourceQueryKey(options)
 });
 
+export const getResourceUsedInQueryKey = (options: Options<GetResourceUsedInData>) => createQueryKey('getResourceUsedIn', options);
+
+/**
+ * Published guides and paths that include this resource
+ */
+export const getResourceUsedInOptions = (options: Options<GetResourceUsedInData>) => queryOptions<GetResourceUsedInResponse, DefaultError, GetResourceUsedInResponse, ReturnType<typeof getResourceUsedInQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getResourceUsedIn({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getResourceUsedInQueryKey(options)
+});
+
 export const signInMutation = (options?: Partial<Options<SignInData>>): UseMutationOptions<SignInResponse, DefaultError, Options<SignInData>> => {
     const mutationOptions: UseMutationOptions<SignInResponse, DefaultError, Options<SignInData>> = {
         mutationFn: async (fnOptions) => {
@@ -324,6 +990,9 @@ export const listSubjectsOptions = (options?: Options<ListSubjectsData>) => quer
     queryKey: listSubjectsQueryKey(options)
 });
 
+/**
+ * Create a subject (administrators)
+ */
 export const createSubjectMutation = (options?: Partial<Options<CreateSubjectData>>): UseMutationOptions<CreateSubjectResponse, DefaultError, Options<CreateSubjectData>> => {
     const mutationOptions: UseMutationOptions<CreateSubjectResponse, DefaultError, Options<CreateSubjectData>> = {
         mutationFn: async (fnOptions) => {
@@ -352,6 +1021,23 @@ export const getSubjectOptions = (options: Options<GetSubjectData>) => queryOpti
     },
     queryKey: getSubjectQueryKey(options)
 });
+
+/**
+ * Rename a subject (administrators); 409 if the name is taken
+ */
+export const renameSubjectMutation = (options?: Partial<Options<RenameSubjectData>>): UseMutationOptions<RenameSubjectResponse, DefaultError, Options<RenameSubjectData>> => {
+    const mutationOptions: UseMutationOptions<RenameSubjectResponse, DefaultError, Options<RenameSubjectData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await renameSubject({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
 
 /**
  * Create an account and sign in as it
@@ -385,6 +1071,20 @@ export const getCurrentUserOptions = (options?: Options<GetCurrentUserData>) => 
     queryKey: getCurrentUserQueryKey(options)
 });
 
+export const updateCurrentUserMutation = (options?: Partial<Options<UpdateCurrentUserData>>): UseMutationOptions<UpdateCurrentUserResponse, DefaultError, Options<UpdateCurrentUserData>> => {
+    const mutationOptions: UseMutationOptions<UpdateCurrentUserResponse, DefaultError, Options<UpdateCurrentUserData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await updateCurrentUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
 export const getUserProfileQueryKey = (options: Options<GetUserProfileData>) => createQueryKey('getUserProfile', options);
 
 export const getUserProfileOptions = (options: Options<GetUserProfileData>) => queryOptions<GetUserProfileResponse, DefaultError, GetUserProfileResponse, ReturnType<typeof getUserProfileQueryKey>>({
@@ -399,3 +1099,46 @@ export const getUserProfileOptions = (options: Options<GetUserProfileData>) => q
     },
     queryKey: getUserProfileQueryKey(options)
 });
+
+export const withdrawVoteMutation = (options?: Partial<Options<WithdrawVoteData>>): UseMutationOptions<WithdrawVoteResponse, DefaultError, Options<WithdrawVoteData>> => {
+    const mutationOptions: UseMutationOptions<WithdrawVoteResponse, DefaultError, Options<WithdrawVoteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await withdrawVote({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const getVotesQueryKey = (options: Options<GetVotesData>) => createQueryKey('getVotes', options);
+
+export const getVotesOptions = (options: Options<GetVotesData>) => queryOptions<GetVotesResponse, DefaultError, GetVotesResponse, ReturnType<typeof getVotesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getVotes({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getVotesQueryKey(options)
+});
+
+export const castVoteMutation = (options?: Partial<Options<CastVoteData>>): UseMutationOptions<CastVoteResponse, DefaultError, Options<CastVoteData>> => {
+    const mutationOptions: UseMutationOptions<CastVoteResponse, DefaultError, Options<CastVoteData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await castVote({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};

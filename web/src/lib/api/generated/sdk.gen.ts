@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, DiscardResourceDraftData, DiscardResourceDraftResponses, GetCurrentUserData, GetCurrentUserResponses, GetResourceData, GetResourceDraftData, GetResourceDraftResponses, GetResourceResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, ListContentsData, ListContentsResponses, ListLanguagesData, ListLanguagesResponses, ListMyResourceDraftsData, ListMyResourceDraftsResponses, ListResourcesData, ListResourcesResponses, ListResourceTypesData, ListResourceTypesResponses, ListSubjectsData, ListSubjectsResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses } from './types.gen';
+import type { AdminListUsersData, AdminListUsersResponses, AdminSetUserRoleData, AdminSetUserRoleResponses, BanUserData, BanUserResponses, BlockUrlOrHostData, BlockUrlOrHostResponses, CastVoteData, CastVoteResponses, CreateCommentData, CreateCommentResponses, CreateGuideData, CreateGuideResponses, CreatePathData, CreatePathResponses, CreateReportData, CreateReportResponses, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, DeleteCommentData, DeleteCommentResponses, DeleteGuideData, DeleteGuideResponses, DeletePathData, DeletePathResponses, DiscardResourceDraftData, DiscardResourceDraftResponses, DismissReportsData, DismissReportsResponses, EditCommentData, EditCommentResponses, GetAuditLogData, GetAuditLogResponses, GetBlocklistData, GetBlocklistResponses, GetCurrentUserData, GetCurrentUserResponses, GetGuideData, GetGuideResponses, GetGuideUsedInData, GetGuideUsedInResponses, GetModerationQueueData, GetModerationQueueResponses, GetPathData, GetPathResponses, GetProfileData, GetProfileResponses, GetResourceData, GetResourceDraftData, GetResourceDraftResponses, GetResourceResponses, GetResourceUsedInData, GetResourceUsedInResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, GetVotesData, GetVotesResponses, ListCommentsData, ListCommentsResponses, ListContentsData, ListContentsResponses, ListHostsData, ListHostsResponses, ListLanguagesData, ListLanguagesResponses, ListMyDraftsData, ListMyDraftsResponses, ListMyResourceDraftsData, ListMyResourceDraftsResponses, ListProvidersData, ListProvidersResponses, ListResourcesData, ListResourcesResponses, ListResourceTypesData, ListResourceTypesResponses, ListSubjectsData, ListSubjectsResponses, ModerateResourceMetadataData, ModerateResourceMetadataResponses, PublishGuideData, PublishGuideResponses, PublishPathData, PublishPathResponses, RemoveContentData, RemoveContentResponses, RenameSubjectData, RenameSubjectResponses, RestoreContentData, RestoreContentResponses, SaveGuideData, SaveGuideResponses, SavePathData, SavePathResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses, UnbanUserData, UnbanUserResponses, UnblockUrlOrHostData, UnblockUrlOrHostResponses, UpdateCurrentUserData, UpdateCurrentUserResponses, WithdrawVoteData, WithdrawVoteResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -19,14 +19,235 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 /**
- * Browse or search content cards, newest first
+ * Search users by username or email (administrators)
+ */
+export const adminListUsers = <ThrowOnError extends boolean = false>(options?: Options<AdminListUsersData, ThrowOnError>): RequestResult<AdminListUsersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<AdminListUsersResponses, unknown, ThrowOnError>({ url: '/api/v1/admin/users', ...options });
+
+/**
+ * Promote to MODERATOR or demote to USER (administrators)
+ */
+export const adminSetUserRole = <ThrowOnError extends boolean = false>(options: Options<AdminSetUserRoleData, ThrowOnError>): RequestResult<AdminSetUserRoleResponses, unknown, ThrowOnError> => (options.client ?? client).put<AdminSetUserRoleResponses, unknown, ThrowOnError>({
+    url: '/api/v1/admin/users/{id}/role',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listComments = <ThrowOnError extends boolean = false>(options: Options<ListCommentsData, ThrowOnError>): RequestResult<ListCommentsResponses, unknown, ThrowOnError> => (options.client ?? client).get<ListCommentsResponses, unknown, ThrowOnError>({ url: '/api/v1/comments', ...options });
+
+export const createComment = <ThrowOnError extends boolean = false>(options: Options<CreateCommentData, ThrowOnError>): RequestResult<CreateCommentResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateCommentResponses, unknown, ThrowOnError>({
+    url: '/api/v1/comments',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const deleteComment = <ThrowOnError extends boolean = false>(options: Options<DeleteCommentData, ThrowOnError>): RequestResult<DeleteCommentResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteCommentResponses, unknown, ThrowOnError>({ url: '/api/v1/comments/{id}', ...options });
+
+export const editComment = <ThrowOnError extends boolean = false>(options: Options<EditCommentData, ThrowOnError>): RequestResult<EditCommentResponses, unknown, ThrowOnError> => (options.client ?? client).patch<EditCommentResponses, unknown, ThrowOnError>({
+    url: '/api/v1/comments/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Search, filter and sort resources, guides and paths
  */
 export const listContents = <ThrowOnError extends boolean = false>(options?: Options<ListContentsData, ThrowOnError>): RequestResult<ListContentsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListContentsResponses, unknown, ThrowOnError>({ url: '/api/v1/contents', ...options });
+
+/**
+ * Start an empty guide draft
+ */
+export const createGuide = <ThrowOnError extends boolean = false>(options?: Options<CreateGuideData, ThrowOnError>): RequestResult<CreateGuideResponses, unknown, ThrowOnError> => (options?.client ?? client).post<CreateGuideResponses, unknown, ThrowOnError>({ url: '/api/v1/guides', ...options });
+
+export const deleteGuide = <ThrowOnError extends boolean = false>(options: Options<DeleteGuideData, ThrowOnError>): RequestResult<DeleteGuideResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeleteGuideResponses, unknown, ThrowOnError>({ url: '/api/v1/guides/{id}', ...options });
+
+export const getGuide = <ThrowOnError extends boolean = false>(options: Options<GetGuideData, ThrowOnError>): RequestResult<GetGuideResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetGuideResponses, unknown, ThrowOnError>({ url: '/api/v1/guides/{id}', ...options });
+
+/**
+ * Replace the whole guide; 409 stale_version, 422 invalid
+ */
+export const saveGuide = <ThrowOnError extends boolean = false>(options: Options<SaveGuideData, ThrowOnError>): RequestResult<SaveGuideResponses, unknown, ThrowOnError> => (options.client ?? client).put<SaveGuideResponses, unknown, ThrowOnError>({
+    url: '/api/v1/guides/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish a draft; 422 incomplete with the missing fields
+ */
+export const publishGuide = <ThrowOnError extends boolean = false>(options: Options<PublishGuideData, ThrowOnError>): RequestResult<PublishGuideResponses, unknown, ThrowOnError> => (options.client ?? client).post<PublishGuideResponses, unknown, ThrowOnError>({ url: '/api/v1/guides/{id}/publish', ...options });
+
+/**
+ * Published paths that include this guide
+ */
+export const getGuideUsedIn = <ThrowOnError extends boolean = false>(options: Options<GetGuideUsedInData, ThrowOnError>): RequestResult<GetGuideUsedInResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetGuideUsedInResponses, unknown, ThrowOnError>({ url: '/api/v1/guides/{id}/used-in', ...options });
+
+/**
+ * Websites resources come from, by prefix (top 20)
+ */
+export const listHosts = <ThrowOnError extends boolean = false>(options?: Options<ListHostsData, ThrowOnError>): RequestResult<ListHostsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListHostsResponses, unknown, ThrowOnError>({ url: '/api/v1/hosts', ...options });
 
 /**
  * Languages a resource or its subtitles can be in (ISO 639-1)
  */
 export const listLanguages = <ThrowOnError extends boolean = false>(options?: Options<ListLanguagesData, ThrowOnError>): RequestResult<ListLanguagesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListLanguagesResponses, unknown, ThrowOnError>({ url: '/api/v1/languages', ...options });
+
+/**
+ * The signed-in user's guide and path drafts
+ */
+export const listMyDrafts = <ThrowOnError extends boolean = false>(options?: Options<ListMyDraftsData, ThrowOnError>): RequestResult<ListMyDraftsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListMyDraftsResponses, unknown, ThrowOnError>({ url: '/api/v1/me/drafts', ...options });
+
+/**
+ * Moderator and administrator actions, newest first
+ */
+export const getAuditLog = <ThrowOnError extends boolean = false>(options?: Options<GetAuditLogData, ThrowOnError>): RequestResult<GetAuditLogResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetAuditLogResponses, unknown, ThrowOnError>({ url: '/api/v1/moderation/audit', ...options });
+
+export const unblockUrlOrHost = <ThrowOnError extends boolean = false>(options: Options<UnblockUrlOrHostData, ThrowOnError>): RequestResult<UnblockUrlOrHostResponses, unknown, ThrowOnError> => (options.client ?? client).delete<UnblockUrlOrHostResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/blocklist',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const getBlocklist = <ThrowOnError extends boolean = false>(options?: Options<GetBlocklistData, ThrowOnError>): RequestResult<GetBlocklistResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetBlocklistResponses, unknown, ThrowOnError>({ url: '/api/v1/moderation/blocklist', ...options });
+
+/**
+ * Block a URL or a whole host; matching resources are removed
+ */
+export const blockUrlOrHost = <ThrowOnError extends boolean = false>(options: Options<BlockUrlOrHostData, ThrowOnError>): RequestResult<BlockUrlOrHostResponses, unknown, ThrowOnError> => (options.client ?? client).post<BlockUrlOrHostResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/blocklist',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Remove a resource, guide, path or comment (in place)
+ */
+export const removeContent = <ThrowOnError extends boolean = false>(options: Options<RemoveContentData, ThrowOnError>): RequestResult<RemoveContentResponses, unknown, ThrowOnError> => (options.client ?? client).post<RemoveContentResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/content/{type}/{id}/remove',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const restoreContent = <ThrowOnError extends boolean = false>(options: Options<RestoreContentData, ThrowOnError>): RequestResult<RestoreContentResponses, unknown, ThrowOnError> => (options.client ?? client).post<RestoreContentResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/content/{type}/{id}/restore',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Open reports grouped by target, oldest first
+ */
+export const getModerationQueue = <ThrowOnError extends boolean = false>(options?: Options<GetModerationQueueData, ThrowOnError>): RequestResult<GetModerationQueueResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetModerationQueueResponses, unknown, ThrowOnError>({ url: '/api/v1/moderation/queue', ...options });
+
+/**
+ * Edit a resource's metadata
+ */
+export const moderateResourceMetadata = <ThrowOnError extends boolean = false>(options: Options<ModerateResourceMetadataData, ThrowOnError>): RequestResult<ModerateResourceMetadataResponses, unknown, ThrowOnError> => (options.client ?? client).patch<ModerateResourceMetadataResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/resources/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Dismiss every open report on a target
+ */
+export const dismissReports = <ThrowOnError extends boolean = false>(options: Options<DismissReportsData, ThrowOnError>): RequestResult<DismissReportsResponses, unknown, ThrowOnError> => (options.client ?? client).post<DismissReportsResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/targets/{type}/{id}/dismiss',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Ban a user: ends their sessions and blocks sign-in
+ */
+export const banUser = <ThrowOnError extends boolean = false>(options: Options<BanUserData, ThrowOnError>): RequestResult<BanUserResponses, unknown, ThrowOnError> => (options.client ?? client).post<BanUserResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/users/{id}/ban',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const unbanUser = <ThrowOnError extends boolean = false>(options: Options<UnbanUserData, ThrowOnError>): RequestResult<UnbanUserResponses, unknown, ThrowOnError> => (options.client ?? client).post<UnbanUserResponses, unknown, ThrowOnError>({
+    url: '/api/v1/moderation/users/{id}/unban',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start an empty path draft
+ */
+export const createPath = <ThrowOnError extends boolean = false>(options?: Options<CreatePathData, ThrowOnError>): RequestResult<CreatePathResponses, unknown, ThrowOnError> => (options?.client ?? client).post<CreatePathResponses, unknown, ThrowOnError>({ url: '/api/v1/paths', ...options });
+
+export const deletePath = <ThrowOnError extends boolean = false>(options: Options<DeletePathData, ThrowOnError>): RequestResult<DeletePathResponses, unknown, ThrowOnError> => (options.client ?? client).delete<DeletePathResponses, unknown, ThrowOnError>({ url: '/api/v1/paths/{id}', ...options });
+
+export const getPath = <ThrowOnError extends boolean = false>(options: Options<GetPathData, ThrowOnError>): RequestResult<GetPathResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetPathResponses, unknown, ThrowOnError>({ url: '/api/v1/paths/{id}', ...options });
+
+/**
+ * Replace the whole path; 409 stale_version, 422 invalid
+ */
+export const savePath = <ThrowOnError extends boolean = false>(options: Options<SavePathData, ThrowOnError>): RequestResult<SavePathResponses, unknown, ThrowOnError> => (options.client ?? client).put<SavePathResponses, unknown, ThrowOnError>({
+    url: '/api/v1/paths/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Publish a draft; 422 incomplete with the missing fields
+ */
+export const publishPath = <ThrowOnError extends boolean = false>(options: Options<PublishPathData, ThrowOnError>): RequestResult<PublishPathResponses, unknown, ThrowOnError> => (options.client ?? client).post<PublishPathResponses, unknown, ThrowOnError>({ url: '/api/v1/paths/{id}/publish', ...options });
+
+export const getProfile = <ThrowOnError extends boolean = false>(options: Options<GetProfileData, ThrowOnError>): RequestResult<GetProfileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetProfileResponses, unknown, ThrowOnError>({ url: '/api/v1/profiles/{username}', ...options });
+
+/**
+ * Organizations that published resources, by prefix (top 20)
+ */
+export const listProviders = <ThrowOnError extends boolean = false>(options?: Options<ListProvidersData, ThrowOnError>): RequestResult<ListProvidersResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListProvidersResponses, unknown, ThrowOnError>({ url: '/api/v1/providers', ...options });
+
+export const createReport = <ThrowOnError extends boolean = false>(options: Options<CreateReportData, ThrowOnError>): RequestResult<CreateReportResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateReportResponses, unknown, ThrowOnError>({
+    url: '/api/v1/reports',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 export const listResourceTypes = <ThrowOnError extends boolean = false>(options?: Options<ListResourceTypesData, ThrowOnError>): RequestResult<ListResourceTypesResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListResourceTypesResponses, unknown, ThrowOnError>({ url: '/api/v1/resource-types', ...options });
 
@@ -61,6 +282,11 @@ export const getResourceDraft = <ThrowOnError extends boolean = false>(options: 
 
 export const getResource = <ThrowOnError extends boolean = false>(options: Options<GetResourceData, ThrowOnError>): RequestResult<GetResourceResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetResourceResponses, unknown, ThrowOnError>({ url: '/api/v1/resources/{id}', ...options });
 
+/**
+ * Published guides and paths that include this resource
+ */
+export const getResourceUsedIn = <ThrowOnError extends boolean = false>(options: Options<GetResourceUsedInData, ThrowOnError>): RequestResult<GetResourceUsedInResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetResourceUsedInResponses, unknown, ThrowOnError>({ url: '/api/v1/resources/{id}/used-in', ...options });
+
 export const signIn = <ThrowOnError extends boolean = false>(options: Options<SignInData, ThrowOnError>): RequestResult<SignInResponses, unknown, ThrowOnError> => (options.client ?? client).post<SignInResponses, unknown, ThrowOnError>({
     url: '/api/v1/sessions',
     ...options,
@@ -74,6 +300,9 @@ export const signOut = <ThrowOnError extends boolean = false>(options?: Options<
 
 export const listSubjects = <ThrowOnError extends boolean = false>(options?: Options<ListSubjectsData, ThrowOnError>): RequestResult<ListSubjectsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListSubjectsResponses, unknown, ThrowOnError>({ url: '/api/v1/subjects', ...options });
 
+/**
+ * Create a subject (administrators)
+ */
 export const createSubject = <ThrowOnError extends boolean = false>(options: Options<CreateSubjectData, ThrowOnError>): RequestResult<CreateSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateSubjectResponses, unknown, ThrowOnError>({
     url: '/api/v1/subjects',
     ...options,
@@ -84,6 +313,18 @@ export const createSubject = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 export const getSubject = <ThrowOnError extends boolean = false>(options: Options<GetSubjectData, ThrowOnError>): RequestResult<GetSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetSubjectResponses, unknown, ThrowOnError>({ url: '/api/v1/subjects/{id}', ...options });
+
+/**
+ * Rename a subject (administrators); 409 if the name is taken
+ */
+export const renameSubject = <ThrowOnError extends boolean = false>(options: Options<RenameSubjectData, ThrowOnError>): RequestResult<RenameSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).patch<RenameSubjectResponses, unknown, ThrowOnError>({
+    url: '/api/v1/subjects/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * Create an account and sign in as it
@@ -99,4 +340,26 @@ export const signUp = <ThrowOnError extends boolean = false>(options: Options<Si
 
 export const getCurrentUser = <ThrowOnError extends boolean = false>(options?: Options<GetCurrentUserData, ThrowOnError>): RequestResult<GetCurrentUserResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetCurrentUserResponses, unknown, ThrowOnError>({ url: '/api/v1/users/me', ...options });
 
+export const updateCurrentUser = <ThrowOnError extends boolean = false>(options: Options<UpdateCurrentUserData, ThrowOnError>): RequestResult<UpdateCurrentUserResponses, unknown, ThrowOnError> => (options.client ?? client).patch<UpdateCurrentUserResponses, unknown, ThrowOnError>({
+    url: '/api/v1/users/me',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
 export const getUserProfile = <ThrowOnError extends boolean = false>(options: Options<GetUserProfileData, ThrowOnError>): RequestResult<GetUserProfileResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetUserProfileResponses, unknown, ThrowOnError>({ url: '/api/v1/users/{id}', ...options });
+
+export const withdrawVote = <ThrowOnError extends boolean = false>(options: Options<WithdrawVoteData, ThrowOnError>): RequestResult<WithdrawVoteResponses, unknown, ThrowOnError> => (options.client ?? client).delete<WithdrawVoteResponses, unknown, ThrowOnError>({ url: '/api/v1/votes/{type}/{id}', ...options });
+
+export const getVotes = <ThrowOnError extends boolean = false>(options: Options<GetVotesData, ThrowOnError>): RequestResult<GetVotesResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetVotesResponses, unknown, ThrowOnError>({ url: '/api/v1/votes/{type}/{id}', ...options });
+
+export const castVote = <ThrowOnError extends boolean = false>(options: Options<CastVoteData, ThrowOnError>): RequestResult<CastVoteResponses, unknown, ThrowOnError> => (options.client ?? client).put<CastVoteResponses, unknown, ThrowOnError>({
+    url: '/api/v1/votes/{type}/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

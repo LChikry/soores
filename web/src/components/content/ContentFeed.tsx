@@ -71,7 +71,7 @@ export function ContentFeed(props: FeedProps) {
 
 function LiveFeed({ initialPage, query, lang, dict, columns }: FeedProps & { columns: number }) {
   const feed = useInfiniteQuery({
-    ...listContentsInfiniteOptions({ query: { search_query: query || undefined, limit: PAGE_SIZE } }),
+    ...listContentsInfiniteOptions({ query: { q: query || undefined, limit: PAGE_SIZE } }),
     initialPageParam: '', // a blank cursor = the first page
     getNextPageParam: (last) => last.nextCursor, // undefined on the last page: no more to load
     initialData: { pages: [initialPage], pageParams: [''] },
