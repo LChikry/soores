@@ -10,11 +10,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { GuideView } from '@/components/guide/GuideView';
+import { PathView } from '@/components/path/PathView';
 import { ResourceView } from '@/components/resource/ResourceView';
 import { Button } from '@/components/ui/button';
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
-import { getResource, getSubject, getUserProfile } from '@/lib/api/generated';
+import { getGuide, getPath, getResource, getSubject, getUserProfile } from '@/lib/api/generated';
 import { useMe } from '@/lib/auth/session';
 import { useHydrated } from '@/lib/hydrated';
 
@@ -33,7 +35,16 @@ async function load(kind: Kind, id: string, lang: Locale, dict: Messages): Promi
     ]);
     return <ResourceView resource={resource} subject={subject} contributor={contributor} usedIn={[]} related={[]} lang={lang} dict={dict} />;
   }
-  return null; // guides and paths: F3/F4
+  if (kind === 'guide') {
+    const { data: guide } = await getGuide({ path });
+    if (!guide) return null;
+    const subject = guide.subjectId ? ((await getSubject({ path: { id: guide.subjectId } })).data ?? null) : null;
+    return <GuideView guide={guide} subject={subject} usedIn={[]} lang={lang} dict={dict} />;
+  }
+  const { data: pathData } = await getPath({ path });
+  if (!pathData) return null;
+  const subject = pathData.subjectId ? ((await getSubject({ path: { id: pathData.subjectId } })).data ?? null) : null;
+  return <PathView path={pathData} subject={subject} lang={lang} dict={dict} />;
 }
 
 export function PrivateContent({ kind, lang, dict }: { kind: Kind; lang: Locale; dict: Messages }) {
