@@ -26,3 +26,19 @@ Open http://localhost:3000. The `dev` profile loads made-up users and real publi
 
 - API docs while the server runs: http://localhost:8080/swagger-ui.html
 - Web app details: [web/README.md](web/README.md)
+
+## Working in parallel (backend and frontend)
+
+The backend (`server/`) and the frontend (`web/`) are built by two people in parallel, each with an AI agent.
+The current plan is [Release 2](docs/4_product_launches_alignment/release_2.md), with a
+[backend task list](docs/4_product_launches_alignment/release_2_backend.md) and a
+[frontend task list](docs/4_product_launches_alignment/release_2_frontend.md).
+
+**Rule for both people and their AI agents:**
+
+- **Before starting any work**, read every note in [`docs/ai-sync/`](docs/ai-sync/README.md) whose `Status` is
+  `open` and that comes from the other side, and take it into account. Mark it `done` once handled.
+- **After any change the other side needs to know about** (API contract, error codes, access rules, seed data, env
+  vars, a decision that changes the plan), write a note in `docs/ai-sync/` in the format its README gives.
+
+Agents: if your instructions file (`AGENTS.md`, `CLAUDE.md`…) doesn't already say so, follow this rule anyway.
