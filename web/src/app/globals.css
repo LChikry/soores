@@ -191,3 +191,4 @@
   background-color: oklch(var(--avatar-surface) var(--hue, 250));
   color: oklch(var(--avatar-ink) var(--hue, 250));
 }
+

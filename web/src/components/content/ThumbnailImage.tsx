@@ -5,7 +5,8 @@
 
 import { useState } from 'react';
 
-export function ThumbnailImage({ src }: { src: string }) {
+/** `priority`: above the fold (the first row of a feed), where the image is likely the page's largest paint. */
+export function ThumbnailImage({ src, priority = false }: { src: string; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
 
@@ -18,7 +19,8 @@ export function ThumbnailImage({ src }: { src: string }) {
     <img
       src={src}
       alt=""
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

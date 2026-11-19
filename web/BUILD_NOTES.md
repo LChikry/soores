@@ -1,4 +1,4 @@
-# Build notes: Explore page, release 1, iteration 1
+# Build notes: web (Release 1 Explore page, Release 2 features)
 
 > **Since iteration 1 (2026-11-03):** data comes from the Spring API, not `data/dummy/` (deleted).
 > `lib/api/generated/` is generated from `openapi.json` (`pnpm api:gen` at the root); `lib/api/contents.ts`
@@ -6,6 +6,99 @@
 > virtualizes rows (TanStack Virtual). Cards are therefore client code, rendered to HTML on the server for the
 > first page. Durations come in minutes, so cards show "19 min" / "4h 26m", never a clock. `/api/*` is
 > rewritten to Spring (`next.config.ts`) and skipped by `proxy.ts`. The rest of this file describes iteration 1.
+
+## Release 2 (2026-11-19)
+
+Plan: [release_2_frontend.md](../docs/4_product_launches_alignment/release_2_frontend.md) (F0 to F8) against the real
+Release 2 API. The rules in "Where each rule lives" below still hold: Next.js only renders, public pages read no
+cookies, Server Components by default, generated client only, logical directions, every string in en/fr/ar.
+
+### Folder map (new in Release 2)
+
+```
+src/
+  app/[lang]/
+    resources/[id]/ guides/[id]/ paths/[id]/   content pages (page.tsx) + not-found.tsx → PrivateContent
+    guides/new/ guides/[id]/edit/ paths/new/ paths/[id]/edit/    builders (static shells)
+    ranking/ u/[username]/ settings/ me/
+    moderation/ moderation/blocklist/ moderation/audit/ admin/users/ admin/subjects/
+  components/
+    community/     VoteControl, ShareMenu, ReportDialog (+ ReportButton), CommentThread, SignInPrompt
+    moderation/    ModeratorToolbar, ReasonDialog, ResourceMetadataDialog, actions.ts
+    curation/      AnnotationEditor, AnnotationView
+    content-page/  ContentHeader (+ LevelSpan), ContentActions, Banners, MiniCard, PrivateContent
+    resource/ guide/ path/   ResourceView, GuideView + GuideBuilder, PathView + PathBuilder
+    builder/       AddBox, EntryRow, DetailsFields, BuilderFrame, CreateDraft, BuilderPage
+    search/        FilterPanel (loaded on first use), AsyncMultiSelect, ActiveFilters, SortSelect
+    profile/       SettingsForm, MyStuff, ProfileActions
+    staff/         ModerationQueue, Blocklist, AuditLog, AdminUsers, AdminSubjects, BlockDialog, StaffGuard, StaffNav
+    common/        Markdown (react-markdown, raw HTML skipped)
+  lib/
+    api/problem.ts        problem codes → localized messages
+    auth/roles.ts         useRole(), canModerate, isAdmin (reports "unknown" until hydrated)
+    curation/             annotations (kinds, clock parsing, checks), documents (API ↔ builder mapping, reordering),
+                          fieldErrors (422 map → field messages), useAutosave
+    search/filters.ts     filters and ranking ↔ URL ↔ GET /contents query
+```
+
+### How the main pieces work
+
+- **Content pages** share one layout (`ContentHeader`): subject, title, a byline sentence linking the profile, the
+  level span (Soores' five levels drawn as a ladder with the covered stretch in the subject's hue: the one
+  distinctive element of the design pass), facts, thumbnail, then the action bar. The page body is server-rendered
+  and cached (`'use cache'`: resources about a minute, guides and paths 30 seconds); votes, comments, owner and
+  moderator tools load in the browser.
+- **Removed content and drafts.** The server reads the API without cookies, so a removed resource or a draft is a 404
+  there. Each content route's `not-found.tsx` renders `PrivateContent`, which asks again from the browser with the
+  session: the author and moderators get the page with a banner, everyone else the 404 they already had (status 404
+  either way).
+- **Builders** keep a working copy (`lib/curation/documents.ts`), autosave the whole document about 1.5 s after the
+  last change with its `version` (`useAutosave`), stop on `409 stale_version` with "Reload latest", and show the
+  server's 422 field map inline (`fieldErrors.ts`, `itemErrors`). One add box: paste a link (known → attached,
+  `409` from drafts → attached, new → inline card → `POST /resources` → attached, `blocked` → explained) or type to
+  search. Items move with Up/Down buttons (announced through a live region) or by dragging; paths move items across
+  sections.
+- **Search filters** live in the URL (`lib/search/filters.ts`). The panel is a `Sheet` (end side from 768 px, bottom
+  on phones) loaded with `next/dynamic` on first use. Chips are plain links to the same search without that value.
+  Typing new words on the search page keeps the filters (hidden inputs).
+- **Ranking** is `GET /contents?sort=score&period=…` with tabs and selects in the URL; the feed numbers the cards.
+- **Staff pages** are static shells; `StaffGuard` checks the role in the browser; the API enforces it anyway.
+
+### Deviations and additions (Release 2)
+
+1. **Period default is "all time"** on the ranking page (release_2.md lists the periods, not a default): a new
+   install has few votes this week.
+2. **Removed/draft content is shown from the 404 page** (see above) instead of the server reading the session, to keep
+   the "public pages read no cookies" rule.
+3. **Guide and path pages cache 30 seconds**, not a minute, so an author sees an edit soon after saving; a
+   moderator's removal reaches cached pages within that time (the toolbar itself reads the live state).
+4. **Markdown raw HTML is dropped**, not shown as text (react-markdown `skipHtml`); the builder hint says so.
+5. **Comment count on content pages** isn't shown: the detail responses don't carry it (ai-sync note).
+6. **Card counts are numbers with icons** ("▲ 4", "💬 2") rather than "4 votes", to avoid plural forms in three
+   languages; screen readers get "Net votes: 4".
+7. **New dependency:** `react-markdown` (guide notes). New shadcn components: alert-dialog, badge, checkbox, popover,
+   radio-group, separator, sheet, tabs, textarea (`ui/` stays generated; their English-only close buttons are not
+   used: `showCloseButton={false}`).
+
+### Results (Release 2)
+
+Run on 2026-11-19 against `pnpm build && next start` (Next.js 16.4.2) and the `dev` Spring profile with the B6 seed,
+in the Claude desktop app's built-in Chromium browser.
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | Pass. 59 Vitest tests (annotations, filters/ranking ↔ URL, API ↔ builder documents and reordering, 422 field errors, problem codes, messages parity across en/fr/ar with placeholders). Explore `/en /fr /ar` still ○ Static; content, search, ranking and profile pages ◐ Partial Prerender; builders, settings, My stuff and staff pages are static shells. |
+| Demo script (F8) | 1. Visitor filters search (type, subject, website via the async combobox; chips, sort), votes → sign-in prompt → back. 2. Builds and publishes a path, quick-adding a new Wikipedia link (draft → inline card → resource → attached) plus a search hit. 3. Votes, comments, reports. 4. Moderator removes the reported resource and bans its author from the toolbar; the audit log shows both with reasons; the author's sign-in says "This account is banned: …"; visitors get a 404 (after the cache refresh) and the path shows "Removed by moderators"; the moderator still sees the page with the banner and Restore. 5. Admin promotes a user to moderator; adds a subject (a duplicate name is refused). 6. Ranking with tabs, subject and period. |
+| Also tried | Guide builder end to end (time-range annotation with a deliberate end-before-start error, Markdown preview, publish refused then accepted); username clash in settings; profile, My stuff; queue dismiss; blocklist and audit pages; staff page as a user ("for moderators and administrators"). |
+| RTL and phones | Arabic at 375 px: search + bottom-sheet filters, resource, guide and path pages, both builders, ranking: no horizontal scroll (`scrollWidth` = 375), rank badge and arrows mirrored. |
+| Lighthouse 13.6 mobile (performance / accessibility / best practices / SEO) | Explore 89/100/73/100, search 81/100/96/63 (noindex by design), guide 84/100/73/91, path 85/100/96/91. LCP 3.9–5.2 s (first-row thumbnails from other sites, now eager + high priority; was 79 and 77 for Explore and search before that fix). |
+| Lighthouse 13.6 desktop | Explore 98, search 95, guide 100, path 98 performance; accessibility 100 everywhere. |
+| Best practices < 100 | The visitor `401` from `GET /users/me` is logged by the browser as a console error, and image hosts (Wikimedia) set third-party cookies. Neither is fixable in `web/`; the first is an ai-sync request. The mobile "meta description" miss on guide/path is Next.js streaming metadata to non-bot browsers (the HTML has it; desktop scores 100). |
+| Keyboard and screen readers | Vote buttons are `aria-pressed` toggles in a labelled group with the count read as "Net votes: N"; menus and dialogs are Radix (arrow keys, Escape, focus returns); every moderator dialog focuses its reason; the add box is a combobox (arrows, Enter, Escape); builder items move with labelled Up/Down buttons whose result is announced in a live region (drag is the pointer-only extra); errors are tied to fields with `aria-describedby`. |
+
+**Not verified:** a two-tab `stale_version` conflict (the code path exists, it wasn't reproduced by hand), screen
+readers other than the accessibility tree, and the Next.js security upgrade the build recommends (16.4.2 is flagged;
+out of scope for this release).
 
 Written by Claude (AI assistant) on 2026-10-16 from the brief in `Claude outputs/explore-page-iteration-1/`. Nothing is committed: review, then commit.
 

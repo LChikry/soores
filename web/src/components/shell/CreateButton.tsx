@@ -72,14 +72,23 @@ function CreateMenu({ lang, labels }: CreateButtonProps) {
             </span>
           </Link>
         </DropdownMenuItem>
-        {/* Guides and paths come after Release 1. */}
-        <DropdownMenuItem disabled>
-          <BookOpenTextIcon aria-hidden />
-          {labels.guide} · {labels.soon}
+        <DropdownMenuItem asChild>
+          <Link href={`/${lang}/guides/new`} className="flex items-start gap-2">
+            <BookOpenTextIcon aria-hidden className="mt-0.5" />
+            <span>
+              <span className="block font-medium">{labels.guide}</span>
+              <span className="block text-xs text-muted-foreground">{labels.guideHint}</span>
+            </span>
+          </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled>
-          <PathIcon aria-hidden />
-          {labels.path} · {labels.soon}
+        <DropdownMenuItem asChild>
+          <Link href={`/${lang}/paths/new`} className="flex items-start gap-2">
+            <PathIcon aria-hidden className="mt-0.5" />
+            <span>
+              <span className="block font-medium">{labels.path}</span>
+              <span className="block text-xs text-muted-foreground">{labels.pathHint}</span>
+            </span>
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
