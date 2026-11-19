@@ -6,6 +6,11 @@ import com.soores.shared.AttemptLimiter;
 import com.soores.shared.CurrentUser;
 import com.soores.shared.RateLimits;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import java.util.Optional;
+import org.springframework.http.ResponseEntity;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -45,10 +50,18 @@ public class UserController {
         return UserResponse.from(user);
     }
 
+    // Who is looking: 200 with the user, or 204 for a visitor (no session, or one that ended). Not 401: the web app asks
+    // on every page load, and browsers log each 401 as a console error, which costs public pages their Lighthouse
+    // "Best practices" score. Every other endpoint still answers 401 without a session.
     @GetMapping("/me")
-    @Operation(operationId = "getCurrentUser")
-    public UserResponse me() {
-        return UserResponse.from(service.get(CurrentUser.id()));
+    @Operation(operationId = "getCurrentUser", responses = {
+            @ApiResponse(responseCode = "200", description = "The signed-in user",
+                    content = @Content(schema = @Schema(implementation = UserResponse.class))),
+            @ApiResponse(responseCode = "204", description = "No one is signed in", content = @Content)})
+    public ResponseEntity<UserResponse> me() {
+        String id = CurrentUser.idOrNull();
+        Optional<User> user = id == null ? Optional.empty() : service.find(id);
+        return user.map(u -> ResponseEntity.ok(UserResponse.from(u))).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     // Edit one's own profile (FR-ACP-01, NFR-SEC-02: only one's own). 409 when the username is taken.

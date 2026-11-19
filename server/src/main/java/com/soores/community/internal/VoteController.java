@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-// Up/down votes on resources, guides and paths (FR-REV-01, FR-REV-03). The vote is written and acknowledged at once;
+// Up/down votes on resources, guides and paths (FR-REV-01, FR-REV-03), and the comment count content pages show. The vote is written and acknowledged at once;
 // counts and score follow asynchronously (ScoreService), so the response's counts may lag the vote by a moment.
 @RestController
 @RequestMapping("/api/v1/votes")
@@ -28,6 +28,8 @@ public class VoteController {
     record VoteRequest(@NotNull VoteValue value) {}
     record VoteSummary(@Schema(requiredMode = REQUIRED) int upvotes, @Schema(requiredMode = REQUIRED) int downvotes,
                        @Schema(requiredMode = REQUIRED) int netVotes, @Schema(requiredMode = REQUIRED) double score,
+                       @Schema(requiredMode = REQUIRED, description = "Visible comments and replies, as on the cards")
+                       int commentCount,
                        @Schema(description = "The signed-in user's vote; null for visitors and when not voted")
                        VoteValue myVote) {}
 
@@ -100,6 +102,6 @@ public class VoteController {
         Score s = scores.current(new ContentRef(type, id));
         VoteValue mine = userId == null ? null
                 : votes.findById(new Vote.Key(userId, type, id)).map(Vote::getValue).orElse(null);
-        return new VoteSummary(s.upvotes(), s.downvotes(), s.upvotes() - s.downvotes(), s.score(), mine);
+        return new VoteSummary(s.upvotes(), s.downvotes(), s.upvotes() - s.downvotes(), s.score(), s.commentCount(), mine);
     }
 }

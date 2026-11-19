@@ -35,7 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll() // or a public 404 would turn into a 401
                         .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/sessions").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated() // before the public profiles
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/me").permitAll() // 204 for a visitor (UserController)
                         .requestMatchers("/api/v1/moderation/**").hasAnyRole("MODERATOR", "ADMINISTRATOR")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/v1/subjects").hasRole("ADMINISTRATOR")

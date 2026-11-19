@@ -93,6 +93,23 @@ class CommunityTests {
                 .get("items").get(0).get("commentCount").asInt() == 2);
     }
 
+    // Content pages read the count from getVotes (the same content_scores row the cards' count comes from).
+    @Test
+    void theVoteSummaryCountsComments() throws Exception {
+        String votes = "/api/v1/votes/resource/" + resourceId;
+        assertThat(TestBrowser.json(new TestBrowser(port).get(votes)).get("commentCount").asInt()).isZero();
+
+        TestUsers.Account reader = TestUsers.signUp(port);
+        String id = TestBrowser.json(reader.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","body":"Counted"}""".formatted(resourceId))).get("id").asString();
+        reader.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","parentId":"%s","body":"A reply counts too"}""".formatted(resourceId, id));
+        assertThat(TestBrowser.json(new TestBrowser(port).get(votes)).get("commentCount").asInt()).isEqualTo(2);
+
+        assertThat(reader.browser().delete("/api/v1/comments/" + id).statusCode()).isEqualTo(204);
+        assertThat(TestBrowser.json(new TestBrowser(port).get(votes)).get("commentCount").asInt()).isEqualTo(1);
+    }
+
     @Test
     void onlyItsAuthorEditsOrDeletesACommentAndADeletedParentStaysAsAPlaceholder() throws Exception {
         TestUsers.Account reader = TestUsers.signUp(port);

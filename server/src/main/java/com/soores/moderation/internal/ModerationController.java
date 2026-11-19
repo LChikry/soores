@@ -2,6 +2,8 @@ package com.soores.moderation.internal;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import com.soores.iam.UserDirectory;
+import com.soores.iam.UserDirectory.UserSummary;
 import com.soores.resources.BlockKind;
 import com.soores.resources.ResourceAdmin;
 import com.soores.resources.ResourceEdit;
@@ -36,7 +38,10 @@ public class ModerationController {
                               @Schema(requiredMode = REQUIRED) Instant createdAt) {}
     record DismissResponse(@Schema(requiredMode = REQUIRED) int dismissedReports) {}
     record AuditEntry(@Schema(requiredMode = REQUIRED) long seq, @Schema(requiredMode = REQUIRED) String id,
-                      String actorId, @Schema(requiredMode = REQUIRED) String action,
+                      String actorId,
+                      @Schema(description = "Who acted; absent once the account is gone (actorId stays)")
+                      UserSummary actor,
+                      @Schema(requiredMode = REQUIRED) String action,
                       @Schema(requiredMode = REQUIRED) String targetType,
                       @Schema(requiredMode = REQUIRED) String targetId,
                       @Schema(requiredMode = REQUIRED) String reason,
@@ -49,13 +54,15 @@ public class ModerationController {
     private final ModerationService moderation;
     private final ResourceAdmin resourceAdmin;
     private final AuditLog audit;
+    private final UserDirectory users;
 
     public ModerationController(ModerationQueue queue, ModerationService moderation, ResourceAdmin resourceAdmin,
-                                AuditLog audit) {
+                                AuditLog audit, UserDirectory users) {
         this.queue = queue;
         this.moderation = moderation;
         this.resourceAdmin = resourceAdmin;
         this.audit = audit;
+        this.users = users;
     }
 
     @GetMapping("/queue")
@@ -139,7 +146,11 @@ public class ModerationController {
         List<AuditLog.Entry> found = audit.page(cursor, size + 1);
         boolean more = found.size() > size;
         List<AuditLog.Entry> page = more ? found.subList(0, size) : found;
-        return new CursorPage<>(page.stream().map(e -> new AuditEntry(e.seq(), e.actionId(), e.actorId(), e.action(),
+        // One query for the page's actors, so the audit page doesn't look each one up.
+        Map<String, UserSummary> actors = users.findAll(page.stream().map(AuditLog.Entry::actorId)
+                .filter(java.util.Objects::nonNull).collect(java.util.stream.Collectors.toSet()));
+        return new CursorPage<>(page.stream().map(e -> new AuditEntry(e.seq(), e.actionId(), e.actorId(),
+                e.actorId() == null ? null : actors.get(e.actorId()), e.action(),
                 e.targetType(), e.targetId(), e.reason(), e.payload(), e.createdAt())).toList(),
                 more ? String.valueOf(page.get(page.size() - 1).seq()) : null);
     }

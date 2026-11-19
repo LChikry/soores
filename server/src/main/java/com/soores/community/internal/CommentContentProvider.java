@@ -34,7 +34,7 @@ class CommentContentProvider implements ContentProvider {
     public Optional<ContentInfo> find(String id) {
         return comments.findById(id).filter(c -> c.getStatus() != CommentStatus.DELETED)
                 .map(c -> new ContentInfo(new ContentRef(ContentType.COMMENT, c.getId()), excerpt(c.getBody()),
-                        c.getAuthorId(), c.isVisible()));
+                        c.getAuthorId(), c.isVisible(), new ContentRef(c.getTargetType(), c.getTargetId())));
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.soores.iam.UserDirectory.UserSummary;
 import com.soores.shared.CursorPage;
 import com.soores.shared.content.ContentInfo;
 import com.soores.shared.content.ContentProvider;
+import com.soores.shared.content.ContentType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
@@ -33,12 +34,15 @@ class ModerationQueue {
     record ReasonCount(@Schema(requiredMode = REQUIRED) ReportReason reason, @Schema(requiredMode = REQUIRED) int count) {}
     record ReportLine(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) ReportReason reason,
                       String details, UserSummary reporter, @Schema(requiredMode = REQUIRED) Instant createdAt) {}
+    record QueueParent(@Schema(requiredMode = REQUIRED) ContentType type, @Schema(requiredMode = REQUIRED) String id) {}
     record QueueItem(@Schema(requiredMode = REQUIRED) ReportTargetType targetType,
                      @Schema(requiredMode = REQUIRED) String targetId,
                      @Schema(description = "The content's title, a comment's start, or the user's display name")
                      String title,
                      @Schema(description = "Who wrote the content, or the reported user") UserSummary author,
                      @Schema(requiredMode = REQUIRED, description = "False when it is already removed") boolean visible,
+                     @Schema(description = "For a comment: the resource, guide or path it was posted on. Absent otherwise")
+                     QueueParent parent,
                      @Schema(requiredMode = REQUIRED) int reportCount,
                      @Schema(requiredMode = REQUIRED) List<ReasonCount> reasons,
                      @Schema(requiredMode = REQUIRED) List<ReportLine> reports,
@@ -110,7 +114,9 @@ class ModerationQueue {
             String title = g.type() == ReportTargetType.USER ? (author == null ? null : author.displayName())
                     : info == null ? null : info.title();
             boolean visible = g.type() == ReportTargetType.USER || (info != null && info.visible());
-            items.add(new QueueItem(g.type(), g.id(), title, author, visible, rs.size(),
+            QueueParent parent = info == null || info.parent() == null ? null
+                    : new QueueParent(info.parent().type(), info.parent().id());
+            items.add(new QueueItem(g.type(), g.id(), title, author, visible, parent, rs.size(),
                     counts.entrySet().stream().map(e -> new ReasonCount(e.getKey(), e.getValue())).toList(),
                     rs.stream().map(r -> new ReportLine(r.getId(), r.getReason(), r.getDetails(),
                             r.getReporterId() == null ? null : summaries.get(r.getReporterId()), r.getCreatedAt())).toList(),

@@ -48,11 +48,13 @@ class AuthFlowTests {
 
         String oldSession = browser.cookies.get("SESSION");
         assertThat(browser.delete("/api/v1/sessions/current").statusCode()).isEqualTo(204);
-        assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(401);
+        assertThat(browser.get("/api/v1/users/me").statusCode()).as("no one signed in").isEqualTo(204);
 
         // Replaying the old cookie must not work: the session is gone from the database too.
         browser.cookies.put("SESSION", oldSession);
-        assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(401);
+        assertThat(browser.get("/api/v1/users/me").statusCode()).isEqualTo(204);
+        assertThat(browser.post("/api/v1/resources-drafts", "{\"url\":\"https://example.com\"}").statusCode())
+                .as("and it can't write").isEqualTo(401);
         browser.cookies.remove("SESSION");
 
         assertThat(browser.post("/api/v1/sessions", signInJson(email, "correct-horse")).statusCode()).isEqualTo(201);
@@ -207,7 +209,10 @@ class AuthFlowTests {
     void protectedEndpointsNeedASession() throws Exception {
         TestBrowser visitor = new TestBrowser(port);
 
-        assertThat(visitor.get("/api/v1/users/me").statusCode()).isEqualTo(401);
+        HttpResponse<String> me = visitor.get("/api/v1/users/me");
+        assertThat(me.statusCode()).as("a visitor is a normal state, not an error").isEqualTo(204);
+        assertThat(me.body()).isEmpty();
+        assertThat(visitor.get("/api/v1/me/drafts").statusCode()).as("other endpoints still need a session").isEqualTo(401);
         assertThat(visitor.post("/api/v1/subjects", "{\"name\":\"x\"}").statusCode()).isEqualTo(401);
         assertThat(visitor.post("/api/v1/resources", "{}").statusCode()).isEqualTo(401);
         assertThat(visitor.post("/api/v1/resources-drafts", "{\"url\":\"https://example.com\"}").statusCode()).isEqualTo(401);
@@ -224,6 +229,26 @@ class AuthFlowTests {
         browser.sendCsrfHeader = false;
         assertThat(browser.post("/api/v1/comments", "{}").statusCode()).isEqualTo(403);
         assertThat(browser.post("/api/v1/resources-drafts", "{\"url\":\"https://example.com\"}").statusCode()).isEqualTo(403);
+    }
+
+    // The production build runs on port 3100 (`next start -p 3100`); its /api rewrite forwards the browser's Origin.
+    @Test
+    void theLocalProductionBuildMaySignIn() throws Exception {
+        for (String origin : List.of("http://localhost:3000", "http://localhost:3100")) {
+            HttpResponse<String> preflight = java.net.http.HttpClient.newHttpClient().send(
+                    java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/api/v1/sessions"))
+                            .method("OPTIONS", java.net.http.HttpRequest.BodyPublishers.noBody())
+                            .header("Origin", origin).header("Access-Control-Request-Method", "POST").build(),
+                    HttpResponse.BodyHandlers.ofString());
+            assertThat(preflight.statusCode()).as(origin).isEqualTo(200);
+            assertThat(preflight.headers().firstValue("Access-Control-Allow-Origin")).as(origin).contains(origin);
+        }
+        HttpResponse<String> other = java.net.http.HttpClient.newHttpClient().send(
+                java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://localhost:" + port + "/api/v1/sessions"))
+                        .method("OPTIONS", java.net.http.HttpRequest.BodyPublishers.noBody())
+                        .header("Origin", "https://evil.example.com").header("Access-Control-Request-Method", "POST").build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(other.statusCode()).as("other origins stay refused").isEqualTo(403);
     }
 
     @Test

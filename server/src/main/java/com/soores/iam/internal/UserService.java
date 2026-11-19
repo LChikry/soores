@@ -3,6 +3,7 @@ package com.soores.iam.internal;
 import com.soores.shared.FieldConflictException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -78,6 +79,11 @@ public class UserService implements UserDetailsService {
     @Transactional(readOnly = true)
     String banReasonByEmail(String email) {
         return users.findByEmail(normalizeEmail(email)).filter(User::isBanned).map(User::getBanReason).orElse("");
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<User> find(String id) {
+        return users.findById(id);
     }
 
     @Transactional(readOnly = true)

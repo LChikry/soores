@@ -72,7 +72,7 @@ class IamTests {
 
         assertThat(moderator.browser().post("/api/v1/moderation/users/" + user.id() + "/ban",
                 "{\"reason\":\"spam bot\",\"removeContent\":false}").statusCode()).isEqualTo(204);
-        assertThat(user.browser().get("/api/v1/users/me").statusCode()).as("the session is gone").isEqualTo(401);
+        assertThat(user.browser().get("/api/v1/users/me").statusCode()).as("the session is gone").isEqualTo(204);
 
         TestBrowser browser = new TestBrowser(port);
         HttpResponse<String> right = browser.post("/api/v1/sessions",
@@ -98,7 +98,7 @@ class IamTests {
         assertThat(found.get("items").get(0).get("id").asString()).isEqualTo(user.id());
         assertThat(admin.browser().put("/api/v1/admin/users/" + user.id() + "/role", "{\"role\":\"MODERATOR\"}")
                 .statusCode()).isEqualTo(200);
-        assertThat(user.browser().get("/api/v1/users/me").statusCode()).as("old session ended").isEqualTo(401);
+        assertThat(user.browser().get("/api/v1/users/me").statusCode()).as("old session ended").isEqualTo(204);
         TestUsers.Account moderator = TestUsers.signIn(port, user);
         assertThat(moderator.browser().get("/api/v1/moderation/queue").statusCode()).isEqualTo(200);
 

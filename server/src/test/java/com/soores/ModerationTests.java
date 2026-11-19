@@ -65,6 +65,7 @@ class ModerationTests {
 
         JsonNode item = queueItem("RESOURCE", resourceId);
         assertThat(item.get("reportCount").asInt()).isEqualTo(2);
+        assertThat(item.has("parent")).as("only comments have a parent").isFalse();
         assertThat(item.get("reasons").toString()).contains("BROKEN_LINK", "NO_LONGER_FREE");
         assertThat(item.get("author").get("id").asString()).isEqualTo(author.id());
         assertThat(item.get("reports").get(0).get("reporter").get("id").asString()).isEqualTo(a.id());
@@ -102,6 +103,9 @@ class ModerationTests {
         assertThat(log.get(2).get("action").asString()).isEqualTo("REMOVE");
         assertThat(log.get(3).get("action").asString()).isEqualTo("EDIT_RESOURCE");
         assertThat(log.get(3).get("actorId").asString()).isEqualTo(moderator.id());
+        assertThat(log.get(3).get("actor").get("id").asString()).as("the actor comes embedded").isEqualTo(moderator.id());
+        assertThat(log.get(3).get("actor").get("displayName").asString()).isEqualTo("Amina K.");
+        assertThat(log.get(3).get("actor").has("email")).isFalse();
         assertThat(audit.verify().ok()).isTrue();
     }
 
@@ -151,7 +155,10 @@ class ModerationTests {
         String commentId = TestBrowser.json(troll.browser().post("/api/v1/comments", """
                 {"targetType":"RESOURCE","targetId":"%s","body":"rude words"}""".formatted(resourceId))).get("id").asString();
         assertThat(report(author, "COMMENT", commentId, "INAPPROPRIATE_LANGUAGE").statusCode()).isEqualTo(201);
-        assertThat(queueItem("COMMENT", commentId).get("title").asString()).isEqualTo("rude words");
+        JsonNode item = queueItem("COMMENT", commentId);
+        assertThat(item.get("title").asString()).isEqualTo("rude words");
+        assertThat(item.get("parent").get("type").asString()).as("where it was posted").isEqualTo("RESOURCE");
+        assertThat(item.get("parent").get("id").asString()).isEqualTo(resourceId);
 
         assertThat(moderator.browser().post("/api/v1/moderation/content/comment/" + commentId + "/remove",
                 "{\"reason\":\"language\"}").statusCode()).isEqualTo(204);

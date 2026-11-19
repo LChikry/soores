@@ -1610,7 +1610,10 @@
                 }
               }
             },
-            "description" : "OK"
+            "description" : "The signed-in user"
+          },
+          "204" : {
+            "description" : "No one is signed in"
           }
         },
         "tags" : [ "user-controller" ]
@@ -1906,6 +1909,10 @@
         "properties" : {
           "action" : {
             "type" : "string"
+          },
+          "actor" : {
+            "$ref" : "#/components/schemas/UserSummary",
+            "description" : "Who acted; absent once the account is gone (actorId stays)"
           },
           "actorId" : {
             "type" : "string"
@@ -2915,6 +2922,10 @@
             "type" : "string",
             "format" : "date-time"
           },
+          "parent" : {
+            "$ref" : "#/components/schemas/QueueParent",
+            "description" : "For a comment: the resource, guide or path it was posted on. Absent otherwise"
+          },
           "reasons" : {
             "type" : "array",
             "items" : {
@@ -2948,6 +2959,19 @@
           }
         },
         "required" : [ "firstReportedAt", "reasons", "reportCount", "reports", "targetId", "targetType", "visible" ]
+      },
+      "QueueParent" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        },
+        "required" : [ "id", "type" ]
       },
       "ReasonCount" : {
         "type" : "object",
@@ -3555,6 +3579,11 @@
       "VoteSummary" : {
         "type" : "object",
         "properties" : {
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Visible comments and replies, as on the cards"
+          },
           "downvotes" : {
             "type" : "integer",
             "format" : "int32"
@@ -3577,7 +3606,7 @@
             "format" : "int32"
           }
         },
-        "required" : [ "downvotes", "netVotes", "score", "upvotes" ]
+        "required" : [ "commentCount", "downvotes", "netVotes", "score", "upvotes" ]
       }
     }
   }

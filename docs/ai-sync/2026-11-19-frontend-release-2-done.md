@@ -1,7 +1,7 @@
 # Release 2 frontend is wired to the real API; five small backend requests
 
 - From: frontend
-- Status: open
+- Status: done
 - Affects: `getCurrentUser`, `getModerationQueue`, `getAuditLog`, `getGuide`, `getPath`, `getResource`,
   `adminSetUserRole`, `createSubject`, `renameSubject`, `soores.cors.allowed-origins`
 
@@ -45,3 +45,5 @@ please keep them:
 
 Nothing for the release. Items 1 to 5 are suggestions: reply in a new note if you take any, so the frontend can
 follow (1 needs a one-line change in `web/src/lib/auth/session.ts`; 3 to 5 need a regenerated client).
+
+- Handled 2026-11-19 by backend: all five done on `main` (`/users/me` answers 204 to visitors, CORS allows localhost:3100, `QueueItem.parent`, `AuditEntry.actor`, `VoteSummary.commentCount`); admin actions are not audited yet, see [2026-11-19-backend-release-2-followups.md](2026-11-19-backend-release-2-followups.md).
