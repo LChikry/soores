@@ -3,7 +3,21 @@ import 'server-only';
 
 import { cacheLife, cacheTag } from 'next/cache';
 
-import { getResource, getSubject, getUserProfile, type ResourceResponse, type SubjectResponse, type UserSummary } from './generated';
+import {
+  getGuide,
+  getGuideUsedIn,
+  getPath,
+  getResource,
+  getResourceUsedIn,
+  getSubject,
+  getUserProfile,
+  type GuideResponse,
+  type PathResponse,
+  type ResourceResponse,
+  type SubjectResponse,
+  type UsedInItem,
+  type UserSummary,
+} from './generated';
 import { serverClient } from './server-client';
 
 // The resource page's data. Each piece is cached on its own ('use cache', refreshed about every minute), so the
@@ -34,6 +48,36 @@ export async function getUserProfileById(id: string): Promise<UserSummary | null
   cacheTag(`user:${id}`);
   const { data, response } = await getUserProfile({ client: serverClient, path: { id } });
   return found(data, response, `user ${id}`);
+}
+
+/** Published guides and paths that include this resource (or paths that include this guide). */
+export async function getUsedIn(type: 'resource' | 'guide', id: string): Promise<UsedInItem[]> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(`used-in:${id}`);
+  const call = type === 'resource' ? getResourceUsedIn : getGuideUsedIn;
+  const { data, response } = await call({ client: serverClient, path: { id } });
+  return found(data, response, `used-in ${id}`) ?? [];
+}
+
+// Guides and paths change more often than resources (their authors keep editing them), so their cache entries are
+// refreshed after 30 seconds instead of a minute.
+const curationLife = { stale: 30, revalidate: 30, expire: 3600 };
+
+export async function getGuideById(id: string): Promise<GuideResponse | null> {
+  'use cache';
+  cacheLife(curationLife);
+  cacheTag(`guide:${id}`);
+  const { data, response } = await getGuide({ client: serverClient, path: { id } });
+  return found(data, response, `guide ${id}`);
+}
+
+export async function getPathById(id: string): Promise<PathResponse | null> {
+  'use cache';
+  cacheLife(curationLife);
+  cacheTag(`path:${id}`);
+  const { data, response } = await getPath({ client: serverClient, path: { id } });
+  return found(data, response, `path ${id}`);
 }
 
 function found<T>(data: T | undefined, response: Response | undefined, what: string): T | null {
