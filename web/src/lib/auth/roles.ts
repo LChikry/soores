@@ -5,6 +5,8 @@
 
 import type { UserResponse } from '@/lib/api/generated';
 
+import { useHydrated } from '@/lib/hydrated';
+
 import { useMe } from './session';
 
 export type Role = UserResponse['role'];
@@ -18,9 +20,15 @@ export function isAdmin(role: Role | undefined): boolean {
   return role === 'ADMINISTRATOR';
 }
 
-/** The signed-in user's role and what it allows; all false for visitors and while loading. */
+/**
+ * The signed-in user and what their role allows; all false for visitors and while loading. `me` stays undefined
+ * until the page has hydrated, so the server HTML (which never knows who is looking) and the first browser render
+ * match, even when the answer is already cached.
+ */
 export function useRole(): { role: Role | undefined; canModerate: boolean; isAdmin: boolean; me: UserResponse | null | undefined } {
-  const { me } = useMe();
+  const hydrated = useHydrated();
+  const live = useMe().me;
+  const me = hydrated ? live : undefined;
   const role = me?.role;
   return { role, canModerate: canModerate(role), isAdmin: isAdmin(role), me };
 }

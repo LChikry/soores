@@ -54,7 +54,7 @@ export function AnnotationEditor({
   };
 
   return (
-    <fieldset className="grid gap-3">
+    <fieldset className="grid min-w-0 gap-3">
       <legend className="sr-only">{m.legend}</legend>
       {kinds.length > 0 && (
         <div className="grid gap-1.5">

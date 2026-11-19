@@ -23,7 +23,7 @@ import type { Locale } from '@/i18n/config';
 import { interpolate } from '@/i18n/interpolate';
 import { createReport, type ReportRequest } from '@/lib/api/generated';
 import { asProblem, problemMessage } from '@/lib/api/problem';
-import { useMe } from '@/lib/auth/session';
+import { useRole } from '@/lib/auth/roles';
 
 import type { CommunityMessages } from './messages';
 import { SignInPrompt } from './SignInPrompt';
@@ -61,7 +61,7 @@ export function ReportButton({
   messages: CommunityMessages;
   trigger?: (open: () => void) => ReactNode; // a custom control, e.g. a menu item
 }) {
-  const { me } = useMe();
+  const { me } = useRole();
   const [open, setOpen] = useState(false);
   const [prompt, setPrompt] = useState(false);
   const start = () => (me ? setOpen(true) : setPrompt(true));

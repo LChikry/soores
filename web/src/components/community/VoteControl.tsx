@@ -14,7 +14,7 @@ import type { Locale } from '@/i18n/config';
 import { interpolate } from '@/i18n/interpolate';
 import { castVote, getVotes, withdrawVote, type VoteSummary } from '@/lib/api/generated';
 import { asProblem, problemMessage } from '@/lib/api/problem';
-import { useMe } from '@/lib/auth/session';
+import { useRole } from '@/lib/auth/roles';
 import { formatCompactNumber, formatFullNumber } from '@/lib/format/number';
 
 import type { CommunityMessages, TargetType } from './messages';
@@ -48,7 +48,7 @@ export function VoteControl({
   messages: CommunityMessages;
 }) {
   const m = messages.community;
-  const { me } = useMe();
+  const { me } = useRole();
   const queryClient = useQueryClient();
   const [promptOpen, setPromptOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
