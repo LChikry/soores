@@ -8,6 +8,9 @@ import {
   filtersToSearchParams,
   hasCriteria,
   parseFilters,
+  parseRanking,
+  rankingHref,
+  rankingToApiQuery,
   type SearchFilters,
 } from './filters';
 
@@ -114,5 +117,28 @@ describe('defaults and counts', () => {
     expect(countFilters({ ...emptyFilters, types: ['path', 'guide'], subjectId: 'S', duration: 'short' })).toBe(4);
     expect(hasCriteria(emptyFilters)).toBe(false);
     expect(hasCriteria({ ...emptyFilters, hosts: ['a.com'] })).toBe(true);
+  });
+});
+
+describe('ranking', () => {
+  it('reads and writes the ranking URL', () => {
+    const state = parseRanking(new URLSearchParams('type=guide&subject=S1&period=week'));
+    expect(state).toEqual({ type: 'guide', subjectId: 'S1', period: 'week' });
+    expect(rankingHref('en', state)).toBe('/en/ranking?type=guide&subject=S1&period=week');
+    expect(rankingHref('ar', { period: 'all' })).toBe('/ar/ranking');
+  });
+
+  it('defaults to all time and drops unknown values', () => {
+    expect(parseRanking(new URLSearchParams('type=x&period=year'))).toEqual({ type: undefined, subjectId: undefined, period: 'all' });
+  });
+
+  it('asks for the best score in the period', () => {
+    expect(rankingToApiQuery({ type: 'path', period: 'month' }, 24)).toEqual({
+      type: ['path'],
+      subjectId: undefined,
+      sort: 'score',
+      period: 'month',
+      limit: 24,
+    });
   });
 });

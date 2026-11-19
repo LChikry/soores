@@ -610,5 +610,28 @@
       "thumbnailResourceId": "Choisissez une vignette parmi les ressources de ce contenu.",
       "other": "Vérifiez les champs signalés."
     }
+  },
+  "ranking": {
+    "title": "Classement",
+    "intro": "Les ressources, guides et parcours les mieux notés par les votes de la communauté.",
+    "types": "Type de contenu",
+    "all": "Tout",
+    "resources": "Ressources",
+    "guides": "Guides",
+    "paths": "Parcours",
+    "subject": "Sujet",
+    "anySubject": "Tous les sujets",
+    "period": "Ajoutés",
+    "periods": {
+      "week": "Cette semaine",
+      "month": "Ce mois-ci",
+      "all": "Depuis toujours"
+    },
+    "empty": {
+      "week": "Aucun vote cette semaine.",
+      "month": "Aucun vote ce mois-ci.",
+      "all": "Aucun vote pour l'instant."
+    },
+    "emptyHint": "Votez pour ce qui vous a aidé à apprendre : le classement suivra."
   }
 }

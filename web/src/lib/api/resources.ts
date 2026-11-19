@@ -11,6 +11,7 @@ import {
   getResourceUsedIn,
   getSubject,
   getUserProfile,
+  listSubjects,
   type GuideResponse,
   type PathResponse,
   type ResourceResponse,
@@ -48,6 +49,14 @@ export async function getUserProfileById(id: string): Promise<UserSummary | null
   cacheTag(`user:${id}`);
   const { data, response } = await getUserProfile({ client: serverClient, path: { id } });
   return found(data, response, `user ${id}`);
+}
+
+export async function getSubjects(): Promise<SubjectResponse[]> {
+  'use cache';
+  cacheLife('hours');
+  cacheTag('subjects');
+  const { data } = await listSubjects({ client: serverClient, throwOnError: true });
+  return data;
 }
 
 /** Published guides and paths that include this resource (or paths that include this guide). */

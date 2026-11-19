@@ -610,5 +610,28 @@
       "thumbnailResourceId": "Choose a thumbnail from this content's resources.",
       "other": "Check the highlighted fields."
     }
+  },
+  "ranking": {
+    "title": "Ranking",
+    "intro": "The best-rated resources, guides and paths, by the community's votes.",
+    "types": "Content type",
+    "all": "All",
+    "resources": "Resources",
+    "guides": "Guides",
+    "paths": "Paths",
+    "subject": "Subject",
+    "anySubject": "All subjects",
+    "period": "Added",
+    "periods": {
+      "week": "This week",
+      "month": "This month",
+      "all": "All time"
+    },
+    "empty": {
+      "week": "No votes yet this week.",
+      "month": "No votes yet this month.",
+      "all": "No votes yet."
+    },
+    "emptyHint": "Vote on what helped you learn: the ranking follows."
   }
 }

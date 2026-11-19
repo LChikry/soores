@@ -157,3 +157,28 @@ export function countFilters(filters: SearchFilters): number {
 export function hasCriteria(filters: SearchFilters): boolean {
   return !!filters.q.trim() || countFilters(filters) > 0;
 }
+
+/** The ranking page's state in the URL: /en/ranking?type=guide&subject=…&period=week. */
+export type RankingState = { type?: ContentType; subjectId?: string; period: Period };
+
+export function parseRanking(params: Params): RankingState {
+  return {
+    type: oneOf(params, 'type', contentTypes),
+    subjectId: all(params, 'subject')[0],
+    period: oneOf(params, 'period', periods) ?? 'all',
+  };
+}
+
+export function rankingHref(lang: string, state: RankingState): string {
+  const params = new URLSearchParams();
+  if (state.type) params.set('type', state.type);
+  if (state.subjectId) params.set('subject', state.subjectId);
+  if (state.period !== 'all') params.set('period', state.period);
+  const query = params.toString();
+  return `/${lang}/ranking${query ? `?${query}` : ''}`;
+}
+
+/** GET /contents' query for the ranking: best score first, within the period (by creation date). */
+export function rankingToApiQuery(state: RankingState, limit: number): ApiQuery {
+  return { type: state.type ? [state.type] : undefined, subjectId: state.subjectId, sort: 'score', period: state.period, limit };
+}
