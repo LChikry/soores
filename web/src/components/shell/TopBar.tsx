@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 
+import { pickFilterMessages } from '@/components/search/messages';
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
 
@@ -17,8 +18,8 @@ export function TopBar({ lang, dict }: { lang: Locale; dict: Messages }) {
     placeholder: dict.search.placeholder,
     clear: dict.search.clear,
     filters: dict.search.filters,
-    filtersComingSoon: dict.search.filtersComingSoon,
   };
+  const filterMessages = pickFilterMessages(dict);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
@@ -36,8 +37,8 @@ export function TopBar({ lang, dict }: { lang: Locale; dict: Messages }) {
         <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
           {/* The prerendered HTML holds the fallback (an empty search form);
               the browser then renders SearchBox, which reads ?q= from the URL. */}
-          <Suspense fallback={<SearchForm lang={lang} labels={searchLabels} />}>
-            <SearchBox lang={lang} labels={searchLabels} />
+          <Suspense fallback={<SearchForm lang={lang} labels={searchLabels} filterMessages={filterMessages} />}>
+            <SearchBox lang={lang} labels={searchLabels} filterMessages={filterMessages} />
           </Suspense>
         </div>
 

@@ -25,10 +25,14 @@ export function ContentCard({
   item,
   lang,
   dict,
+  rank,
+  priority,
 }: {
   item: ContentCardData;
   lang: Locale;
   dict: CardMessages;
+  rank?: number; // on the ranking page
+  priority?: boolean; // first row: load the thumbnail right away
 }) {
   const href = `/${lang}/${detailSegment[item.type]}/${item.id}`;
 
@@ -36,7 +40,15 @@ export function ContentCard({
     // The whole card is one link: the <a> sits on the title and its ::after
     // stretches over the card, so there is no interactive element inside another.
     <article className="relative flex flex-col gap-3 rounded-2xl p-2 transition-shadow hover:shadow-md hover:ring-1 hover:ring-border dark:hover:bg-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring motion-reduce:transition-none">
-      <CardThumbnail item={item} lang={lang} dict={dict} />
+      <div className="relative">
+        <CardThumbnail item={item} lang={lang} dict={dict} priority={priority} />
+        {rank !== undefined && (
+          <span className="absolute -end-1 -top-1 grid min-w-9 place-items-center rounded-full bg-foreground px-2 py-1 text-sm font-bold text-background tabular-nums shadow-md ring-2 ring-background">
+            <span className="sr-only">{dict.card.rank}</span>
+            {formatFullNumber(rank, lang)}
+          </span>
+        )}
+      </div>
 
       <div className="flex gap-3">
         <ContributorAvatar contributor={item.contributor} locale={lang} />
@@ -51,14 +63,23 @@ export function ContentCard({
           </h2>
 
           <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-            <span dir="auto" className="truncate">
-              {item.contributor?.displayName ?? dict.card.deletedAccount}
-            </span>
+            {item.contributor ? (
+              // Above the card's stretched link (z-10), so it is a link of its own, not one inside another.
+              <Link
+                href={`/${lang}/u/${item.contributor.username}`}
+                dir="auto"
+                className="relative z-10 truncate rounded hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                {item.contributor.displayName}
+              </Link>
+            ) : (
+              <span className="truncate">{dict.card.deletedAccount}</span>
+            )}
             <span className="inline-flex items-center gap-1">
               <ChatCircleIcon aria-hidden className="size-4" />
-              <span aria-hidden>{formatCompactNumber(item.reviewCount, lang)}</span>
+              <span aria-hidden>{formatCompactNumber(item.commentCount, lang)}</span>
               <span className="sr-only">
-                {interpolate(dict.card.reviewsLabel, { count: formatFullNumber(item.reviewCount, lang) })}
+                {interpolate(dict.card.commentsLabel, { count: formatFullNumber(item.commentCount, lang) })}
               </span>
             </span>
             <RelativeTime

@@ -4,15 +4,31 @@ import { Suspense } from 'react';
 import { ContentFeed } from '@/components/content/ContentFeed';
 import { ContentGridSkeleton } from '@/components/content/ContentGridSkeleton';
 import { pickCardMessages } from '@/components/content/messages';
+import { ActiveFilters, type FilterChip } from '@/components/search/ActiveFilters';
+import { SortSelect } from '@/components/search/SortSelect';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Locale } from '@/i18n/config';
 import { getDictionary, type Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
 import { getLocale } from '@/i18n/params';
 import { getContentsPage } from '@/lib/api/contents';
+import { getSubjectById } from '@/lib/api/resources';
+import { PAGE_SIZE, isResourceType } from '@/lib/api/types';
+import { languageNamer } from '@/lib/format/language';
+import { levelLabel } from '@/lib/format/level';
+import {
+  effectiveSort,
+  emptyFilters,
+  filtersToApiQuery,
+  filtersToSearchParams,
+  hasCriteria,
+  parseFilters,
+  sorts,
+  type SearchFilters,
+} from '@/lib/search/filters';
 
-// Search: the page shell (top bar, rail, skeleton) is prerendered; the results
-// depend on ?q=, which only exists per request, so they stream in afterwards.
+// Search: the page shell (top bar, rail, skeleton) is prerendered; the results depend on the URL (?q=, filters,
+// sort), which only exists per request, so they stream in afterwards.
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/search'>): Promise<Metadata> {
   const dict = await getDictionary(await getLocale(params));
@@ -44,10 +60,10 @@ async function SearchResults({
   dict: Messages;
   searchParams: PageProps<'/[lang]/search'>['searchParams'];
 }) {
-  const { q } = await searchParams;
-  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? '';
+  const filters = parseFilters(await searchParams);
+  const query = filters.q.trim();
 
-  if (!query) {
+  if (!hasCriteria(filters)) {
     return (
       <>
         <h1 className="sr-only">{dict.search.label}</h1>
@@ -56,23 +72,77 @@ async function SearchResults({
     );
   }
 
-  const firstPage = await getContentsPage(query);
+  const [firstPage, chips] = await Promise.all([getContentsPage(filters), filterChips(filters, lang, dict)]);
+  const sortHref = (sort: string) => searchHref(lang, { ...filters, sort: sort as SearchFilters['sort'] });
+  const clearHref = searchHref(lang, { ...emptyFilters, q: filters.q, sort: filters.sort });
 
   return (
     <>
-      <h1 dir="auto" className="mb-4 px-2 text-lg font-semibold">
-        {interpolate(dict.search.resultsFor, { query })}
-      </h1>
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 px-2">
+        <h1 dir="auto" className="me-auto text-lg font-semibold">
+          {query ? interpolate(dict.search.resultsFor, { query }) : dict.search.filteredResults}
+        </h1>
+        <SortSelect
+          label={dict.filters.sort}
+          value={effectiveSort(filters)}
+          options={sorts.filter((sort) => sort !== 'relevance' || query).map((sort) => ({ value: sort, label: dict.filters.sorts[sort], href: sortHref(sort) }))}
+        />
+      </div>
+      {chips.length > 0 && (
+        <ActiveFilters chips={chips} clearHref={clearHref} labels={{ active: dict.filters.active, clearAll: dict.filters.clearAll, remove: dict.filters.remove }} />
+      )}
       {firstPage.items.length > 0 ? (
-        // key: a new query is a new list, not more pages of the old one.
-        <ContentFeed key={query} initialPage={firstPage} query={query} lang={lang} dict={pickCardMessages(dict)} />
+        // key: new filters are a new list, not more pages of the old one.
+        <ContentFeed
+          key={filtersToSearchParams(filters).toString()}
+          initialPage={firstPage}
+          query={withoutLimit(filtersToApiQuery(filters, PAGE_SIZE))}
+          lang={lang}
+          dict={pickCardMessages(dict)}
+        />
       ) : (
         <p className="px-2 py-12 text-muted-foreground">
-          {interpolate(dict.search.noResults, { query })}
+          {chips.length === 0 ? interpolate(dict.search.noResults, { query }) : dict.search.noFilteredResults}
         </p>
       )}
     </>
   );
+}
+
+/** The feed adds its own page size. */
+function withoutLimit<T extends { limit?: number }>(query: T): Omit<T, 'limit'> {
+  return { ...query, limit: undefined };
+}
+
+function searchHref(lang: Locale, filters: SearchFilters): string {
+  const query = filtersToSearchParams(filters).toString();
+  return `/${lang}/search${query ? `?${query}` : ''}`;
+}
+
+/** One removable chip per active filter value; each links to the same search without it. */
+async function filterChips(filters: SearchFilters, lang: Locale, dict: Messages): Promise<FilterChip[]> {
+  const m = dict.filters;
+  const chips: FilterChip[] = [];
+  const add = (label: string, without: Partial<SearchFilters>) =>
+    chips.push({ label, href: searchHref(lang, { ...filters, ...without }) });
+  const languageName = languageNamer(lang);
+
+  filters.types.forEach((type) => add(dict.contentType[type], { types: filters.types.filter((t) => t !== type) }));
+  if (filters.subjectId) {
+    const subject = await getSubjectById(filters.subjectId);
+    add(subject?.name ?? m.subject, { subjectId: undefined });
+  }
+  if (filters.entryLevel) add(`${m.entry}: ${levelLabel(filters.entryLevel, dict.level)}`, { entryLevel: undefined });
+  if (filters.exitLevel) add(`${m.exit}: ${levelLabel(filters.exitLevel, dict.level)}`, { exitLevel: undefined });
+  if (filters.duration) add(m.durations[filters.duration], { duration: undefined });
+  if (filters.purpose) add(dict.resource.purposeValues[filters.purpose], { purpose: undefined });
+  filters.languages.forEach((code) => add(languageName(code), { languages: filters.languages.filter((l) => l !== code) }));
+  filters.resourceTypes.forEach((type) =>
+    add(isResourceType(type) ? dict.resourceType[type] : type, { resourceTypes: filters.resourceTypes.filter((t) => t !== type) }),
+  );
+  filters.hosts.forEach((host) => add(host, { hosts: filters.hosts.filter((h) => h !== host) }));
+  filters.providers.forEach((provider) => add(provider, { providers: filters.providers.filter((p) => p !== provider) }));
+  return chips;
 }
 
 function ResultsSkeleton() {

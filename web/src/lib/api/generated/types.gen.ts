@@ -4,25 +4,115 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type AdminUser = {
+    banReason?: string;
+    createdAt: string;
+    email: string;
+    firstName: string;
+    id: string;
+    lastName?: string;
+    role: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
+    status: 'ACTIVE' | 'BANNED';
+    username: string;
+};
+
+export type Aggregates = {
+    durationMinutes?: number;
+    hosts: Array<string>;
+    languages: Array<string>;
+    newestUpdateAt?: string;
+    oldestUpdateAt?: string;
+    providers: Array<string>;
+    resourceTypes: Array<string>;
+};
+
+export type Annotation = {
+    endSeconds?: number;
+    fromItem?: number;
+    kind?: 'TIME_RANGE' | 'ITEM_RANGE' | 'SECTIONS';
+    note?: string;
+    sections?: Array<string>;
+    startSeconds?: number;
+    toItem?: number;
+};
+
+export type AuditEntry = {
+    action: string;
+    actorId?: string;
+    createdAt: string;
+    id: string;
+    payload: {
+        [key: string]: unknown;
+    };
+    reason: string;
+    seq: number;
+    targetId: string;
+    targetType: string;
+};
+
+export type BanRequest = {
+    reason: string;
+    removeContent?: boolean;
+};
+
+export type BlockEntryResponse = {
+    createdAt: string;
+    createdBy?: string;
+    kind: 'URL' | 'HOST';
+    reason: string;
+    value: string;
+};
+
+export type BlockRequest = {
+    kind: 'URL' | 'HOST';
+    reason: string;
+    value: string;
+};
+
+export type CommentResponse = {
+    /**
+     * null once the account is deleted
+     */
+    author?: UserSummary;
+    /**
+     * The commenter's current vote on the item
+     */
+    authorVote?: 'UP' | 'DOWN';
+    /**
+     * null when the comment was deleted or removed
+     */
+    body?: string;
+    createdAt: string;
+    edited: boolean;
+    id: string;
+    parentId?: string;
+    /**
+     * Why moderators removed it; only its author and moderators see it
+     */
+    removedReason?: string;
+    replies: Array<CommentResponse>;
+    status: 'VISIBLE' | 'REMOVED' | 'DELETED';
+};
+
 export type ContentCard = {
+    commentCount: number;
     contentLanguage?: string;
     contributor?: Contributor;
     createdAt: string;
     entryLevel: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
     estimatedDurationMinutes?: number;
     exitLevel: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
-    host?: Ref;
+    /**
+     * Distinct hosts of the item's resources
+     */
+    hosts: Array<string>;
     id: string;
     itemCount?: number;
     /**
-     * 0 until voting exists
+     * Up-votes minus down-votes
      */
-    rankingScore: number;
+    netVotes: number;
     resourceType?: string;
-    /**
-     * 0 until reviews exist
-     */
-    reviewCount: number;
     subject: Ref;
     thumbnailUrl?: string;
     title: string;
@@ -35,11 +125,24 @@ export type ContentPage = {
     nextCursor?: string;
 };
 
+export type ContributionCounts = {
+    guides: number;
+    paths: number;
+    resources: number;
+};
+
 export type Contributor = {
     avatarUrl?: string;
     displayName: string;
     id: string;
     username: string;
+};
+
+export type CreateCommentRequest = {
+    body: string;
+    parentId?: string;
+    targetId: string;
+    targetType: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
 };
 
 export type CreateDraftRequest = {
@@ -67,9 +170,40 @@ export type CreateSubjectRequest = {
     name: string;
 };
 
+export type CursorPageAdminUser = {
+    items?: Array<AdminUser>;
+    nextCursor?: string;
+};
+
+export type CursorPageAuditEntry = {
+    items?: Array<AuditEntry>;
+    nextCursor?: string;
+};
+
+export type CursorPageCommentResponse = {
+    items?: Array<CommentResponse>;
+    nextCursor?: string;
+};
+
+export type CursorPageQueueItem = {
+    items?: Array<QueueItem>;
+    nextCursor?: string;
+};
+
 export type CursorPageResourceResponse = {
     items?: Array<ResourceResponse>;
     nextCursor?: string;
+};
+
+export type DismissResponse = {
+    dismissedReports: number;
+};
+
+export type DraftItem = {
+    id: string;
+    title?: string;
+    type: 'RESOURCE' | 'GUIDE' | 'PATH';
+    updatedAt: string;
 };
 
 export type DraftResponse = {
@@ -88,9 +222,146 @@ export type DraftResponse = {
     urlValid: boolean;
 };
 
+export type EditCommentRequest = {
+    body: string;
+};
+
+export type EditResourceRequest = {
+    changes: ResourceEdit;
+    reason: string;
+};
+
+export type GuideDocument = {
+    bodyMd?: string;
+    description?: string;
+    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    mainAnnotation?: Annotation;
+    mainResourceId?: string;
+    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    prerequisites?: Array<PrerequisiteInput>;
+    subjectId?: string;
+    supplements?: Array<SupplementInput>;
+    thumbnailResourceId?: string;
+    title?: string;
+    version: number;
+};
+
+export type GuideItem = {
+    durationMinutes?: number;
+    id: string;
+    itemCount?: number;
+    /**
+     * Removed, deleted or hidden: show a placeholder
+     */
+    removed: boolean;
+    thumbnailUrl?: string;
+    title?: string;
+};
+
+export type GuideResponse = {
+    aggregates: Aggregates;
+    author?: UserSummary;
+    bodyMd?: string;
+    createdAt: string;
+    description?: string;
+    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    id: string;
+    mainAnnotation?: Annotation;
+    mainResource?: ResourceItem;
+    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    prerequisites: Array<PrerequisiteView>;
+    publishedAt?: string;
+    /**
+     * Why moderators removed it; only its author and moderators see it
+     */
+    removedReason?: string;
+    status: 'DRAFT' | 'PUBLISHED' | 'REMOVED' | 'DELETED';
+    subjectId?: string;
+    supplements: Array<SupplementView>;
+    thumbnailResourceId?: string;
+    thumbnailUrl?: string;
+    title?: string;
+    updatedAt: string;
+    /**
+     * Send it back with the next save
+     */
+    version: number;
+    /**
+     * Findable in search (published, main resource up)
+     */
+    visible: boolean;
+};
+
+export type ItemInput = {
+    annotation?: Annotation;
+    refId: string;
+    type: 'RESOURCE' | 'GUIDE';
+};
+
+export type ItemView = {
+    annotation?: Annotation;
+    guide?: GuideItem;
+    id: string;
+    /**
+     * The resource or guide is gone: show a placeholder
+     */
+    removed: boolean;
+    resource?: ResourceItem;
+    type: 'RESOURCE' | 'GUIDE';
+};
+
 export type LanguageResponse = {
     code: string;
     name: string;
+};
+
+export type PathDocument = {
+    description?: string;
+    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    prerequisites?: Array<PrerequisiteInput>;
+    sections?: Array<SectionInput>;
+    subjectId?: string;
+    thumbnailResourceId?: string;
+    title?: string;
+    version: number;
+};
+
+export type PathResponse = {
+    aggregates: Aggregates;
+    author?: UserSummary;
+    createdAt: string;
+    description?: string;
+    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    id: string;
+    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    prerequisites: Array<PrerequisiteView>;
+    publishedAt?: string;
+    /**
+     * Why moderators removed it; only its author and moderators see it
+     */
+    removedReason?: string;
+    sections: Array<SectionView>;
+    status: 'DRAFT' | 'PUBLISHED' | 'REMOVED' | 'DELETED';
+    subjectId?: string;
+    thumbnailResourceId?: string;
+    thumbnailUrl?: string;
+    title?: string;
+    updatedAt: string;
+    /**
+     * Send it back with the next save
+     */
+    version: number;
+    visible: boolean;
+};
+
+export type PrerequisiteInput = {
+    id: string;
+    type: 'RESOURCE' | 'GUIDE' | 'PATH';
 };
 
 export type PrerequisiteSummary = {
@@ -99,9 +370,118 @@ export type PrerequisiteSummary = {
     title: string;
 };
 
+export type PrerequisiteView = {
+    id: string;
+    removed: boolean;
+    title?: string;
+    type: 'RESOURCE' | 'GUIDE' | 'PATH';
+};
+
+export type ProfileResponse = {
+    avatarUrl?: string;
+    bio?: string;
+    contributions: ContributionCounts;
+    displayName: string;
+    id: string;
+    joinedAt: string;
+    links: Array<string>;
+    username: string;
+};
+
+export type QueueItem = {
+    /**
+     * Who wrote the content, or the reported user
+     */
+    author?: UserSummary;
+    firstReportedAt: string;
+    reasons: Array<ReasonCount>;
+    reportCount: number;
+    reports: Array<ReportLine>;
+    targetId: string;
+    targetType: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT' | 'USER';
+    /**
+     * The content's title, a comment's start, or the user's display name
+     */
+    title?: string;
+    /**
+     * False when it is already removed
+     */
+    visible: boolean;
+};
+
+export type ReasonCount = {
+    count: number;
+    reason: 'INAPPROPRIATE_CONTENT' | 'NO_LONGER_FREE' | 'MISLEADING_OR_INCORRECT' | 'MALICIOUS_OR_PHISHING_LINK' | 'BROKEN_LINK' | 'INAPPROPRIATE_LANGUAGE' | 'BOT_OR_INHUMAN' | 'MALICIOUS_ACTOR' | 'LOW_QUALITY_CONTRIBUTIONS' | 'INAPPROPRIATE_BEHAVIOR' | 'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS';
+};
+
+export type ReasonRequest = {
+    reason: string;
+};
+
 export type Ref = {
     id: string;
     name: string;
+};
+
+export type RenameSubjectRequest = {
+    name: string;
+};
+
+export type ReportLine = {
+    createdAt: string;
+    details?: string;
+    id: string;
+    reason: 'INAPPROPRIATE_CONTENT' | 'NO_LONGER_FREE' | 'MISLEADING_OR_INCORRECT' | 'MALICIOUS_OR_PHISHING_LINK' | 'BROKEN_LINK' | 'INAPPROPRIATE_LANGUAGE' | 'BOT_OR_INHUMAN' | 'MALICIOUS_ACTOR' | 'LOW_QUALITY_CONTRIBUTIONS' | 'INAPPROPRIATE_BEHAVIOR' | 'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS';
+    reporter?: UserSummary;
+};
+
+export type ReportRequest = {
+    details?: string;
+    reason: 'INAPPROPRIATE_CONTENT' | 'NO_LONGER_FREE' | 'MISLEADING_OR_INCORRECT' | 'MALICIOUS_OR_PHISHING_LINK' | 'BROKEN_LINK' | 'INAPPROPRIATE_LANGUAGE' | 'BOT_OR_INHUMAN' | 'MALICIOUS_ACTOR' | 'LOW_QUALITY_CONTRIBUTIONS' | 'INAPPROPRIATE_BEHAVIOR' | 'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS';
+    targetId: string;
+    targetType: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT' | 'USER';
+};
+
+export type ReportResponse = {
+    createdAt: string;
+    details?: string;
+    id: string;
+    reason: 'INAPPROPRIATE_CONTENT' | 'NO_LONGER_FREE' | 'MISLEADING_OR_INCORRECT' | 'MALICIOUS_OR_PHISHING_LINK' | 'BROKEN_LINK' | 'INAPPROPRIATE_LANGUAGE' | 'BOT_OR_INHUMAN' | 'MALICIOUS_ACTOR' | 'LOW_QUALITY_CONTRIBUTIONS' | 'INAPPROPRIATE_BEHAVIOR' | 'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS';
+    status: 'OPEN' | 'RESOLVED' | 'DISMISSED';
+    targetId: string;
+    targetType: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT' | 'USER';
+};
+
+export type ResourceEdit = {
+    description?: string;
+    entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    estimatedDurationMinutes?: number;
+    exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+    instructors?: string;
+    languageCode?: string;
+    materialPurpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+    providerName?: string;
+    resourceType?: string;
+    subjectId?: string;
+    thumbnailUrl?: string;
+    title?: string;
+};
+
+export type ResourceItem = {
+    durationMinutes?: number;
+    host?: string;
+    id: string;
+    languageCode?: string;
+    lastUpdateAt?: string;
+    provider?: string;
+    /**
+     * Removed by moderators: show a placeholder, no link
+     */
+    removed: boolean;
+    resourceType?: string;
+    thumbnailUrl?: string;
+    title?: string;
+    url?: string;
 };
 
 export type ResourceResponse = {
@@ -119,7 +499,12 @@ export type ResourceResponse = {
     materialPurpose: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
     prerequisites: Array<PrerequisiteSummary>;
     provider?: string;
+    /**
+     * Why moderators removed it; only its contributor and moderators see it
+     */
+    removedReason?: string;
     resourceType: string;
+    status: 'VISIBLE' | 'REMOVED';
     subjectId: string;
     subtitles: Array<string>;
     thumbnailUrl?: string;
@@ -130,6 +515,23 @@ export type ResourceResponse = {
 
 export type ResourceTypeResponse = {
     name: string;
+};
+
+export type SectionInput = {
+    description?: string;
+    items?: Array<ItemInput>;
+    title?: string;
+};
+
+export type SectionView = {
+    description?: string;
+    id: string;
+    items: Array<ItemView>;
+    title?: string;
+};
+
+export type SetRoleRequest = {
+    role: 'USER' | 'MODERATOR';
 };
 
 export type SignInRequest = {
@@ -151,14 +553,44 @@ export type SubjectResponse = {
     name: string;
 };
 
+export type SupplementInput = {
+    annotation?: Annotation;
+    resourceId: string;
+};
+
+export type SupplementView = {
+    annotation?: Annotation;
+    resource: ResourceItem;
+};
+
+export type UpdateProfileRequest = {
+    avatarUrl?: string;
+    bio?: string;
+    firstName?: string;
+    lastName?: string;
+    links?: Array<string>;
+    username?: string;
+};
+
+export type UsedInItem = {
+    id: string;
+    thumbnailUrl?: string;
+    title: string;
+    type: 'RESOURCE' | 'GUIDE' | 'PATH';
+};
+
 export type UserResponse = {
+    avatarUrl?: string;
+    bio?: string;
     createdAt: string;
     email: string;
     firstName: string;
     id: string;
     lastName?: string;
+    links: Array<string>;
     middleName?: string;
     role: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
+    status: 'ACTIVE' | 'BANNED';
     username: string;
 };
 
@@ -170,11 +602,153 @@ export type UserSummary = {
     username: string;
 };
 
+export type VoteRequest = {
+    value: 'UP' | 'DOWN';
+};
+
+export type VoteSummary = {
+    downvotes: number;
+    /**
+     * The signed-in user's vote; null for visitors and when not voted
+     */
+    myVote?: 'UP' | 'DOWN';
+    netVotes: number;
+    score: number;
+    upvotes: number;
+};
+
+export type AdminListUsersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+        role?: 'USER' | 'MODERATOR' | 'ADMINISTRATOR';
+        status?: 'ACTIVE' | 'BANNED';
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/admin/users';
+};
+
+export type AdminListUsersResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageAdminUser;
+};
+
+export type AdminListUsersResponse = AdminListUsersResponses[keyof AdminListUsersResponses];
+
+export type AdminSetUserRoleData = {
+    body: SetRoleRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/users/{id}/role';
+};
+
+export type AdminSetUserRoleResponses = {
+    /**
+     * OK
+     */
+    200: AdminUser;
+};
+
+export type AdminSetUserRoleResponse = AdminSetUserRoleResponses[keyof AdminSetUserRoleResponses];
+
+export type ListCommentsData = {
+    body?: never;
+    path?: never;
+    query: {
+        targetType: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        targetId: string;
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/comments';
+};
+
+export type ListCommentsResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageCommentResponse;
+};
+
+export type ListCommentsResponse = ListCommentsResponses[keyof ListCommentsResponses];
+
+export type CreateCommentData = {
+    body: CreateCommentRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/comments';
+};
+
+export type CreateCommentResponses = {
+    /**
+     * Created
+     */
+    201: CommentResponse;
+};
+
+export type CreateCommentResponse = CreateCommentResponses[keyof CreateCommentResponses];
+
+export type DeleteCommentData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/comments/{id}';
+};
+
+export type DeleteCommentResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteCommentResponse = DeleteCommentResponses[keyof DeleteCommentResponses];
+
+export type EditCommentData = {
+    body: EditCommentRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/comments/{id}';
+};
+
+export type EditCommentResponses = {
+    /**
+     * OK
+     */
+    200: CommentResponse;
+};
+
+export type EditCommentResponse = EditCommentResponses[keyof EditCommentResponses];
+
 export type ListContentsData = {
     body?: never;
     path?: never;
     query?: {
-        search_query?: string;
+        q?: string;
+        type?: Array<'resource' | 'guide' | 'path'>;
+        subjectId?: string;
+        entryLevel?: 'NEWCOMER' | 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+        exitLevel?: 'BEGINNER' | 'INTERMEDIATE' | 'COMPETENT' | 'EXPERT';
+        language?: Array<string>;
+        resourceType?: Array<string>;
+        host?: Array<string>;
+        provider?: Array<string>;
+        purpose?: 'BREADTH_AND_DEPTH' | 'BREADTH' | 'DEPTH';
+        durationMin?: number;
+        durationMax?: number;
+        contributorId?: string;
+        sort?: 'relevance' | 'newest' | 'score' | 'longest' | 'shortest';
+        period?: 'week' | 'month' | 'all';
         cursor?: string;
         limit?: number;
     };
@@ -189,6 +763,130 @@ export type ListContentsResponses = {
 };
 
 export type ListContentsResponse = ListContentsResponses[keyof ListContentsResponses];
+
+export type CreateGuideData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/guides';
+};
+
+export type CreateGuideResponses = {
+    /**
+     * Created
+     */
+    201: GuideResponse;
+};
+
+export type CreateGuideResponse = CreateGuideResponses[keyof CreateGuideResponses];
+
+export type DeleteGuideData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guides/{id}';
+};
+
+export type DeleteGuideResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteGuideResponse = DeleteGuideResponses[keyof DeleteGuideResponses];
+
+export type GetGuideData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guides/{id}';
+};
+
+export type GetGuideResponses = {
+    /**
+     * OK
+     */
+    200: GuideResponse;
+};
+
+export type GetGuideResponse = GetGuideResponses[keyof GetGuideResponses];
+
+export type SaveGuideData = {
+    body: GuideDocument;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guides/{id}';
+};
+
+export type SaveGuideResponses = {
+    /**
+     * OK
+     */
+    200: GuideResponse;
+};
+
+export type SaveGuideResponse = SaveGuideResponses[keyof SaveGuideResponses];
+
+export type PublishGuideData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guides/{id}/publish';
+};
+
+export type PublishGuideResponses = {
+    /**
+     * OK
+     */
+    200: GuideResponse;
+};
+
+export type PublishGuideResponse = PublishGuideResponses[keyof PublishGuideResponses];
+
+export type GetGuideUsedInData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/guides/{id}/used-in';
+};
+
+export type GetGuideUsedInResponses = {
+    /**
+     * OK
+     */
+    200: Array<UsedInItem>;
+};
+
+export type GetGuideUsedInResponse = GetGuideUsedInResponses[keyof GetGuideUsedInResponses];
+
+export type ListHostsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+    };
+    url: '/api/v1/hosts';
+};
+
+export type ListHostsResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type ListHostsResponse = ListHostsResponses[keyof ListHostsResponses];
 
 export type ListLanguagesData = {
     body?: never;
@@ -205,6 +903,359 @@ export type ListLanguagesResponses = {
 };
 
 export type ListLanguagesResponse = ListLanguagesResponses[keyof ListLanguagesResponses];
+
+export type ListMyDraftsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/me/drafts';
+};
+
+export type ListMyDraftsResponses = {
+    /**
+     * OK
+     */
+    200: Array<DraftItem>;
+};
+
+export type ListMyDraftsResponse = ListMyDraftsResponses[keyof ListMyDraftsResponses];
+
+export type GetAuditLogData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cursor?: number;
+        limit?: number;
+    };
+    url: '/api/v1/moderation/audit';
+};
+
+export type GetAuditLogResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageAuditEntry;
+};
+
+export type GetAuditLogResponse = GetAuditLogResponses[keyof GetAuditLogResponses];
+
+export type UnblockUrlOrHostData = {
+    body: BlockRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/moderation/blocklist';
+};
+
+export type UnblockUrlOrHostResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type UnblockUrlOrHostResponse = UnblockUrlOrHostResponses[keyof UnblockUrlOrHostResponses];
+
+export type GetBlocklistData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/moderation/blocklist';
+};
+
+export type GetBlocklistResponses = {
+    /**
+     * OK
+     */
+    200: Array<BlockEntryResponse>;
+};
+
+export type GetBlocklistResponse = GetBlocklistResponses[keyof GetBlocklistResponses];
+
+export type BlockUrlOrHostData = {
+    body: BlockRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/moderation/blocklist';
+};
+
+export type BlockUrlOrHostResponses = {
+    /**
+     * Created
+     */
+    201: BlockEntryResponse;
+};
+
+export type BlockUrlOrHostResponse = BlockUrlOrHostResponses[keyof BlockUrlOrHostResponses];
+
+export type RemoveContentData = {
+    body: ReasonRequest;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/content/{type}/{id}/remove';
+};
+
+export type RemoveContentResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RemoveContentResponse = RemoveContentResponses[keyof RemoveContentResponses];
+
+export type RestoreContentData = {
+    body: ReasonRequest;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/content/{type}/{id}/restore';
+};
+
+export type RestoreContentResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RestoreContentResponse = RestoreContentResponses[keyof RestoreContentResponses];
+
+export type GetModerationQueueData = {
+    body?: never;
+    path?: never;
+    query?: {
+        cursor?: string;
+        limit?: number;
+    };
+    url: '/api/v1/moderation/queue';
+};
+
+export type GetModerationQueueResponses = {
+    /**
+     * OK
+     */
+    200: CursorPageQueueItem;
+};
+
+export type GetModerationQueueResponse = GetModerationQueueResponses[keyof GetModerationQueueResponses];
+
+export type ModerateResourceMetadataData = {
+    body: EditResourceRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/resources/{id}';
+};
+
+export type ModerateResourceMetadataResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type ModerateResourceMetadataResponse = ModerateResourceMetadataResponses[keyof ModerateResourceMetadataResponses];
+
+export type DismissReportsData = {
+    body: ReasonRequest;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT' | 'USER';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/targets/{type}/{id}/dismiss';
+};
+
+export type DismissReportsResponses = {
+    /**
+     * OK
+     */
+    200: DismissResponse;
+};
+
+export type DismissReportsResponse = DismissReportsResponses[keyof DismissReportsResponses];
+
+export type BanUserData = {
+    body: BanRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/users/{id}/ban';
+};
+
+export type BanUserResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type BanUserResponse = BanUserResponses[keyof BanUserResponses];
+
+export type UnbanUserData = {
+    body: ReasonRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/moderation/users/{id}/unban';
+};
+
+export type UnbanUserResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type UnbanUserResponse = UnbanUserResponses[keyof UnbanUserResponses];
+
+export type CreatePathData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/paths';
+};
+
+export type CreatePathResponses = {
+    /**
+     * Created
+     */
+    201: PathResponse;
+};
+
+export type CreatePathResponse = CreatePathResponses[keyof CreatePathResponses];
+
+export type DeletePathData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/paths/{id}';
+};
+
+export type DeletePathResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeletePathResponse = DeletePathResponses[keyof DeletePathResponses];
+
+export type GetPathData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/paths/{id}';
+};
+
+export type GetPathResponses = {
+    /**
+     * OK
+     */
+    200: PathResponse;
+};
+
+export type GetPathResponse = GetPathResponses[keyof GetPathResponses];
+
+export type SavePathData = {
+    body: PathDocument;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/paths/{id}';
+};
+
+export type SavePathResponses = {
+    /**
+     * OK
+     */
+    200: PathResponse;
+};
+
+export type SavePathResponse = SavePathResponses[keyof SavePathResponses];
+
+export type PublishPathData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/paths/{id}/publish';
+};
+
+export type PublishPathResponses = {
+    /**
+     * OK
+     */
+    200: PathResponse;
+};
+
+export type PublishPathResponse = PublishPathResponses[keyof PublishPathResponses];
+
+export type GetProfileData = {
+    body?: never;
+    path: {
+        username: string;
+    };
+    query?: never;
+    url: '/api/v1/profiles/{username}';
+};
+
+export type GetProfileResponses = {
+    /**
+     * OK
+     */
+    200: ProfileResponse;
+};
+
+export type GetProfileResponse = GetProfileResponses[keyof GetProfileResponses];
+
+export type ListProvidersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        q?: string;
+    };
+    url: '/api/v1/providers';
+};
+
+export type ListProvidersResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type ListProvidersResponse = ListProvidersResponses[keyof ListProvidersResponses];
+
+export type CreateReportData = {
+    body: ReportRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/reports';
+};
+
+export type CreateReportResponses = {
+    /**
+     * Created
+     */
+    201: ReportResponse;
+};
+
+export type CreateReportResponse = CreateReportResponses[keyof CreateReportResponses];
 
 export type ListResourceTypesData = {
     body?: never;
@@ -344,6 +1395,24 @@ export type GetResourceResponses = {
 
 export type GetResourceResponse = GetResourceResponses[keyof GetResourceResponses];
 
+export type GetResourceUsedInData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/resources/{id}/used-in';
+};
+
+export type GetResourceUsedInResponses = {
+    /**
+     * OK
+     */
+    200: Array<UsedInItem>;
+};
+
+export type GetResourceUsedInResponse = GetResourceUsedInResponses[keyof GetResourceUsedInResponses];
+
 export type SignInData = {
     body: SignInRequest;
     path?: never;
@@ -426,6 +1495,24 @@ export type GetSubjectResponses = {
 
 export type GetSubjectResponse = GetSubjectResponses[keyof GetSubjectResponses];
 
+export type RenameSubjectData = {
+    body: RenameSubjectRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/subjects/{id}';
+};
+
+export type RenameSubjectResponses = {
+    /**
+     * OK
+     */
+    200: SubjectResponse;
+};
+
+export type RenameSubjectResponse = RenameSubjectResponses[keyof RenameSubjectResponses];
+
 export type SignUpData = {
     body: SignUpRequest;
     path?: never;
@@ -458,6 +1545,22 @@ export type GetCurrentUserResponses = {
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];
 
+export type UpdateCurrentUserData = {
+    body: UpdateProfileRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/users/me';
+};
+
+export type UpdateCurrentUserResponses = {
+    /**
+     * OK
+     */
+    200: UserResponse;
+};
+
+export type UpdateCurrentUserResponse = UpdateCurrentUserResponses[keyof UpdateCurrentUserResponses];
+
 export type GetUserProfileData = {
     body?: never;
     path: {
@@ -475,3 +1578,60 @@ export type GetUserProfileResponses = {
 };
 
 export type GetUserProfileResponse = GetUserProfileResponses[keyof GetUserProfileResponses];
+
+export type WithdrawVoteData = {
+    body?: never;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{type}/{id}';
+};
+
+export type WithdrawVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteSummary;
+};
+
+export type WithdrawVoteResponse = WithdrawVoteResponses[keyof WithdrawVoteResponses];
+
+export type GetVotesData = {
+    body?: never;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{type}/{id}';
+};
+
+export type GetVotesResponses = {
+    /**
+     * OK
+     */
+    200: VoteSummary;
+};
+
+export type GetVotesResponse = GetVotesResponses[keyof GetVotesResponses];
+
+export type CastVoteData = {
+    body: VoteRequest;
+    path: {
+        type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/votes/{type}/{id}';
+};
+
+export type CastVoteResponses = {
+    /**
+     * OK
+     */
+    200: VoteSummary;
+};
+
+export type CastVoteResponse = CastVoteResponses[keyof CastVoteResponses];
