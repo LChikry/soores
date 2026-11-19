@@ -15,7 +15,13 @@
     "more": "المزيد",
     "account": "الحساب",
     "signOut": "تسجيل الخروج",
-    "signedInAs": "متصل باسم {name}"
+    "signedInAs": "متصل باسم {name}",
+    "profile": "ملفك الشخصي",
+    "myStuff": "محتوياتي",
+    "settings": "الإعدادات",
+    "moderation": "الإشراف",
+    "adminUsers": "المستخدمون",
+    "adminSubjects": "المواضيع"
   },
   "search": {
     "label": "بحث",
@@ -633,5 +639,71 @@
       "all": "لا أصوات بعد."
     },
     "emptyHint": "صوّت لما ساعدك على التعلّم: سيتبعه الترتيب."
+  },
+  "profile": {
+    "joined": "انضم في {date}",
+    "links": "الروابط",
+    "contributions": "المساهمات",
+    "resources": "الموارد",
+    "guides": "الأدلة",
+    "paths": "المسارات",
+    "count": {
+      "resources": "{count} مورد",
+      "guides": "{count} دليل",
+      "paths": "{count} مسار"
+    },
+    "empty": "لم يُنشر شيء هنا بعد.",
+    "reportUser": "الإبلاغ عن هذا المستخدم",
+    "notFoundTitle": "مستخدم غير موجود",
+    "edit": "تعديل الملف الشخصي"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "intro": "ما يراه الآخرون في ملفك الشخصي وبجانب ما تشاركه.",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "username": "اسم المستخدم",
+    "usernameHint": "من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة أو شرطة سفلية. ملفك الشخصي في /u/{username}.",
+    "usernameTaken": "اسم المستخدم هذا مأخوذ.",
+    "displayNameHint": "يظهر هكذا: «{name}».",
+    "bio": "نبذة",
+    "bioHint": "300 حرف كحد أقصى.",
+    "avatarUrl": "رابط الصورة الرمزية",
+    "avatarHint": "رابط إلى صورة (https://…). اتركه فارغًا لإظهار الأحرف الأولى من اسمك.",
+    "avatarPreview": "معاينة",
+    "links": "الروابط",
+    "linksHint": "5 كحد أقصى: موقعك، GitHub، LinkedIn…",
+    "addLink": "إضافة رابط",
+    "removeLink": "إزالة الرابط {number}",
+    "link": "الرابط {number}",
+    "invalidUrl": "أدخل رابطًا يبدأ بـ https://.",
+    "save": "حفظ التغييرات",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ.",
+    "viewProfile": "عرض ملفك الشخصي"
+  },
+  "me": {
+    "title": "محتوياتي",
+    "drafts": "المسودات",
+    "published": "المنشورة",
+    "resourceDrafts": "مسودات الموارد",
+    "resourceDraftsHint": "روابط بدأت إضافتها. تُحفظ 24 ساعة.",
+    "curationDrafts": "مسودات الأدلة والمسارات",
+    "noDrafts": "لا مسودات.",
+    "nothingPublished": "لم تنشر شيئًا بعد.",
+    "continue": "متابعة",
+    "discard": "حذف",
+    "discardTitle": "حذف هذه المسودة؟",
+    "discardBody": "ستُحذف نهائيًا.",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "view": "عرض",
+    "updated": "عُدّل {time}",
+    "untitled": "بلا عنوان",
+    "loadMore": "عرض المزيد",
+    "createGuide": "دليل جديد",
+    "createPath": "مسار جديد",
+    "addResource": "إضافة مورد",
+    "cancel": "إلغاء"
   }
 }

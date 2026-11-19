@@ -4,7 +4,16 @@
 // always shows "Sign in", and signed-in users see it switch to their account right after the page loads.
 // The prerendered page stays the same for everyone, which is what lets a CDN cache it.
 
-import { SignOutIcon, UserCircleIcon } from '@phosphor-icons/react';
+import {
+  GearIcon,
+  ShieldCheckIcon,
+  SignOutIcon,
+  StackIcon,
+  TagIcon,
+  UserCircleIcon,
+  UserIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -21,6 +30,7 @@ import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
 import { interpolate } from '@/i18n/interpolate';
 import { signInHref } from '@/lib/auth/next-path';
+import { canModerate, isAdmin, type Role } from '@/lib/auth/roles';
 import { useMe, useSignOut } from '@/lib/auth/session';
 import { useHydrated } from '@/lib/hydrated';
 
@@ -43,7 +53,9 @@ function LiveAccountItem(props: AccountItemProps) {
   // Only rendered in the browser, where the query string is known without suspending.
   const search = useSearchParams().toString();
   if (!me) return <SignInLink {...props} search={search} />;
-  return <AccountMenu {...props} me={{ id: me.id, username: me.username, displayName: displayName(me) }} />;
+  return (
+    <AccountMenu {...props} me={{ id: me.id, username: me.username, displayName: displayName(me), avatarUrl: me.avatarUrl, role: me.role }} />
+  );
 }
 
 function SignInLink({ lang, labels, pathname, search = '' }: AccountItemProps & { search?: string }) {
@@ -64,7 +76,7 @@ function AccountMenu({
   labels,
   side,
   me,
-}: AccountItemProps & { me: { id: string; username: string; displayName: string } }) {
+}: AccountItemProps & { me: { id: string; username: string; displayName: string; avatarUrl?: string; role: Role } }) {
   const signOut = useSignOut();
 
   return (
@@ -84,6 +96,52 @@ function AccountMenu({
             {interpolate(labels.signedInAs, { name: `@${me.username}` })}
           </span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={`/${lang}/u/${me.username}`}>
+            <UserIcon aria-hidden />
+            {labels.profile}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/${lang}/me`}>
+            <StackIcon aria-hidden />
+            {labels.myStuff}
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/${lang}/settings`}>
+            <GearIcon aria-hidden />
+            {labels.settings}
+          </Link>
+        </DropdownMenuItem>
+        {canModerate(me.role) && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={`/${lang}/moderation`}>
+                <ShieldCheckIcon aria-hidden />
+                {labels.moderation}
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+        {isAdmin(me.role) && (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href={`/${lang}/admin/users`}>
+                <UsersIcon aria-hidden />
+                {labels.adminUsers}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href={`/${lang}/admin/subjects`}>
+                <TagIcon aria-hidden />
+                {labels.adminSubjects}
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={signOut.isPending} onSelect={() => signOut.mutate()}>
           <SignOutIcon aria-hidden className="rtl:-scale-x-100" />

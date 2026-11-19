@@ -60,7 +60,7 @@ export function ResourceView({ resource, subject, contributor, usedIn, related, 
     newResource: dict.newResource,
     purposeValues: m.purposeValues,
   };
-  const author = contributor ? { id: contributor.id, username: contributor.username, displayName: contributor.displayName } : null;
+  const author = contributor ? { id: contributor.id, username: contributor.username, displayName: contributor.displayName, avatarUrl: contributor.avatarUrl } : null;
   const relatedOthers = related.filter((item) => item.id !== resource.id).slice(0, 6);
 
   const openOn: ReactNode = (

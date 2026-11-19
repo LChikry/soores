@@ -15,7 +15,13 @@
     "more": "More",
     "account": "Account",
     "signOut": "Sign out",
-    "signedInAs": "Signed in as {name}"
+    "signedInAs": "Signed in as {name}",
+    "profile": "Your profile",
+    "myStuff": "My stuff",
+    "settings": "Settings",
+    "moderation": "Moderation",
+    "adminUsers": "Users",
+    "adminSubjects": "Subjects"
   },
   "search": {
     "label": "Search",
@@ -633,5 +639,71 @@
       "all": "No votes yet."
     },
     "emptyHint": "Vote on what helped you learn: the ranking follows."
+  },
+  "profile": {
+    "joined": "Joined {date}",
+    "links": "Links",
+    "contributions": "Contributions",
+    "resources": "Resources",
+    "guides": "Guides",
+    "paths": "Paths",
+    "count": {
+      "resources": "{count} resources",
+      "guides": "{count} guides",
+      "paths": "{count} paths"
+    },
+    "empty": "Nothing published here yet.",
+    "reportUser": "Report this user",
+    "notFoundTitle": "No such user",
+    "edit": "Edit profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "intro": "What others see on your profile and next to what you share.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "username": "Username",
+    "usernameHint": "3 to 30 letters, digits, dots, dashes or underscores. Your profile is at /u/{username}.",
+    "usernameTaken": "This username is already taken.",
+    "displayNameHint": "Shown as “{name}”.",
+    "bio": "Bio",
+    "bioHint": "Up to 300 characters.",
+    "avatarUrl": "Avatar link",
+    "avatarHint": "A link to an image (https://…). Leave empty to show your initials.",
+    "avatarPreview": "Preview",
+    "links": "Links",
+    "linksHint": "Up to 5: your website, GitHub, LinkedIn…",
+    "addLink": "Add a link",
+    "removeLink": "Remove link {number}",
+    "link": "Link {number}",
+    "invalidUrl": "Enter a link starting with https://.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "viewProfile": "View your profile"
+  },
+  "me": {
+    "title": "My stuff",
+    "drafts": "Drafts",
+    "published": "Published",
+    "resourceDrafts": "Resource drafts",
+    "resourceDraftsHint": "Links you started adding. Kept for 24 hours.",
+    "curationDrafts": "Guide and path drafts",
+    "noDrafts": "No drafts.",
+    "nothingPublished": "You haven't published anything yet.",
+    "continue": "Continue",
+    "discard": "Discard",
+    "discardTitle": "Discard this draft?",
+    "discardBody": "It's deleted for good.",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "updated": "Updated {time}",
+    "untitled": "Untitled",
+    "loadMore": "Show more",
+    "createGuide": "New guide",
+    "createPath": "New path",
+    "addResource": "Add a resource",
+    "cancel": "Cancel"
   }
 }

@@ -44,7 +44,7 @@ export function ContentHeader({
   title: string;
   titleLang?: string;
   subject?: { id: string; name: string } | null;
-  author?: { username: string; displayName: string; id: string } | null;
+  author?: { username: string; displayName: string; id: string; avatarUrl?: string } | null;
   createdAt: string;
   updatedAt?: string;
   thumbnailUrl?: string;

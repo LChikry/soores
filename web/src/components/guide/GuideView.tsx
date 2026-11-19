@@ -148,7 +148,7 @@ export function GuideView({
   const p = dict.contentPage;
   const ids = (name: string) => `${name}-${guide.id}`;
   const messages = { ...pickCommunityMessages(dict), contentPage: p };
-  const author = guide.author ? { id: guide.author.id, username: guide.author.username, displayName: guide.author.displayName } : null;
+  const author = guide.author ? { id: guide.author.id, username: guide.author.username, displayName: guide.author.displayName, avatarUrl: guide.author.avatarUrl } : null;
   const title = guide.title ?? dict.builder.untitled;
   const itemCount = (guide.mainResource ? 1 : 0) + guide.supplements.length;
   const banner =

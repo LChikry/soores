@@ -15,7 +15,13 @@
     "more": "Plus",
     "account": "Compte",
     "signOut": "Se déconnecter",
-    "signedInAs": "Connecté en tant que {name}"
+    "signedInAs": "Connecté en tant que {name}",
+    "profile": "Votre profil",
+    "myStuff": "Mes contenus",
+    "settings": "Paramètres",
+    "moderation": "Modération",
+    "adminUsers": "Utilisateurs",
+    "adminSubjects": "Sujets"
   },
   "search": {
     "label": "Recherche",
@@ -633,5 +639,71 @@
       "all": "Aucun vote pour l'instant."
     },
     "emptyHint": "Votez pour ce qui vous a aidé à apprendre : le classement suivra."
+  },
+  "profile": {
+    "joined": "Inscrit le {date}",
+    "links": "Liens",
+    "contributions": "Contributions",
+    "resources": "Ressources",
+    "guides": "Guides",
+    "paths": "Parcours",
+    "count": {
+      "resources": "{count} ressources",
+      "guides": "{count} guides",
+      "paths": "{count} parcours"
+    },
+    "empty": "Rien de publié ici pour l'instant.",
+    "reportUser": "Signaler cet utilisateur",
+    "notFoundTitle": "Utilisateur introuvable",
+    "edit": "Modifier le profil"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "intro": "Ce que les autres voient sur votre profil et à côté de ce que vous partagez.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "username": "Nom d'utilisateur",
+    "usernameHint": "3 à 30 lettres, chiffres, points, tirets ou tirets bas. Votre profil est à /u/{username}.",
+    "usernameTaken": "Ce nom d'utilisateur est déjà pris.",
+    "displayNameHint": "Affiché « {name} ».",
+    "bio": "Bio",
+    "bioHint": "300 caractères au plus.",
+    "avatarUrl": "Lien de l'avatar",
+    "avatarHint": "Un lien vers une image (https://…). Laissez vide pour afficher vos initiales.",
+    "avatarPreview": "Aperçu",
+    "links": "Liens",
+    "linksHint": "5 au plus : votre site, GitHub, LinkedIn…",
+    "addLink": "Ajouter un lien",
+    "removeLink": "Retirer le lien {number}",
+    "link": "Lien {number}",
+    "invalidUrl": "Saisissez un lien commençant par https://.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré.",
+    "viewProfile": "Voir votre profil"
+  },
+  "me": {
+    "title": "Mes contenus",
+    "drafts": "Brouillons",
+    "published": "Publiés",
+    "resourceDrafts": "Brouillons de ressources",
+    "resourceDraftsHint": "Des liens que vous avez commencé à ajouter. Conservés 24 heures.",
+    "curationDrafts": "Brouillons de guides et parcours",
+    "noDrafts": "Aucun brouillon.",
+    "nothingPublished": "Vous n'avez encore rien publié.",
+    "continue": "Continuer",
+    "discard": "Supprimer",
+    "discardTitle": "Supprimer ce brouillon ?",
+    "discardBody": "Il est supprimé définitivement.",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "view": "Voir",
+    "updated": "Modifié {time}",
+    "untitled": "Sans titre",
+    "loadMore": "Afficher plus",
+    "createGuide": "Nouveau guide",
+    "createPath": "Nouveau parcours",
+    "addResource": "Ajouter une ressource",
+    "cancel": "Annuler"
   }
 }

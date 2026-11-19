@@ -26,7 +26,7 @@ import { hueStyle } from '@/lib/format/hue';
 export function PathView({ path, subject, lang, dict }: { path: PathResponse; subject: SubjectResponse | null; lang: Locale; dict: Messages }) {
   const p = dict.contentPage;
   const messages = { ...pickCommunityMessages(dict), contentPage: p };
-  const author = path.author ? { id: path.author.id, username: path.author.username, displayName: path.author.displayName } : null;
+  const author = path.author ? { id: path.author.id, username: path.author.username, displayName: path.author.displayName, avatarUrl: path.author.avatarUrl } : null;
   const title = path.title ?? dict.builder.untitled;
   const itemCount = path.sections.reduce((total, section) => total + section.items.length, 0);
   const banner =

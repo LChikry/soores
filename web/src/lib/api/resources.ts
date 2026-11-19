@@ -10,10 +10,12 @@ import {
   getResource,
   getResourceUsedIn,
   getSubject,
+  getProfile,
   getUserProfile,
   listSubjects,
   type GuideResponse,
   type PathResponse,
+  type ProfileResponse,
   type ResourceResponse,
   type SubjectResponse,
   type UsedInItem,
@@ -49,6 +51,14 @@ export async function getUserProfileById(id: string): Promise<UserSummary | null
   cacheTag(`user:${id}`);
   const { data, response } = await getUserProfile({ client: serverClient, path: { id } });
   return found(data, response, `user ${id}`);
+}
+
+export async function getProfileByUsername(username: string): Promise<ProfileResponse | null> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(`profile:${username}`);
+  const { data, response } = await getProfile({ client: serverClient, path: { username } });
+  return found(data, response, `profile ${username}`);
 }
 
 export async function getSubjects(): Promise<SubjectResponse[]> {
