@@ -188,7 +188,7 @@ function VirtualRows({
               aria-posinset={row.index * columns + column + 1}
               aria-setsize={setSize}
             >
-              <ContentCard item={item} lang={lang} dict={dict} rank={numbered ? row.index * columns + column + 1 : undefined} />
+              <ContentCard item={item} lang={lang} dict={dict} rank={numbered ? row.index * columns + column + 1 : undefined} priority={row.index === 0} />
             </div>
           ))}
         </div>

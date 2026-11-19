@@ -115,7 +115,7 @@ export function AsyncMultiSelect({
             id={`${id}-list`}
             role="listbox"
             aria-label={label}
-            className="absolute inset-x-0 top-full z-10 mt-1 max-h-60 overflow-y-auto rounded-lg border bg-popover p-1 shadow-md"
+            className="mt-1 max-h-60 overflow-y-auto rounded-lg border bg-popover p-1"
           >
             {results.isSuccess && options.length === 0 && <li className="px-2 py-1.5 text-sm text-muted-foreground">{m.noMatches}</li>}
             {options.map((option, index) => (

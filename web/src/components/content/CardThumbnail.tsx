@@ -36,10 +36,12 @@ export function CardThumbnail({
   item,
   lang,
   dict,
+  priority,
 }: {
   item: ContentCard;
   lang: Locale;
   dict: CardMessages;
+  priority?: boolean;
 }) {
   const entry = levelLabel(item.entryLevel, dict.level);
   const exit = levelLabel(item.exitLevel, dict.level);
@@ -74,7 +76,7 @@ export function CardThumbnail({
         <span className="line-clamp-1 text-base font-semibold">{fallbackTitle}</span>
         {fallbackSubtitle && <span className="text-xs">{fallbackSubtitle}</span>}
       </div>
-      {item.thumbnailUrl && <ThumbnailImage src={item.thumbnailUrl} />}
+      {item.thumbnailUrl && <ThumbnailImage src={item.thumbnailUrl} priority={priority} />}
 
       <div className="absolute start-2 top-2 flex flex-col items-start gap-1">
         <Badge>{dict.contentType[item.type]}</Badge>

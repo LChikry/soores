@@ -134,7 +134,7 @@ export function ContentHeader({
             <TypeIcon className="size-8 opacity-70" />
             {thumbnailFallback && <span className="line-clamp-2 text-lg font-semibold">{thumbnailFallback}</span>}
           </div>
-          {thumbnailUrl && <ThumbnailImage src={thumbnailUrl} />}
+          {thumbnailUrl && <ThumbnailImage src={thumbnailUrl} priority />}
         </div>
       </div>
       {actions}
