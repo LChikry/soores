@@ -207,7 +207,6 @@ class AuthFlowTests {
     void protectedEndpointsNeedASession() throws Exception {
         TestBrowser visitor = new TestBrowser(port);
 
-        assertThat(visitor.get("/api/v1/subjects").statusCode()).isEqualTo(401);
         assertThat(visitor.get("/api/v1/users/me").statusCode()).isEqualTo(401);
         assertThat(visitor.post("/api/v1/subjects", "{\"name\":\"x\"}").statusCode()).isEqualTo(401);
         assertThat(visitor.post("/api/v1/resources", "{}").statusCode()).isEqualTo(401);
@@ -223,7 +222,7 @@ class AuthFlowTests {
         browser.post("/api/v1/users", signUpJson(email, "correct-horse"));
 
         browser.sendCsrfHeader = false;
-        assertThat(browser.post("/api/v1/subjects", "{\"name\":\"x\"}").statusCode()).isEqualTo(403);
+        assertThat(browser.post("/api/v1/comments", "{}").statusCode()).isEqualTo(403);
         assertThat(browser.post("/api/v1/resources-drafts", "{\"url\":\"https://example.com\"}").statusCode()).isEqualTo(403);
     }
 
@@ -232,7 +231,8 @@ class AuthFlowTests {
         TestBrowser visitor = new TestBrowser(port);
 
         assertThat(visitor.get("/api/v1/resources").statusCode()).isEqualTo(200);
-        assertThat(visitor.get("/api/v1/contents?search_query=spring").statusCode()).isEqualTo(200);
+        assertThat(visitor.get("/api/v1/contents?q=spring").statusCode()).isEqualTo(200);
+        assertThat(visitor.get("/api/v1/subjects").statusCode()).as("public since Release 2").isEqualTo(200);
         assertThat(visitor.get("/api/v1/resources/does-not-exist").statusCode()).isEqualTo(404);
         assertThat(visitor.get("/actuator/health").statusCode()).isEqualTo(200);
         assertThat(visitor.cookies).doesNotContainKey("SESSION");
@@ -247,8 +247,6 @@ class AuthFlowTests {
         String email = uniqueEmail();
         String userId = json(browser.post("/api/v1/users", signUpJson(email, "correct-horse"))).get("id").asString();
 
-        HttpResponse<String> subject = browser.post("/api/v1/subjects", "{\"name\":\"Subject %s\"}".formatted(Ulid.next()));
-        assertThat(subject.statusCode()).isEqualTo(201);
         HttpResponse<String> draft = browser.post("/api/v1/resources-drafts",
                 "{\"url\":\"https://example.com/%s\"}".formatted(Ulid.next()));
         assertThat(draft.statusCode()).isEqualTo(201);
@@ -257,7 +255,7 @@ class AuthFlowTests {
         HttpResponse<String> resource = browser.post("/api/v1/resources", """
                 {"draftId":"%s","subjectId":"%s","entryLevel":"NEWCOMER","exitLevel":"BEGINNER",
                  "materialPurpose":"DEPTH","resourceType":"course"}
-                """.formatted(json(draft).get("id").asString(), json(subject).get("id").asString()));
+                """.formatted(json(draft).get("id").asString(), TestUsers.SUBJECT));
         assertThat(resource.statusCode()).isEqualTo(201);
         assertThat(json(resource).get("contributorId").asString()).isEqualTo(userId);
         assertThat(json(resource).get("estimatedDurationMinutes").asInt()).isEqualTo(42);

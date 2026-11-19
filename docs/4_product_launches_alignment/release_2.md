@@ -327,7 +327,8 @@ Cursor is opaque (encodes the sort value + id), so every sort pages correctly.
 | GET | `/moderation/audit?cursor=` | M | newest first |
 
 Errors stay RFC 9457 problem details. Business errors carry a stable `code` (`blocked`, `own_content`,
-`stale_version`, `already_reported`, `banned`, `incomplete`) so the frontend can translate them.
+`stale_version`, `already_reported`, `banned`, `incomplete`, and `invalid` for a guide/path save with bad
+references or annotations) so the frontend can translate them.
 
 ## Timeline and cross-team dependencies
 

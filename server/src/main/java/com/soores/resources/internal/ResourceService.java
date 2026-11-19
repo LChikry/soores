@@ -1,5 +1,6 @@
 package com.soores.resources.internal;
 
+import com.soores.shared.CurrentUser;
 import com.soores.shared.CursorPage;
 import java.util.HashSet;
 import java.util.List;
@@ -23,21 +24,24 @@ public class ResourceService {
     private final ResourceTypeRepository types;
     private final ProviderRepository providers;
     private final LanguageRepository languages;
+    private final ResourceEvents events;
 
     public ResourceService(ResourceRepository resources, ResourceDraftRepository drafts,
-                           ResourceTypeRepository types, ProviderRepository providers, LanguageRepository languages) {
+                           ResourceTypeRepository types, ProviderRepository providers, LanguageRepository languages,
+                           ResourceEvents events) {
         this.resources = resources;
         this.drafts = drafts;
         this.types = types;
         this.providers = providers;
         this.languages = languages;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
     public CursorPage<Resource> list(String q, String cursor, int limit) {
         int size = Math.min(Math.max(limit, 1), MAX_PAGE_SIZE);
         String before = cursor == null || cursor.isBlank() ? AFTER_EVERY_ID : cursor;
-        Specification<Resource> where = ResourceSpecifications.idBefore(before);
+        Specification<Resource> where = ResourceSpecifications.idBefore(before).and(ResourceSpecifications.visible());
         if (q != null && !q.isBlank()) {
             where = where.and(ResourceSpecifications.titleHasEveryWord(q));
         }
@@ -51,10 +55,21 @@ public class ResourceService {
         return new CursorPage<>(items, nextCursor);
     }
 
+    // A removed resource is still shown to its contributor and to moderators (with the reason); everyone else gets 404.
     @Transactional(readOnly = true)
     public Resource get(String id) {
-        return resources.findById(id)
+        Resource resource = resources.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found"));
+        if (!resource.isVisible() && !mayManage(resource)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");
+        }
+        return resource;
+    }
+
+    // The contributor or a moderator: they see a removed resource and why it was removed.
+    static boolean mayManage(Resource resource) {
+        String me = CurrentUser.idOrNull();
+        return CurrentUser.isModerator() || (me != null && me.equals(resource.getContributorId()));
     }
 
     @Transactional
@@ -101,6 +116,7 @@ public class ResourceService {
         Resource resource = resources.save(new Resource(draft, metadata, contributorId, request.subjectId(),
                 request.entryLevel(), request.exitLevel(), request.materialPurpose(), subtitles, prerequisites));
         drafts.delete(draft); // a draft is deleted once it is submitted
+        events.upserted(resource); // catalog indexes it for search
         return resource;
         // An unknown subjectId is refused by the database's foreign key: ErrorHandler answers 400.
     }

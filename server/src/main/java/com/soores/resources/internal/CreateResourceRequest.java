@@ -1,7 +1,8 @@
 package com.soores.resources.internal;
 
-import com.soores.resources.EntryLevel;
-import com.soores.resources.ExitLevel;
+import com.soores.shared.content.EntryLevel;
+import com.soores.shared.content.ExitLevel;
+import com.soores.shared.content.MaterialPurpose;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

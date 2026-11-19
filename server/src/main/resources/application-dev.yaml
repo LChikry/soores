@@ -3,3 +3,7 @@ spring:
   flyway:
     # db/dev-seed holds made-up users and real public links to browse (R__dev_seed.sql). Never loaded outside dev.
     locations: classpath:db/migration,classpath:db/dev-seed
+soores:
+  content-index:
+    # The dev seed inserts rows with SQL (no events): rebuild catalog's search index from the owners at every start.
+    rebuild-on-startup: true

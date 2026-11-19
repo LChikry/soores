@@ -1,0 +1,116 @@
+package com.soores;
+
+import static com.soores.TestUsers.eventually;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.soores.resources.internal.metadata.MetadataFetchers;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import tools.jackson.databind.JsonNode;
+
+// B3: votes, scores and comments.
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(TestDatabase.class)
+class CommunityTests {
+
+    @MockitoBean
+    MetadataFetchers fetchers;
+
+    @LocalServerPort
+    int port;
+
+    private TestUsers.Account author;
+    private String resourceId;
+
+    @BeforeEach
+    void aPublishedResource() throws Exception {
+        author = TestUsers.signUp(port);
+        resourceId = TestUsers.publishResource(author, fetchers, "Votable", "article");
+    }
+
+    @Test
+    void aVoteIsCastChangedAndWithdrawnAndTheScoreFollows() throws Exception {
+        TestUsers.Account voter = TestUsers.signUp(port);
+        String path = "/api/v1/votes/resource/" + resourceId;
+
+        HttpResponse<String> up = voter.browser().put(path, "{\"value\":\"UP\"}");
+        assertThat(up.statusCode()).isEqualTo(200);
+        assertThat(TestBrowser.json(up).get("myVote").asString()).isEqualTo("UP");
+        eventually(() -> TestBrowser.json(voter.browser().get(path)).get("upvotes").asInt() == 1);
+
+        voter.browser().put(path, "{\"value\":\"DOWN\"}");
+        eventually(() -> {
+            JsonNode votes = TestBrowser.json(voter.browser().get(path));
+            return votes.get("downvotes").asInt() == 1 && votes.get("upvotes").asInt() == 0
+                    && votes.get("netVotes").asInt() == -1 && votes.get("myVote").asString().equals("DOWN");
+        });
+
+        assertThat(voter.browser().delete(path).statusCode()).isEqualTo(200);
+        eventually(() -> TestBrowser.json(new TestBrowser(port).get(path)).get("downvotes").asInt() == 0);
+        assertThat(TestBrowser.json(new TestBrowser(port).get(path)).has("myVote")).as("visitors have none").isFalse();
+        assertThat(voter.browser().delete(path).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void nobodyVotesOnTheirOwnContentAndVisitorsMustSignIn() throws Exception {
+        HttpResponse<String> own = author.browser().put("/api/v1/votes/resource/" + resourceId, "{\"value\":\"UP\"}");
+        assertThat(own.statusCode()).isEqualTo(403);
+        assertThat(TestBrowser.json(own).get("code").asString()).isEqualTo("own_content");
+        assertThat(new TestBrowser(port).put("/api/v1/votes/resource/" + resourceId, "{\"value\":\"UP\"}").statusCode())
+                .isEqualTo(401);
+        assertThat(TestUsers.signUp(port).browser().put("/api/v1/votes/resource/NOPE", "{\"value\":\"UP\"}").statusCode())
+                .isEqualTo(404);
+    }
+
+    @Test
+    void commentsHaveOneLevelOfRepliesAndShowTheCommentersVote() throws Exception {
+        TestUsers.Account reader = TestUsers.signUp(port);
+        reader.browser().put("/api/v1/votes/resource/" + resourceId, "{\"value\":\"UP\"}");
+
+        HttpResponse<String> top = reader.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","body":"Great intro"}""".formatted(resourceId));
+        assertThat(top.statusCode()).isEqualTo(201);
+        String topId = TestBrowser.json(top).get("id").asString();
+        HttpResponse<String> reply = author.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","parentId":"%s","body":"Thanks!"}""".formatted(resourceId, topId));
+        assertThat(reply.statusCode()).as("authors may comment on their own content").isEqualTo(201);
+        String replyId = TestBrowser.json(reply).get("id").asString();
+        assertThat(reader.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","parentId":"%s","body":"Too deep"}""".formatted(resourceId, replyId))
+                .statusCode()).as("no reply to a reply").isEqualTo(400);
+
+        JsonNode list = TestBrowser.json(new TestBrowser(port).get(
+                "/api/v1/comments?targetType=RESOURCE&targetId=" + resourceId)).get("items");
+        assertThat(list).hasSize(1);
+        assertThat(list.get(0).get("authorVote").asString()).isEqualTo("UP");
+        assertThat(list.get(0).get("replies").get(0).get("body").asString()).isEqualTo("Thanks!");
+        eventually(() -> TestBrowser.json(new TestBrowser(port).get("/api/v1/contents?contributorId=" + author.id()))
+                .get("items").get(0).get("commentCount").asInt() == 2);
+    }
+
+    @Test
+    void onlyItsAuthorEditsOrDeletesACommentAndADeletedParentStaysAsAPlaceholder() throws Exception {
+        TestUsers.Account reader = TestUsers.signUp(port);
+        String id = TestBrowser.json(reader.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","body":"First"}""".formatted(resourceId))).get("id").asString();
+        author.browser().post("/api/v1/comments", """
+                {"targetType":"RESOURCE","targetId":"%s","parentId":"%s","body":"A reply"}""".formatted(resourceId, id));
+
+        assertThat(author.browser().patch("/api/v1/comments/" + id, "{\"body\":\"hijacked\"}").statusCode()).isEqualTo(403);
+        assertThat(author.browser().delete("/api/v1/comments/" + id).statusCode()).isEqualTo(403);
+        HttpResponse<String> edited = reader.browser().patch("/api/v1/comments/" + id, "{\"body\":\"First, edited\"}");
+        assertThat(TestBrowser.json(edited).get("edited").asBoolean()).isTrue();
+
+        assertThat(reader.browser().delete("/api/v1/comments/" + id).statusCode()).isEqualTo(204);
+        JsonNode top = TestBrowser.json(new TestBrowser(port).get(
+                "/api/v1/comments?targetType=RESOURCE&targetId=" + resourceId)).get("items").get(0);
+        assertThat(top.get("status").asString()).isEqualTo("DELETED");
+        assertThat(top.has("body")).isFalse();
+        assertThat(top.get("replies")).hasSize(1);
+    }
+}

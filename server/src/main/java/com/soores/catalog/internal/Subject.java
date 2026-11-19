@@ -28,4 +28,8 @@ public class Subject {
     public String getId() { return id; }
     public String getName() { return name; }
 
+    void rename(String name) {
+        this.name = name;
+        this.updatedAt = Instant.now();
+    }
 }

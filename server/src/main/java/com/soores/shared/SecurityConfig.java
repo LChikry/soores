@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -24,7 +25,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-// Which endpoints need a signed-in user (release_1.md), and how the API answers when they're missing (NFR-SEC-01).
+// Which endpoints need a signed-in user or a role (release_2.md contract), and how the API answers when they're missing (NFR-SEC-01).
 @Configuration
 public class SecurityConfig {
 
@@ -35,8 +36,17 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll() // or a public 404 would turn into a 401
                         .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/sessions").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/me").authenticated() // before the public profiles
-                        .requestMatchers(HttpMethod.GET, "/api/v1/resources", "/api/v1/resources/*", "/api/v1/contents",
-                                "/api/v1/subjects/*", "/api/v1/users/*", "/api/v1/resource-types", "/api/v1/languages").permitAll()
+                        .requestMatchers("/api/v1/moderation/**").hasAnyRole("MODERATOR", "ADMINISTRATOR")
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/subjects").hasRole("ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/subjects/*").hasRole("ADMINISTRATOR")
+                        // Public reads (release_2.md contract). They still read the session when there is one.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/resources", "/api/v1/resources/*",
+                                "/api/v1/resources/*/used-in", "/api/v1/contents", "/api/v1/subjects",
+                                "/api/v1/subjects/*", "/api/v1/users/*", "/api/v1/profiles/*", "/api/v1/hosts",
+                                "/api/v1/providers", "/api/v1/guides/*", "/api/v1/guides/*/used-in", "/api/v1/paths/*",
+                                "/api/v1/votes/*/*", "/api/v1/comments", "/api/v1/resource-types",
+                                "/api/v1/languages").permitAll()
                         .requestMatchers("/actuator/health/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()) // anything new is protected until we say otherwise
                 // Sessions live in a cookie the browser sends by itself, so other sites must be stopped from
@@ -63,6 +73,14 @@ public class SecurityConfig {
     AuthenticationManager authenticationManager(UserDetailsService users, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
         provider.setPasswordEncoder(passwordEncoder);
+        // By default a locked (banned) account is refused before its password is checked, which would tell anyone
+        // that an email is banned. Check it after the password instead: only the real owner learns about the ban.
+        provider.setPreAuthenticationChecks(user -> { });
+        provider.setPostAuthenticationChecks(user -> {
+            if (!user.isAccountNonLocked()) {
+                throw new LockedException("This account is banned");
+            }
+        });
         return new ProviderManager(provider);
     }
 

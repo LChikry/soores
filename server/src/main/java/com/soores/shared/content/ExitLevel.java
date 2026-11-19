@@ -1,4 +1,4 @@
-package com.soores.resources;
+package com.soores.shared.content;
 
 // Where a learner ends up after finishing (1 to 4: never Newcomer).
 // Public, like EntryLevel.

@@ -1,6 +1,11 @@
 spring:
   application:
     name: soores
+  modulith:
+    events:
+      # Events between modules (index updates, scores) are stored in event_publication before delivery. One whose
+      # listener didn't complete (a crash, a failure) is delivered again at the next start.
+      republish-outstanding-events-on-restart: true
   jackson:
     default-property-inclusion: non_null # a missing field is left out, as the generated TypeScript types expect
   jpa:
@@ -46,6 +51,13 @@ soores:
     failed-sign-ins-per-email: { attempts: 5, window: 15m }   # brute force on one account, from anywhere
     sign-ins-per-client: { attempts: 30, window: 15m }        # one address trying many accounts
     sign-ups-per-client: { attempts: 10, window: 1h }         # mass sign-ups (NFR-SEC-13)
+    # Per-user abuse limits (release_2.md): automated votes, comments, reports and saves (NFR-SEC-13)
+    votes-per-user: { attempts: 60, window: 1m }
+    comments-per-user: { attempts: 10, window: 1m }
+    reports-per-user: { attempts: 20, window: 1h }
+    curation-saves-per-user: { attempts: 120, window: 1m }  # guide and path saves (the builders autosave)
+  # Comma-separated emails promoted to ADMINISTRATOR at startup: the only way to get that role (release_2.md).
+  bootstrap-admins: ${SOORES_BOOTSTRAP_ADMINS:}
   cors:
     allowed-origins: ${SOORES_CORS_ALLOWED_ORIGINS:http://localhost:3000}
   youtube:

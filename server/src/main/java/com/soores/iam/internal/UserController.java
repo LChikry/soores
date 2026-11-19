@@ -2,7 +2,9 @@ package com.soores.iam.internal;
 
 import com.soores.iam.UserDirectory;
 import com.soores.iam.UserDirectory.UserSummary;
+import com.soores.shared.AttemptLimiter;
 import com.soores.shared.CurrentUser;
+import com.soores.shared.RateLimits;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -47,6 +49,13 @@ public class UserController {
     @Operation(operationId = "getCurrentUser")
     public UserResponse me() {
         return UserResponse.from(service.get(CurrentUser.id()));
+    }
+
+    // Edit one's own profile (FR-ACP-01, NFR-SEC-02: only one's own). 409 when the username is taken.
+    @PatchMapping("/me")
+    @Operation(operationId = "updateCurrentUser")
+    public UserResponse updateMe(@Valid @RequestBody UpdateProfileRequest body) {
+        return UserResponse.from(service.updateProfile(CurrentUser.id(), body));
     }
 
     // Public profile (FR-CNT-02): what a resource page shows about its contributor. No email, no role.

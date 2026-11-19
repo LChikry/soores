@@ -2,8 +2,9 @@ package com.soores.resources.internal;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
-import com.soores.resources.EntryLevel;
-import com.soores.resources.ExitLevel;
+import com.soores.shared.content.EntryLevel;
+import com.soores.shared.content.ExitLevel;
+import com.soores.shared.content.MaterialPurpose;
 import com.soores.shared.CurrentUser;
 import com.soores.shared.CursorPage;
 import io.swagger.v3.oas.annotations.Operation;
@@ -32,7 +33,10 @@ public class ResourceController {
                             @Schema(requiredMode = REQUIRED) List<String> subtitles,
                             @Schema(requiredMode = REQUIRED) List<PrerequisiteSummary> prerequisites,
                             @Schema(requiredMode = REQUIRED) boolean urlValid, Instant lastUpdateAt,
-                            @Schema(requiredMode = REQUIRED) Instant createdAt) {}
+                            @Schema(requiredMode = REQUIRED) Instant createdAt,
+                            @Schema(requiredMode = REQUIRED) ResourceStatus status,
+                            @Schema(description = "Why moderators removed it; only its contributor and moderators see it")
+                            String removedReason) {}
     // Enough to show and link a prerequisite without fetching it.
     record PrerequisiteSummary(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String title,
                                String thumbnailUrl) {}
@@ -77,9 +81,11 @@ public class ResourceController {
                 r.getEntryLevel(), r.getExitLevel(), r.getMaterialPurpose(),
                 r.getSubtitles().stream().map(Language::getCode).sorted().toList(),
                 r.getPrerequisites().stream()
+                        .filter(Resource::isVisible)
                         .sorted(Comparator.comparing(Resource::getTitle))
                         .map(p -> new PrerequisiteSummary(p.getId(), p.getTitle(), p.getThumbnailUrl()))
                         .toList(),
-                r.isUrlValid(), r.getLastUpdateAt(), r.getCreatedAt());
+                r.isUrlValid(), r.getLastUpdateAt(), r.getCreatedAt(), r.getStatus(),
+                r.isVisible() || !ResourceService.mayManage(r) ? null : r.getRemovedReason());
     }
 }

@@ -7,7 +7,12 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import com.soores.shared.ApiException;
+import com.soores.shared.AttemptLimiter;
+import com.soores.shared.RateLimits;
+import java.util.Map;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
@@ -48,8 +53,16 @@ public class SessionController {
         // Unknown emails count too, so the answer gives no hint whether an account exists.
         limiter.take(emailKey, limits.failedSignInsPerEmail());
 
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
+        } catch (LockedException e) {
+            // Only thrown once the password was right (see SecurityConfig): the owner learns why, nobody else.
+            limiter.giveBack(emailKey, limits.failedSignInsPerEmail());
+            String reason = users.banReasonByEmail(body.email());
+            throw new ApiException(HttpStatus.FORBIDDEN, "banned", "This account is banned", Map.of("reason", reason));
+        }
         limiter.giveBack(emailKey, limits.failedSignInsPerEmail());
         sessions.start(authentication, request, response);
         return UserResponse.from(users.get(authentication.getName()));

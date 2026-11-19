@@ -1,8 +1,9 @@
 package com.soores.resources.internal;
 
-import com.soores.resources.EntryLevel;
-import com.soores.resources.ExitLevel;
 import com.soores.shared.Ulid;
+import com.soores.shared.content.EntryLevel;
+import com.soores.shared.content.ExitLevel;
+import com.soores.shared.content.MaterialPurpose;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.HashSet;
@@ -70,6 +71,13 @@ public class Resource {
             inverseJoinColumns = @JoinColumn(name = "prerequisite_id"))
     private Set<Resource> prerequisites = new HashSet<>();
 
+    // Release 2: a moderator removes a resource in place. It stays in guides and paths as a greyed placeholder; only its
+    // contributor and moderators can still open it, with the reason.
+    @Enumerated(EnumType.STRING)
+    private ResourceStatus status = ResourceStatus.VISIBLE;
+    private String removedReason;
+    private Instant removedAt;
+
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -126,4 +134,46 @@ public class Resource {
     public Set<Language> getSubtitles() { return subtitles; }
     public Set<Resource> getPrerequisites() { return prerequisites; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public ResourceStatus getStatus() { return status; }
+    public boolean isVisible() { return status == ResourceStatus.VISIBLE; }
+    public String getRemovedReason() { return removedReason; }
+
+    // Both return whether something changed, so a repeated remove publishes nothing.
+    boolean remove(String reason) {
+        if (status == ResourceStatus.REMOVED) return false;
+        status = ResourceStatus.REMOVED;
+        removedReason = reason;
+        removedAt = Instant.now();
+        updatedAt = removedAt;
+        return true;
+    }
+
+    boolean restore() {
+        if (status == ResourceStatus.VISIBLE) return false;
+        status = ResourceStatus.VISIBLE;
+        removedReason = null;
+        removedAt = null;
+        updatedAt = Instant.now();
+        return true;
+    }
+
+    // A moderator's metadata edit (FR-MOD-07). null = keep; ResourceAdminService validated the values.
+    void edit(String title, String description, String thumbnailUrl, String instructors, Language language,
+              Provider provider, ResourceType resourceType, Integer estimatedDuration, String subjectId,
+              EntryLevel entryLevel, ExitLevel exitLevel, MaterialPurpose materialPurpose) {
+        if (title != null) this.title = title;
+        if (description != null) this.description = description.isBlank() ? null : description;
+        if (thumbnailUrl != null) this.thumbnailUrl = thumbnailUrl.isBlank() ? null : thumbnailUrl;
+        if (instructors != null) this.instructors = instructors.isBlank() ? null : instructors;
+        if (language != null) this.language = language;
+        if (provider != null) this.provider = provider;
+        if (resourceType != null) this.resourceType = resourceType;
+        if (estimatedDuration != null) this.estimatedDuration = estimatedDuration;
+        if (subjectId != null) this.subjectId = subjectId;
+        if (entryLevel != null) this.entryLevel = entryLevel;
+        if (exitLevel != null) this.exitLevel = exitLevel;
+        if (materialPurpose != null) this.materialPurpose = materialPurpose;
+        this.updatedAt = Instant.now();
+    }
 }

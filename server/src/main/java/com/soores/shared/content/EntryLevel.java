@@ -1,4 +1,4 @@
-package com.soores.resources;
+package com.soores.shared.content;
 
 // What a learner must already know to keep up (course level scale, 0 to 4).
 // Public: catalog's content cards show it too.

@@ -9,15 +9,361 @@
     "description" : "Same origin: the web app proxies /api to this server"
   } ],
   "paths" : {
+    "/api/v1/admin/users" : {
+      "get" : {
+        "operationId" : "adminListUsers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "role",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "USER", "MODERATOR", "ADMINISTRATOR" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "BANNED" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageAdminUser"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search users by username or email (administrators)",
+        "tags" : [ "admin-user-controller" ]
+      }
+    },
+    "/api/v1/admin/users/{id}/role" : {
+      "put" : {
+        "operationId" : "adminSetUserRole",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetRoleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminUser"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Promote to MODERATOR or demote to USER (administrators)",
+        "tags" : [ "admin-user-controller" ]
+      }
+    },
+    "/api/v1/comments" : {
+      "get" : {
+        "operationId" : "listComments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "targetType",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCommentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      },
+      "post" : {
+        "operationId" : "createComment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      }
+    },
+    "/api/v1/comments/{id}" : {
+      "delete" : {
+        "operationId" : "deleteComment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      },
+      "patch" : {
+        "operationId" : "editComment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      }
+    },
     "/api/v1/contents" : {
       "get" : {
         "operationId" : "listContents",
         "parameters" : [ {
           "in" : "query",
-          "name" : "search_query",
+          "name" : "q",
           "required" : false,
           "schema" : {
             "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "type",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "resource", "guide", "path" ]
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "subjectId",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "entryLevel",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "exitLevel",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "language",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "resourceType",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "host",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "provider",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "purpose",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "durationMin",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "durationMax",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "in" : "query",
+          "name" : "contributorId",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "relevance", "newest", "score", "longest", "shortest" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "period",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "week", "month", "all" ]
           }
         }, {
           "in" : "query",
@@ -48,8 +394,193 @@
             "description" : "OK"
           }
         },
-        "summary" : "Browse or search content cards, newest first",
+        "summary" : "Search, filter and sort resources, guides and paths",
         "tags" : [ "content-controller" ]
+      }
+    },
+    "/api/v1/guides" : {
+      "post" : {
+        "operationId" : "createGuide",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuideResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Start an empty guide draft",
+        "tags" : [ "guide-controller" ]
+      }
+    },
+    "/api/v1/guides/{id}" : {
+      "delete" : {
+        "operationId" : "deleteGuide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "guide-controller" ]
+      },
+      "get" : {
+        "operationId" : "getGuide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuideResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "guide-controller" ]
+      },
+      "put" : {
+        "operationId" : "saveGuide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GuideDocument"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuideResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the whole guide; 409 stale_version, 422 invalid",
+        "tags" : [ "guide-controller" ]
+      }
+    },
+    "/api/v1/guides/{id}/publish" : {
+      "post" : {
+        "operationId" : "publishGuide",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/GuideResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Publish a draft; 422 incomplete with the missing fields",
+        "tags" : [ "guide-controller" ]
+      }
+    },
+    "/api/v1/guides/{id}/used-in" : {
+      "get" : {
+        "operationId" : "getGuideUsedIn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UsedInItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Published paths that include this guide",
+        "tags" : [ "guide-controller" ]
+      }
+    },
+    "/api/v1/hosts" : {
+      "get" : {
+        "operationId" : "listHosts",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Websites resources come from, by prefix (top 20)",
+        "tags" : [ "reference-data-controller" ]
       }
     },
     "/api/v1/languages" : {
@@ -72,6 +603,586 @@
         },
         "summary" : "Languages a resource or its subtitles can be in (ISO 639-1)",
         "tags" : [ "reference-data-controller" ]
+      }
+    },
+    "/api/v1/me/drafts" : {
+      "get" : {
+        "operationId" : "listMyDrafts",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/DraftItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The signed-in user's guide and path drafts",
+        "tags" : [ "my-drafts-controller" ]
+      }
+    },
+    "/api/v1/moderation/audit" : {
+      "get" : {
+        "operationId" : "getAuditLog",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageAuditEntry"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Moderator and administrator actions, newest first",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/blocklist" : {
+      "delete" : {
+        "operationId" : "unblockUrlOrHost",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "moderation-controller" ]
+      },
+      "get" : {
+        "operationId" : "getBlocklist",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/BlockEntryResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "moderation-controller" ]
+      },
+      "post" : {
+        "operationId" : "blockUrlOrHost",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BlockRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BlockEntryResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Block a URL or a whole host; matching resources are removed",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/content/{type}/{id}/remove" : {
+      "post" : {
+        "operationId" : "removeContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Remove a resource, guide, path or comment (in place)",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/content/{type}/{id}/restore" : {
+      "post" : {
+        "operationId" : "restoreContent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/queue" : {
+      "get" : {
+        "operationId" : "getModerationQueue",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageQueueItem"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open reports grouped by target, oldest first",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/resources/{id}" : {
+      "patch" : {
+        "operationId" : "moderateResourceMetadata",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditResourceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Edit a resource's metadata",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/targets/{type}/{id}/dismiss" : {
+      "post" : {
+        "operationId" : "dismissReports",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT", "USER" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DismissResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Dismiss every open report on a target",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/users/{id}/ban" : {
+      "post" : {
+        "operationId" : "banUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/BanRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Ban a user: ends their sessions and blocks sign-in",
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/moderation/users/{id}/unban" : {
+      "post" : {
+        "operationId" : "unbanUser",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "moderation-controller" ]
+      }
+    },
+    "/api/v1/paths" : {
+      "post" : {
+        "operationId" : "createPath",
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PathResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Start an empty path draft",
+        "tags" : [ "path-controller" ]
+      }
+    },
+    "/api/v1/paths/{id}" : {
+      "delete" : {
+        "operationId" : "deletePath",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "path-controller" ]
+      },
+      "get" : {
+        "operationId" : "getPath",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PathResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "path-controller" ]
+      },
+      "put" : {
+        "operationId" : "savePath",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PathDocument"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PathResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace the whole path; 409 stale_version, 422 invalid",
+        "tags" : [ "path-controller" ]
+      }
+    },
+    "/api/v1/paths/{id}/publish" : {
+      "post" : {
+        "operationId" : "publishPath",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PathResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Publish a draft; 422 incomplete with the missing fields",
+        "tags" : [ "path-controller" ]
+      }
+    },
+    "/api/v1/profiles/{username}" : {
+      "get" : {
+        "operationId" : "getProfile",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "username",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProfileResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "profile-controller" ]
+      }
+    },
+    "/api/v1/providers" : {
+      "get" : {
+        "operationId" : "listProviders",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : ""
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Organizations that published resources, by prefix (top 20)",
+        "tags" : [ "reference-data-controller" ]
+      }
+    },
+    "/api/v1/reports" : {
+      "post" : {
+        "operationId" : "createReport",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "report-controller" ]
       }
     },
     "/api/v1/resource-types" : {
@@ -280,6 +1391,36 @@
         "tags" : [ "resource-controller" ]
       }
     },
+    "/api/v1/resources/{id}/used-in" : {
+      "get" : {
+        "operationId" : "getResourceUsedIn",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UsedInItem"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Published guides and paths that include this resource",
+        "tags" : [ "used-in" ]
+      }
+    },
     "/api/v1/sessions" : {
       "post" : {
         "operationId" : "signIn",
@@ -363,6 +1504,7 @@
             "description" : "Created"
           }
         },
+        "summary" : "Create a subject (administrators)",
         "tags" : [ "subject-controller" ]
       }
     },
@@ -389,6 +1531,41 @@
             "description" : "OK"
           }
         },
+        "tags" : [ "subject-controller" ]
+      },
+      "patch" : {
+        "operationId" : "renameSubject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RenameSubjectRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubjectResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Rename a subject (administrators); 409 if the name is taken",
         "tags" : [ "subject-controller" ]
       }
     },
@@ -437,6 +1614,32 @@
           }
         },
         "tags" : [ "user-controller" ]
+      },
+      "patch" : {
+        "operationId" : "updateCurrentUser",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "user-controller" ]
       }
     },
     "/api/v1/users/{id}" : {
@@ -464,13 +1667,386 @@
         },
         "tags" : [ "user-controller" ]
       }
+    },
+    "/api/v1/votes/{type}/{id}" : {
+      "delete" : {
+        "operationId" : "withdrawVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      },
+      "get" : {
+        "operationId" : "getVotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      },
+      "put" : {
+        "operationId" : "castVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      }
     }
   },
   "components" : {
     "schemas" : {
+      "AdminUser" : {
+        "type" : "object",
+        "properties" : {
+          "banReason" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "MODERATOR", "ADMINISTRATOR" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "BANNED" ]
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "email", "firstName", "id", "role", "status", "username" ]
+      },
+      "Aggregates" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hosts" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "languages" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "newestUpdateAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "oldestUpdateAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "providers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "resourceTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "hosts", "languages", "providers", "resourceTypes" ]
+      },
+      "Annotation" : {
+        "type" : "object",
+        "properties" : {
+          "endSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "fromItem" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "TIME_RANGE", "ITEM_RANGE", "SECTIONS" ]
+          },
+          "note" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 200,
+              "minLength" : 1
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "startSeconds" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "toItem" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 1
+          }
+        }
+      },
+      "AuditEntry" : {
+        "type" : "object",
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "actorId" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "payload" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "seq" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "targetId" : {
+            "type" : "string"
+          },
+          "targetType" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "action", "createdAt", "id", "payload", "reason", "seq", "targetId", "targetType" ]
+      },
+      "BanRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          },
+          "removeContent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "reason" ]
+      },
+      "BlockEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "URL", "HOST" ]
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "createdAt", "kind", "reason", "value" ]
+      },
+      "BlockRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "URL", "HOST" ]
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          },
+          "value" : {
+            "type" : "string",
+            "maxLength" : 2048,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "kind", "reason", "value" ]
+      },
+      "CommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/UserSummary",
+            "description" : "null once the account is deleted"
+          },
+          "authorVote" : {
+            "type" : "string",
+            "description" : "The commenter's current vote on the item",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "body" : {
+            "type" : "string",
+            "description" : "null when the comment was deleted or removed"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : "string"
+          },
+          "removedReason" : {
+            "type" : "string",
+            "description" : "Why moderators removed it; only its author and moderators see it"
+          },
+          "replies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "VISIBLE", "REMOVED", "DELETED" ]
+          }
+        },
+        "required" : [ "createdAt", "edited", "id", "replies", "status" ]
+      },
       "ContentCard" : {
         "type" : "object",
         "properties" : {
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "contentLanguage" : {
             "type" : "string"
           },
@@ -493,8 +2069,12 @@
             "type" : "string",
             "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
           },
-          "host" : {
-            "$ref" : "#/components/schemas/Ref"
+          "hosts" : {
+            "type" : "array",
+            "description" : "Distinct hosts of the item's resources",
+            "items" : {
+              "type" : "string"
+            }
           },
           "id" : {
             "type" : "string"
@@ -503,18 +2083,13 @@
             "type" : "integer",
             "format" : "int32"
           },
-          "rankingScore" : {
+          "netVotes" : {
             "type" : "integer",
             "format" : "int32",
-            "description" : "0 until voting exists"
+            "description" : "Up-votes minus down-votes"
           },
           "resourceType" : {
             "type" : "string"
-          },
-          "reviewCount" : {
-            "type" : "integer",
-            "format" : "int32",
-            "description" : "0 until reviews exist"
           },
           "subject" : {
             "$ref" : "#/components/schemas/Ref"
@@ -533,7 +2108,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "entryLevel", "exitLevel", "id", "rankingScore", "reviewCount", "subject", "title", "type" ]
+        "required" : [ "commentCount", "createdAt", "entryLevel", "exitLevel", "hosts", "id", "netVotes", "subject", "title", "type" ]
       },
       "ContentPage" : {
         "type" : "object",
@@ -549,6 +2124,24 @@
           }
         },
         "required" : [ "items" ]
+      },
+      "ContributionCounts" : {
+        "type" : "object",
+        "properties" : {
+          "guides" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "paths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resources" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "guides", "paths", "resources" ]
       },
       "Contributor" : {
         "type" : "object",
@@ -567,6 +2160,28 @@
           }
         },
         "required" : [ "displayName", "id", "username" ]
+      },
+      "CreateCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 1
+          },
+          "parentId" : {
+            "type" : "string"
+          },
+          "targetId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        },
+        "required" : [ "body", "targetId", "targetType" ]
       },
       "CreateDraftRequest" : {
         "type" : "object",
@@ -662,6 +2277,62 @@
         },
         "required" : [ "name" ]
       },
+      "CursorPageAdminUser" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AdminUser"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CursorPageAuditEntry" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditEntry"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CursorPageCommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "CursorPageQueueItem" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/QueueItem"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
       "CursorPageResourceResponse" : {
         "type" : "object",
         "properties" : {
@@ -675,6 +2346,36 @@
             "type" : "string"
           }
         }
+      },
+      "DismissResponse" : {
+        "type" : "object",
+        "properties" : {
+          "dismissedReports" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "dismissedReports" ]
+      },
+      "DraftItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH" ]
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "id", "type", "updatedAt" ]
       },
       "DraftResponse" : {
         "type" : "object",
@@ -725,6 +2426,256 @@
         },
         "required" : [ "createdAt", "expiresAt", "host", "id", "url", "urlValid" ]
       },
+      "EditCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "body" ]
+      },
+      "EditResourceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "changes" : {
+            "$ref" : "#/components/schemas/ResourceEdit"
+          },
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "changes", "reason" ]
+      },
+      "GuideDocument" : {
+        "type" : "object",
+        "properties" : {
+          "bodyMd" : {
+            "type" : "string",
+            "maxLength" : 100000,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "mainAnnotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "mainResourceId" : {
+            "type" : "string"
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrerequisiteInput"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "supplements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplementInput"
+            }
+          },
+          "thumbnailResourceId" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "GuideItem" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "itemCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "removed" : {
+            "type" : "boolean",
+            "description" : "Removed, deleted or hidden: show a placeholder"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "removed" ]
+      },
+      "GuideResponse" : {
+        "type" : "object",
+        "properties" : {
+          "aggregates" : {
+            "$ref" : "#/components/schemas/Aggregates"
+          },
+          "author" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "bodyMd" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "mainAnnotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "mainResource" : {
+            "$ref" : "#/components/schemas/ResourceItem"
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrerequisiteView"
+            }
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "removedReason" : {
+            "type" : "string",
+            "description" : "Why moderators removed it; only its author and moderators see it"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "REMOVED", "DELETED" ]
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "supplements" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplementView"
+            }
+          },
+          "thumbnailResourceId" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save"
+          },
+          "visible" : {
+            "type" : "boolean",
+            "description" : "Findable in search (published, main resource up)"
+          }
+        },
+        "required" : [ "aggregates", "createdAt", "id", "prerequisites", "status", "supplements", "updatedAt", "version", "visible" ]
+      },
+      "ItemInput" : {
+        "type" : "object",
+        "properties" : {
+          "annotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "refId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE" ]
+          }
+        },
+        "required" : [ "refId", "type" ]
+      },
+      "ItemView" : {
+        "type" : "object",
+        "properties" : {
+          "annotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "guide" : {
+            "$ref" : "#/components/schemas/GuideItem"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "removed" : {
+            "type" : "boolean",
+            "description" : "The resource or guide is gone: show a placeholder"
+          },
+          "resource" : {
+            "$ref" : "#/components/schemas/ResourceItem"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE" ]
+          }
+        },
+        "required" : [ "id", "removed", "type" ]
+      },
       "LanguageResponse" : {
         "type" : "object",
         "properties" : {
@@ -736,6 +2687,154 @@
           }
         },
         "required" : [ "code", "name" ]
+      },
+      "PathDocument" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrerequisiteInput"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SectionInput"
+            }
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "thumbnailResourceId" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "PathResponse" : {
+        "type" : "object",
+        "properties" : {
+          "aggregates" : {
+            "$ref" : "#/components/schemas/Aggregates"
+          },
+          "author" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "prerequisites" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PrerequisiteView"
+            }
+          },
+          "publishedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "removedReason" : {
+            "type" : "string",
+            "description" : "Why moderators removed it; only its author and moderators see it"
+          },
+          "sections" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SectionView"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "DRAFT", "PUBLISHED", "REMOVED", "DELETED" ]
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "thumbnailResourceId" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Send it back with the next save"
+          },
+          "visible" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "aggregates", "createdAt", "id", "prerequisites", "sections", "status", "updatedAt", "version", "visible" ]
+      },
+      "PrerequisiteInput" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH" ]
+          }
+        },
+        "required" : [ "id", "type" ]
       },
       "PrerequisiteSummary" : {
         "type" : "object",
@@ -752,6 +2851,129 @@
         },
         "required" : [ "id", "title" ]
       },
+      "PrerequisiteView" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "removed" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH" ]
+          }
+        },
+        "required" : [ "id", "removed", "type" ]
+      },
+      "ProfileResponse" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "bio" : {
+            "type" : "string"
+          },
+          "contributions" : {
+            "$ref" : "#/components/schemas/ContributionCounts"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "contributions", "displayName", "id", "joinedAt", "links", "username" ]
+      },
+      "QueueItem" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/UserSummary",
+            "description" : "Who wrote the content, or the reported user"
+          },
+          "firstReportedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "reasons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReasonCount"
+            }
+          },
+          "reportCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reports" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ReportLine"
+            }
+          },
+          "targetId" : {
+            "type" : "string"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT", "USER" ]
+          },
+          "title" : {
+            "type" : "string",
+            "description" : "The content's title, a comment's start, or the user's display name"
+          },
+          "visible" : {
+            "type" : "boolean",
+            "description" : "False when it is already removed"
+          }
+        },
+        "required" : [ "firstReportedAt", "reasons", "reportCount", "reports", "targetId", "targetType", "visible" ]
+      },
+      "ReasonCount" : {
+        "type" : "object",
+        "properties" : {
+          "count" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "INAPPROPRIATE_CONTENT", "NO_LONGER_FREE", "MISLEADING_OR_INCORRECT", "MALICIOUS_OR_PHISHING_LINK", "BROKEN_LINK", "INAPPROPRIATE_LANGUAGE", "BOT_OR_INHUMAN", "MALICIOUS_ACTOR", "LOW_QUALITY_CONTRIBUTIONS", "INAPPROPRIATE_BEHAVIOR", "MISLEADING_OR_MALICIOUS_CONTRIBUTIONS" ]
+          }
+        },
+        "required" : [ "count", "reason" ]
+      },
+      "ReasonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "reason" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "reason" ]
+      },
       "Ref" : {
         "type" : "object",
         "properties" : {
@@ -763,6 +2985,192 @@
           }
         },
         "required" : [ "id", "name" ]
+      },
+      "RenameSubjectRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "name" ]
+      },
+      "ReportLine" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "INAPPROPRIATE_CONTENT", "NO_LONGER_FREE", "MISLEADING_OR_INCORRECT", "MALICIOUS_OR_PHISHING_LINK", "BROKEN_LINK", "INAPPROPRIATE_LANGUAGE", "BOT_OR_INHUMAN", "MALICIOUS_ACTOR", "LOW_QUALITY_CONTRIBUTIONS", "INAPPROPRIATE_BEHAVIOR", "MISLEADING_OR_MALICIOUS_CONTRIBUTIONS" ]
+          },
+          "reporter" : {
+            "$ref" : "#/components/schemas/UserSummary"
+          }
+        },
+        "required" : [ "createdAt", "id", "reason" ]
+      },
+      "ReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "details" : {
+            "type" : "string",
+            "maxLength" : 1000,
+            "minLength" : 0
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "INAPPROPRIATE_CONTENT", "NO_LONGER_FREE", "MISLEADING_OR_INCORRECT", "MALICIOUS_OR_PHISHING_LINK", "BROKEN_LINK", "INAPPROPRIATE_LANGUAGE", "BOT_OR_INHUMAN", "MALICIOUS_ACTOR", "LOW_QUALITY_CONTRIBUTIONS", "INAPPROPRIATE_BEHAVIOR", "MISLEADING_OR_MALICIOUS_CONTRIBUTIONS" ]
+          },
+          "targetId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT", "USER" ]
+          }
+        },
+        "required" : [ "reason", "targetId", "targetType" ]
+      },
+      "ReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string",
+            "enum" : [ "INAPPROPRIATE_CONTENT", "NO_LONGER_FREE", "MISLEADING_OR_INCORRECT", "MALICIOUS_OR_PHISHING_LINK", "BROKEN_LINK", "INAPPROPRIATE_LANGUAGE", "BOT_OR_INHUMAN", "MALICIOUS_ACTOR", "LOW_QUALITY_CONTRIBUTIONS", "INAPPROPRIATE_BEHAVIOR", "MISLEADING_OR_MALICIOUS_CONTRIBUTIONS" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "RESOLVED", "DISMISSED" ]
+          },
+          "targetId" : {
+            "type" : "string"
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT", "USER" ]
+          }
+        },
+        "required" : [ "createdAt", "id", "reason", "status", "targetId", "targetType" ]
+      },
+      "ResourceEdit" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "entryLevel" : {
+            "type" : "string",
+            "enum" : [ "NEWCOMER", "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "estimatedDurationMinutes" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0
+          },
+          "exitLevel" : {
+            "type" : "string",
+            "enum" : [ "BEGINNER", "INTERMEDIATE", "COMPETENT", "EXPERT" ]
+          },
+          "instructors" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
+          "languageCode" : {
+            "type" : "string",
+            "maxLength" : 10,
+            "minLength" : 0
+          },
+          "materialPurpose" : {
+            "type" : "string",
+            "enum" : [ "BREADTH_AND_DEPTH", "BREADTH", "DEPTH" ]
+          },
+          "providerName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "subjectId" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string",
+            "maxLength" : 2048,
+            "minLength" : 0
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 1
+          }
+        }
+      },
+      "ResourceItem" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "host" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "languageCode" : {
+            "type" : "string"
+          },
+          "lastUpdateAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "removed" : {
+            "type" : "boolean",
+            "description" : "Removed by moderators: show a placeholder, no link"
+          },
+          "resourceType" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "removed" ]
       },
       "ResourceResponse" : {
         "type" : "object",
@@ -818,8 +3226,16 @@
           "provider" : {
             "type" : "string"
           },
+          "removedReason" : {
+            "type" : "string",
+            "description" : "Why moderators removed it; only its contributor and moderators see it"
+          },
           "resourceType" : {
             "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "VISIBLE", "REMOVED" ]
           },
           "subjectId" : {
             "type" : "string"
@@ -843,7 +3259,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "createdAt", "entryLevel", "exitLevel", "host", "id", "materialPurpose", "prerequisites", "resourceType", "subjectId", "subtitles", "title", "url", "urlValid" ]
+        "required" : [ "createdAt", "entryLevel", "exitLevel", "host", "id", "materialPurpose", "prerequisites", "resourceType", "status", "subjectId", "subtitles", "title", "url", "urlValid" ]
       },
       "ResourceTypeResponse" : {
         "type" : "object",
@@ -853,6 +3269,58 @@
           }
         },
         "required" : [ "name" ]
+      },
+      "SectionInput" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemInput"
+            }
+          },
+          "title" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        }
+      },
+      "SectionView" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ItemView"
+            }
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "items" ]
+      },
+      "SetRoleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "USER", "MODERATOR" ]
+          }
+        },
+        "required" : [ "role" ]
       },
       "SignInRequest" : {
         "type" : "object",
@@ -919,9 +3387,100 @@
         },
         "required" : [ "id", "name" ]
       },
+      "SupplementInput" : {
+        "type" : "object",
+        "properties" : {
+          "annotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "resourceId" : {
+            "type" : "string",
+            "minLength" : 1
+          }
+        },
+        "required" : [ "resourceId" ]
+      },
+      "SupplementView" : {
+        "type" : "object",
+        "properties" : {
+          "annotation" : {
+            "$ref" : "#/components/schemas/Annotation"
+          },
+          "resource" : {
+            "$ref" : "#/components/schemas/ResourceItem"
+          }
+        },
+        "required" : [ "resource" ]
+      },
+      "UpdateProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : "string",
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "pattern" : "^(https://\\S+)?$"
+          },
+          "bio" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "firstName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 1
+          },
+          "lastName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "maxLength" : 2048,
+              "minLength" : 1,
+              "pattern" : "^https://\\S+$"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "username" : {
+            "type" : "string",
+            "pattern" : "^[A-Za-z0-9_.-]{3,30}$"
+          }
+        }
+      },
+      "UsedInItem" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "thumbnailUrl" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH" ]
+          }
+        },
+        "required" : [ "id", "title", "type" ]
+      },
       "UserResponse" : {
         "type" : "object",
         "properties" : {
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "bio" : {
+            "type" : "string"
+          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
@@ -938,6 +3497,12 @@
           "lastName" : {
             "type" : "string"
           },
+          "links" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
           "middleName" : {
             "type" : "string"
           },
@@ -945,11 +3510,15 @@
             "type" : "string",
             "enum" : [ "USER", "MODERATOR", "ADMINISTRATOR" ]
           },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "ACTIVE", "BANNED" ]
+          },
           "username" : {
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "email", "firstName", "id", "role", "username" ]
+        "required" : [ "createdAt", "email", "firstName", "id", "links", "role", "status", "username" ]
       },
       "UserSummary" : {
         "type" : "object",
@@ -972,6 +3541,43 @@
           }
         },
         "required" : [ "displayName", "id", "joinedAt", "username" ]
+      },
+      "VoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          }
+        },
+        "required" : [ "value" ]
+      },
+      "VoteSummary" : {
+        "type" : "object",
+        "properties" : {
+          "downvotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "myVote" : {
+            "type" : "string",
+            "description" : "The signed-in user's vote; null for visitors and when not voted",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "netVotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "upvotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "downvotes", "netVotes", "score", "upvotes" ]
       }
     }
   }

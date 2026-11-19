@@ -1,5 +1,5 @@
--- Spring Modulith's event log (spring-modulith-starter-jpa). No module publishes events in Release 1 yet,
--- but the entity is always registered, so the table has to exist for ddl-auto: validate.
+-- Spring Modulith's event log (spring-modulith-starter-jpa): the outbox of the events modules publish to each other
+-- (content index updates, scores). A listener that fails leaves its row incomplete, to be retried.
 
 CREATE TABLE event_publication (
     id                     UUID        PRIMARY KEY,

@@ -30,6 +30,15 @@ public class ErrorHandler {
         return problem;
     }
 
+    // A business error with a stable code the web app translates (see ApiException).
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ProblemDetail> apiError(ApiException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(e.status(), e.getMessage());
+        problem.setProperty("code", e.code());
+        e.properties().forEach(problem::setProperty);
+        return ResponseEntity.status(e.status()).body(problem);
+    }
+
     @ExceptionHandler(FieldConflictException.class)
     public ProblemDetail conflict(FieldConflictException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

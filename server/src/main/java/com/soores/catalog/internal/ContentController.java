@@ -2,90 +2,105 @@ package com.soores.catalog.internal;
 
 import static io.swagger.v3.oas.annotations.media.Schema.RequiredMode.REQUIRED;
 
+import com.soores.catalog.internal.ContentSearch.CardType;
+import com.soores.catalog.internal.ContentSearch.Period;
+import com.soores.catalog.internal.ContentSearch.Row;
+import com.soores.catalog.internal.ContentSearch.Sort;
 import com.soores.iam.UserDirectory;
 import com.soores.iam.UserDirectory.UserSummary;
-import com.soores.resources.EntryLevel;
-import com.soores.resources.ExitLevel;
-import com.soores.resources.ResourceSearch;
-import com.soores.shared.CursorPage;
+import com.soores.shared.content.EntryLevel;
+import com.soores.shared.content.ExitLevel;
+import com.soores.shared.content.MaterialPurpose;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.*;
 
-// Search across every content type: what Explore and the search page show. Release 1 only has resources;
-// guides and paths join here later, which is why the card has a type and fields only some types fill.
-// REQUIRED marks what is never null, so the generated TypeScript types don't make every field optional.
+// Search across resources, guides and paths (FR-BRS-03..07): what Explore, search, the ranking page and profile lists
+// show. Reads catalog's content_index, never the owning modules. REQUIRED marks what is never null, so the generated
+// TypeScript types don't make every field optional.
 @RestController
 @RequestMapping("/api/v1/contents")
 public class ContentController {
-    public enum ContentType { resource, guide, path }
     record Ref(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String name) {}
     record Contributor(@Schema(requiredMode = REQUIRED) String id, @Schema(requiredMode = REQUIRED) String username,
                        @Schema(requiredMode = REQUIRED) String displayName, String avatarUrl) {}
-    record ContentCard(@Schema(requiredMode = REQUIRED) ContentType type,
+    record ContentCard(@Schema(requiredMode = REQUIRED) CardType type,
                        @Schema(requiredMode = REQUIRED) String id,
                        @Schema(requiredMode = REQUIRED) String title,
-                       String url, String thumbnailUrl,
+                       String url,                    // resources only
+                       String thumbnailUrl,
                        @Schema(requiredMode = REQUIRED) Ref subject,
                        @Schema(requiredMode = REQUIRED) EntryLevel entryLevel,
                        @Schema(requiredMode = REQUIRED) ExitLevel exitLevel,
                        String resourceType,           // resources only
-                       Ref host,                      // resources only
-                       Integer itemCount,             // paths only
+                       @Schema(requiredMode = REQUIRED, description = "Distinct hosts of the item's resources")
+                       List<String> hosts,
+                       Integer itemCount,             // guides and paths
                        Integer estimatedDurationMinutes,
-                       @Schema(requiredMode = REQUIRED, description = "0 until voting exists")
-                       int rankingScore,
-                       @Schema(requiredMode = REQUIRED, description = "0 until reviews exist")
-                       int reviewCount,
-                       String contentLanguage,        // ISO 639-1
-                       Contributor contributor,       // null once the account is deleted (FR-ACP-03)
+                       @Schema(requiredMode = REQUIRED, description = "Up-votes minus down-votes")
+                       int netVotes,
+                       @Schema(requiredMode = REQUIRED) int commentCount,
+                       String contentLanguage,        // ISO 639-1, the first of the item's languages
+                       Contributor contributor,       // null once the account is deleted
                        @Schema(requiredMode = REQUIRED) Instant createdAt) {}
-    record ContentPage(@Schema(requiredMode = REQUIRED) List<ContentCard> items,
-                       String nextCursor) {}
+    record ContentPage(@Schema(requiredMode = REQUIRED) List<ContentCard> items, String nextCursor) {}
 
-    private final ResourceSearch resources;
-    private final SubjectRepository subjects;
+    private final ContentSearch search;
     private final UserDirectory users;
 
-    public ContentController(ResourceSearch resources, SubjectRepository subjects, UserDirectory users) {
-        this.resources = resources;
-        this.subjects = subjects;
+    public ContentController(ContentSearch search, UserDirectory users) {
+        this.search = search;
         this.users = users;
     }
 
-    // GET /api/v1/contents?search_query=spring&cursor=ID. No query = everything, newest first.
     @GetMapping
-    @Operation(operationId = "listContents", summary = "Browse or search content cards, newest first")
-    public ContentPage search(@RequestParam(name = "search_query", required = false) String searchQuery,
-                              @RequestParam(required = false) String cursor,
-                              @RequestParam(defaultValue = "20") int limit) {
-        CursorPage<ResourceSearch.Result> page = resources.search(searchQuery, cursor, limit);
+    @Operation(operationId = "listContents", summary = "Search, filter and sort resources, guides and paths")
+    public ContentPage list(
+            @RequestParam(required = false) String q,
+            @RequestParam(name = "type", required = false) List<CardType> types,
+            @RequestParam(required = false) String subjectId,
+            @RequestParam(required = false) EntryLevel entryLevel,
+            @RequestParam(required = false) ExitLevel exitLevel,
+            @RequestParam(name = "language", required = false) List<String> languages,
+            @RequestParam(name = "resourceType", required = false) List<String> resourceTypes,
+            @RequestParam(name = "host", required = false) List<String> hosts,
+            @RequestParam(name = "provider", required = false) List<String> providers,
+            @RequestParam(required = false) MaterialPurpose purpose,
+            @RequestParam(required = false) Integer durationMin,
+            @RequestParam(required = false) Integer durationMax,
+            @RequestParam(required = false) String contributorId,
+            @RequestParam(required = false) Sort sort,
+            @RequestParam(required = false) Period period,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = "20") int limit) {
+        ContentSearch.Page page = search.search(new ContentSearch.Query(q, types, subjectId, entryLevel, exitLevel,
+                languages, resourceTypes, hosts, providers, purpose, durationMin, durationMax, contributorId, sort, period,
+                cursor, limit));
 
-        // Two queries for the whole page instead of two per card.
-        Set<String> subjectIds = new HashSet<>();
-        Set<String> contributorIds = new HashSet<>();
-        page.items().forEach(r -> {
-            subjectIds.add(r.subjectId());
-            if (r.contributorId() != null) contributorIds.add(r.contributorId());
-        });
-        Map<String, String> subjectNames = subjects.findAllById(subjectIds).stream()
-                .collect(Collectors.toMap(Subject::getId, Subject::getName));
-        Map<String, UserSummary> contributors = users.findAll(contributorIds);
-
-        return new ContentPage(page.items().stream().map(r -> new ContentCard(ContentType.resource, r.id(), r.title(),
-                r.url(), r.thumbnailUrl(), new Ref(r.subjectId(), subjectNames.get(r.subjectId())),
-                r.entryLevel(), r.exitLevel(), r.resourceType(), new Ref(r.hostId(), r.host()), null,
-                r.estimatedDurationMinutes(), 0, 0, r.languageCode(),
-                contributor(contributors.get(r.contributorId())), r.createdAt())).toList(), page.nextCursor());
+        // One query for the whole page's contributors instead of one per card.
+        Map<String, UserSummary> contributors = users.findAll(page.rows().stream().map(Row::contributorId)
+                .filter(Objects::nonNull).collect(Collectors.toSet()));
+        return new ContentPage(page.rows().stream().map(r -> card(r, contributors.get(r.contributorId()))).toList(),
+                page.nextCursor());
     }
 
-    private static Contributor contributor(UserSummary user) {
-        return user == null ? null : new Contributor(user.id(), user.username(), user.displayName(), user.avatarUrl());
+    private static ContentCard card(Row r, UserSummary contributor) {
+        CardType type = CardType.valueOf(r.type());
+        return new ContentCard(type, r.id(), r.title(), r.url(), r.thumbnailUrl(),
+                new Ref(r.subjectId(), r.subjectName()),
+                r.entryLevel() == null ? null : EntryLevel.valueOf(r.entryLevel()),
+                r.exitLevel() == null ? null : ExitLevel.valueOf(r.exitLevel()),
+                type == CardType.resource && !r.resourceTypes().isEmpty() ? r.resourceTypes().get(0) : null,
+                r.hosts(), type == CardType.resource ? null : r.itemCount(), r.durationMinutes(),
+                r.upvotes() - r.downvotes(), r.commentCount(),
+                r.languages().isEmpty() ? null : r.languages().get(0),
+                contributor == null ? null : new Contributor(contributor.id(), contributor.username(),
+                        contributor.displayName(), contributor.avatarUrl()),
+                r.createdAt());
     }
 }

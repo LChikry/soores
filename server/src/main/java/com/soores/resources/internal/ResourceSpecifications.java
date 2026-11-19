@@ -15,8 +15,13 @@ final class ResourceSpecifications {
         return (root, query, cb) -> cb.lessThan(root.get("id"), cursor);
     }
 
-    // Every word must appear somewhere in the title, ignoring case and accents. soores_unaccent(lower(title)) is the
-    // expression of the trigram index in V6__search.sql: written differently, the index wouldn't be used.
+    // Removed resources leave every list (Release 2).
+    static Specification<Resource> visible() {
+        return (root, query, cb) -> cb.equal(root.get("status"), ResourceStatus.VISIBLE);
+    }
+
+    // Every word must appear somewhere in the title, ignoring case and accents. Release 1's title search; GET /contents
+    // (catalog's content_index) is the full search now.
     static Specification<Resource> titleHasEveryWord(String query) {
         return (root, criteriaQuery, cb) -> {
             Expression<String> title = cb.function("soores_unaccent", String.class, cb.lower(root.get("title")));

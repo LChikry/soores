@@ -22,9 +22,12 @@ public class ResourceDraftService {
     private final HostRepository hosts;
     private final LanguageRepository languages;
     private final MetadataFetchers fetcher;
+    private final ResourceAdminService admin;
 
     public ResourceDraftService(ResourceDraftRepository drafts, ResourceRepository resources,
-                                HostRepository hosts, LanguageRepository languages, MetadataFetchers fetcher) {
+                                HostRepository hosts, LanguageRepository languages, MetadataFetchers fetcher,
+                                ResourceAdminService admin) {
+        this.admin = admin;
         this.drafts = drafts;
         this.resources = resources;
         this.hosts = hosts;
@@ -36,6 +39,7 @@ public class ResourceDraftService {
     @Transactional
     public ResourceDraft create(String rawUrl, String ownerId) {
         URI url = UrlNormalizer.normalize(rawUrl);
+        admin.requireNotBlocked(url); // 422 "blocked" (FR-SYS-03, FR-MOD-08)
         resources.findByNormalizedUrl(url.toString()).ifPresent(existing -> {
             throw new AlreadyAResourceException(existing.getId());
         });

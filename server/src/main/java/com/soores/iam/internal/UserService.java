@@ -50,6 +50,36 @@ public class UserService implements UserDetailsService {
         }
     }
 
+    // FR-ACP-01: only the fields sent change.
+    @Transactional
+    public User updateProfile(String id, UpdateProfileRequest r) {
+        User user = get(id);
+        String username = r.username() == null ? user.getUsername() : r.username();
+        if (!username.equalsIgnoreCase(user.getUsername()) && users.existsByUsernameIgnoreCase(username)) {
+            throw new FieldConflictException("username", "This username is already taken");
+        }
+        if (r.firstName() != null && r.firstName().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The first name can't be empty");
+        }
+        user.updateProfile(username,
+                r.firstName() == null ? user.getFirstName() : r.firstName().trim(),
+                r.lastName() == null ? user.getLastName() : trimToNull(r.lastName()),
+                r.bio() == null ? user.getBio() : trimToNull(r.bio()),
+                r.avatarUrl() == null ? user.getAvatarUrl() : trimToNull(r.avatarUrl()),
+                r.links() == null ? user.getLinks() : r.links().stream().map(String::trim).toList());
+        try {
+            return users.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new FieldConflictException("username", "This username is already taken"); // a simultaneous change
+        }
+    }
+
+    // Why this account is banned, for the sign-in answer. Empty if the email is unknown or not banned.
+    @Transactional(readOnly = true)
+    String banReasonByEmail(String email) {
+        return users.findByEmail(normalizeEmail(email)).filter(User::isBanned).map(User::getBanReason).orElse("");
+    }
+
     @Transactional(readOnly = true)
     public User get(String id) {
         return users.findById(id)
@@ -75,7 +105,8 @@ public class UserService implements UserDetailsService {
     private static UserDetails userDetails(User user) {
         return org.springframework.security.core.userdetails.User.withUsername(user.getId())
                 .password(user.getPasswordHash())
-                .roles(user.getRole().name())
+                .roles(user.getRole().name()) // becomes the ROLE_* authority the URL rules check
+                .accountLocked(user.isBanned()) // SecurityConfig reports it only after the password is right
                 .build();
     }
 

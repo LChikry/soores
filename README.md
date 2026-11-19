@@ -24,6 +24,10 @@ Open http://localhost:3000. The `dev` profile loads made-up users and real publi
 | `pnpm test` | Server tests (Testcontainers, needs Docker), then the web unit tests. |
 | `pnpm db:reset` | Deletes the local database; the next start migrates and seeds it again. |
 
+The seed also has an administrator (`admin@soores.test`) and a moderator (`mod@soores.test`). Outside the seed,
+`ADMINISTRATOR` is granted only through `SOORES_BOOTSTRAP_ADMINS` (comma-separated emails), which promotes those
+accounts at startup.
+
 - API docs while the server runs: http://localhost:8080/swagger-ui.html
 - Web app details: [web/README.md](web/README.md)
 

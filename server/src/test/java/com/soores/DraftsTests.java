@@ -44,8 +44,7 @@ class DraftsTests {
         when(fetchers.fetch(any())).thenReturn(new Metadata("A title", "desc", null, null, "en", 10, null, true));
         owner = signedIn();
         other = signedIn();
-        subjectId = json(owner.post("/api/v1/subjects", "{\"name\":\"Subject %s\"}".formatted(Ulid.next())))
-                .get("id").asString();
+        subjectId = TestUsers.SUBJECT; // subjects are created by administrators only (Release 2)
     }
 
     @Test

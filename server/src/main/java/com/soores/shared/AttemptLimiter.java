@@ -1,8 +1,7 @@
-package com.soores.iam.internal;
+package com.soores.shared;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.soores.shared.TooManyRequestsException;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
@@ -14,7 +13,7 @@ import org.springframework.stereotype.Component;
 // server copies, each counts on its own, which still caps guessing at a few attempts per copy.
 @Component
 @EnableConfigurationProperties(RateLimits.class)
-class AttemptLimiter {
+public class AttemptLimiter {
 
     // A bucket nobody touched for a day is full again anyway: forgetting it changes nothing.
     private final Cache<String, Bucket> buckets = Caffeine.newBuilder()
@@ -23,7 +22,7 @@ class AttemptLimiter {
             .build();
 
     // Counts one attempt, or refuses it when the limit is reached.
-    void take(String key, RateLimits.Limit limit) {
+    public void take(String key, RateLimits.Limit limit) {
         ConsumptionProbe probe = bucket(key, limit).tryConsumeAndReturnRemaining(1);
         if (!probe.isConsumed()) {
             throw new TooManyRequestsException(Duration.ofNanos(probe.getNanosToWaitForRefill()));
@@ -31,7 +30,7 @@ class AttemptLimiter {
     }
 
     // Returns an attempt counted by take(), e.g. once a sign-in turned out to be right.
-    void giveBack(String key, RateLimits.Limit limit) {
+    public void giveBack(String key, RateLimits.Limit limit) {
         bucket(key, limit).addTokens(1); // never above the capacity
     }
 
