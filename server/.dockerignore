@@ -1,0 +1,6 @@
+**/build
+**/.gradle
+**/.microhooks
+**/openapi.json
+deploy
+scripts

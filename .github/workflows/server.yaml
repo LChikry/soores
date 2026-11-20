@@ -10,9 +10,12 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [iam, content, community] # each service builds and tests on its own
     defaults:
       run:
-        working-directory: server
+        working-directory: server/${{ matrix.service }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -20,4 +23,4 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew test # includes ModularityTests; Testcontainers uses the runner's Docker
+      - run: ../gradlew test # includes ModularityTests and OpenApiSpecTests; Testcontainers uses the runner's Docker

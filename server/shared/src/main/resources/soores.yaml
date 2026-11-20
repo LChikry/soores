@@ -1,0 +1,66 @@
+# Settings every SOORES service shares. Each service's application.yaml imports this file and adds its own.
+spring:
+  config:
+    # In the Swarm stack the database password is a Docker secret: /run/secrets/spring.datasource.password.
+    import: optional:configtree:/run/secrets/
+  jackson:
+    default-property-inclusion: non_null # a missing field is left out, as the generated TypeScript types expect
+  jpa:
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema; the app only checks that the entities match it
+  mvc:
+    problemdetails:
+      enabled: true
+  session:
+    timeout: 7d # signed out after 7 days without a request
+    data:
+      redis:
+        # One session store for every service: iam signs people in, content and community read the same session.
+        # "indexed" can find a user's sessions, so a ban or a role change ends them at once (UserSessions).
+        repository-type: indexed
+
+server:
+  # The browser reaches this server through a proxy (Next.js's /api rewrite, a load balancer in deployment), so the
+  # client's address comes from X-Forwarded-For. Tomcat only believes that header from private and loopback addresses
+  # (server.tomcat.remoteip.internal-proxies), so a visitor can't fake it unless they are inside our network.
+  # In deployment the proxy facing the internet must SET X-Forwarded-For (not append to one the client sent):
+  # Next.js's rewrite passes the client's header through unchanged.
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SOORES_COOKIE_SECURE:false} # set to true in deployment, where traffic is HTTPS
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  writer-with-order-by-keys: true # stable key order, so web/openapi.json only changes when the API does
+  swagger-ui:
+    csrf:
+      enabled: true # lets "Try it out" send the CSRF header
+
+# Secrets and per-environment values come from the environment (NFR-SEC-06).
+soores:
+  rate-limit:
+    failed-sign-ins-per-email: { attempts: 5, window: 15m }   # brute force on one account, from anywhere
+    sign-ins-per-client: { attempts: 30, window: 15m }        # one address trying many accounts
+    sign-ups-per-client: { attempts: 10, window: 1h }         # mass sign-ups (NFR-SEC-13)
+    # Per-user abuse limits (release_2.md): automated votes, comments, reports and saves (NFR-SEC-13)
+    votes-per-user: { attempts: 60, window: 1m }
+    comments-per-user: { attempts: 10, window: 1m }
+    reports-per-user: { attempts: 20, window: 1h }
+    curation-saves-per-user: { attempts: 120, window: 1m }  # guide and path saves (the builders autosave)
+  # Comma-separated emails promoted to ADMINISTRATOR at startup: the only way to get that role (release_2.md).
+  bootstrap-admins: ${SOORES_BOOTSTRAP_ADMINS:}
+  cors:
+    # Dev default: `pnpm dev` (3000) and the production build started with `next start -p 3100`. In deployment the
+    # origins come from the environment only.
+    allowed-origins: ${SOORES_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3100}
+  youtube:
+    api-key: ${SOORES_YOUTUBE_API_KEY:} # optional: without it YouTube links use oEmbed

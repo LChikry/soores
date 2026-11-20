@@ -1,4 +1,4 @@
-"""Turn meta.json (real fetched metadata) + hand-picked classification into server/.../db/dev-seed/R__dev_seed.sql."""
+"""Turn meta.json (real fetched metadata) + hand-picked classification into each service's db/dev-seed/R__dev_seed.sql."""
 import json
 import random
 import re
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
-OUT = Path(sys.argv[1])
+SERVER = Path(sys.argv[1])  # the server/ folder
 random.seed(42)
 NOW = datetime(2026, 11, 3, 12, 0, tzinfo=timezone.utc)
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -153,8 +153,8 @@ lines = [
     "-- Titles, links and thumbnails are real (fetched from each page); levels, durations and contributors are made up.",
     f"-- Every user's password is: {password}",
     "-- Staff: admin@soores.test is an ADMINISTRATOR, mod@soores.test a MODERATOR. omar.h@soores.test is banned.",
-    "-- Release 2 rows (guides, paths, votes, comments, reports) go into tables that publish no events from SQL: the dev",
-    "-- profile rebuilds the search index at startup (soores.content-index.rebuild-on-startup).",
+    "-- Each service gets the rows of the tables it owns. SQL publishes no events, so in dev each service announces what",
+    "-- it owns once at startup (soores.replay-on-startup, and content's index rebuild) and the others' copies fill up.",
     "-- Repeatable migration: Flyway reruns it when this file changes, and ON CONFLICT keeps it idempotent.",
     "",
 ]
@@ -399,7 +399,24 @@ lines.append("-- Release 2: open reports, one per target type, for the moderatio
 lines.append("INSERT INTO reports (report_id, target_type, target_id, reporter_id, reason, details, status, created_at) VALUES")
 lines.append(",\n".join(rows) + "\nON CONFLICT DO NOTHING;")
 
-OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text("\n".join(lines) + "\n")
+# Each table goes to the service that owns it; the header goes to all three.
+OWNER = {"users": "iam", "votes": "community", "comments": "community"}  # every other table is content's
+files, current, pending = {"iam": [], "content": [], "community": []}, None, []
+for line in lines:
+    statement = re.match(r"(?:INSERT INTO|UPDATE) (\w+)", line)
+    if statement:
+        current = OWNER.get(statement[1], "content")
+    if current is None:
+        for service_lines in files.values():
+            service_lines.append(line)
+    elif line.startswith("--") and not statement:
+        pending.append(line)  # a comment belongs to the statement after it
+    else:
+        files[current] += pending + [line]
+        pending = []
+for service, service_lines in files.items():
+    out = SERVER / service / "src/main/resources/db/dev-seed/R__dev_seed.sql"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(service_lines) + "\n")
 print(f"{len(resources)} resources, {len(hosts)} hosts, {len(providers)} providers, {len(GUIDES)} guides, "
-      f"{len(PATHS)} paths, {len(vote_rows)} votes -> {OUT}")
+      f"{len(PATHS)} paths, {len(vote_rows)} votes -> {SERVER}/<service>/src/main/resources/db/dev-seed")

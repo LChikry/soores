@@ -1,0 +1,12 @@
+# content: resources, guides, paths, subjects, search, reports and moderation. The settings every service shares are in
+# soores.yaml (shared library).
+spring:
+  application:
+    name: content
+  config:
+    import: classpath:soores.yaml
+  modulith:
+    events:
+      # Events between this service's modules (index updates, the contents stream) are stored in event_publication
+      # before delivery. One whose listener didn't complete (a crash, a failure) is delivered again at the next start.
+      republish-outstanding-events-on-restart: true

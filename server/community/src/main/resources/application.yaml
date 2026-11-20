@@ -1,0 +1,11 @@
+# community: votes, comments and scores. The settings every service shares are in soores.yaml (shared library).
+spring:
+  application:
+    name: community
+  config:
+    import: classpath:soores.yaml
+  modulith:
+    events:
+      # A vote's score is recomputed after the vote commits (VoteChanged, stored in event_publication first). One whose
+      # listener didn't complete (a crash, a failure) is delivered again at the next start.
+      republish-outstanding-events-on-restart: true

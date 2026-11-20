@@ -5,13 +5,16 @@
   "packageManager": "pnpm@11.9.0",
   "scripts": {
     "dev": "concurrently --names server,web --prefix-colors blue,magenta --kill-others-on-fail \"pnpm dev:server\" \"pnpm dev:web\"",
-    "dev:server": "cd server && ./gradlew bootRun --args=--spring.profiles.active=dev",
+    "dev:server": "server/deploy/soores.sh dev",
     "dev:web": "pnpm --filter web dev",
-    "api:gen": "cd server && ./gradlew test --tests com.soores.OpenApiSpecTests -PwriteOpenapi=true && cd .. && pnpm --filter web api:ts",
+    "api:gen": "cd server && for s in iam content community; do (cd $s && ../gradlew test --tests com.soores.OpenApiSpecTests -PwriteOpenapi=true) || exit 1; done && cd .. && pnpm --filter web api:ts",
     "test": "pnpm test:server && pnpm test:web",
-    "test:server": "cd server && ./gradlew test",
+    "test:server": "cd server && for s in iam content community; do (cd $s && ../gradlew test) || exit 1; done",
     "test:web": "pnpm --filter web test",
-    "db:reset": "docker compose --file server/compose.yaml down --volumes"
+    "db:reset": "docker compose -p soores-dev -f server/deploy/stack.yml down --volumes",
+    "stack:up": "server/deploy/soores.sh up",
+    "stack:test": "server/deploy/smoke.sh",
+    "stack:down": "server/deploy/soores.sh down"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

@@ -1,0 +1,6 @@
+# Local development (pnpm dev:server): made-up users (db/dev-seed), every one announced once to the other services.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-seed
+soores:
+  replay-on-startup: true

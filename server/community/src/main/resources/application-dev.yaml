@@ -1,0 +1,6 @@
+# Local development (pnpm dev:server): made-up votes and comments (db/dev-seed), announced once to content.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/dev-seed
+soores:
+  replay-on-startup: true

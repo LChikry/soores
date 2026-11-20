@@ -1,0 +1,6 @@
+# iam: accounts, sign-in, roles and bans. The settings every service shares are in soores.yaml (shared library).
+spring:
+  application:
+    name: iam
+  config:
+    import: classpath:soores.yaml

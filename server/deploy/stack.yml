@@ -1,0 +1,99 @@
+# The SOORES backend: three services behind one gateway, each with its own database, exchanging data through Microhooks
+# streams on Kafka; Redis holds the sessions they share. Run it with soores.sh: `up` on Docker Swarm, `dev` with
+# docker compose (same file: the dev profile and one replica each).
+
+x-service: &service
+  deploy: &deploy
+    replicas: ${SOORES_REPLICAS:-2}
+    endpoint_mode: dnsrr # the service's name lists its copies (no virtual IP): the gateway balances and retries
+    update_config: { order: start-first, failure_action: rollback } # a new copy is healthy before an old one stops
+    rollback_config: { order: start-first }
+    restart_policy: { condition: any }
+    resources: { limits: { memory: 768M } }
+  secrets:
+    - source: db_password
+      target: spring.datasource.password # read by Spring from /run/secrets (configtree)
+
+x-env: &env
+  SPRING_PROFILES_ACTIVE: ${SOORES_PROFILE:-prod}
+  SPRING_DATA_REDIS_HOST: redis
+  MICROHOOKS_BROKER_CLUSTER: kafka:9092
+
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    ports:
+      - { target: 80, published: 8080, mode: host } # host mode: nginx sees the real client address
+    configs:
+      - { source: gateway, target: /etc/nginx/conf.d/default.conf }
+    deploy:
+      mode: global # one per machine (the published port is the machine's)
+
+  iam:
+    <<: *service
+    image: soores/iam
+    build: { context: .., args: { SERVICE: iam } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/iam
+      SPRING_DATASOURCE_USERNAME: iam
+      SOORES_BOOTSTRAP_ADMINS: ${SOORES_BOOTSTRAP_ADMINS:-}
+
+  content:
+    <<: *service
+    image: soores/content
+    build: { context: .., args: { SERVICE: content } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/content
+      SPRING_DATASOURCE_USERNAME: content
+      SOORES_YOUTUBE_API_KEY: ${SOORES_YOUTUBE_API_KEY:-}
+
+  community:
+    <<: *service
+    image: soores/community
+    build: { context: .., args: { SERVICE: community } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/community
+      SPRING_DATASOURCE_USERNAME: community
+
+  postgres:
+    image: postgres:18 # a fixed major version: a new one can't change the database under us
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    configs:
+      - { source: postgres_init, target: /docker-entrypoint-initdb.d/init.sh }
+    volumes: [postgres:/var/lib/postgresql]
+
+  redis:
+    image: redis:8
+    volumes: [redis:/data] # sessions survive a restart
+
+  kafka:
+    image: apache/kafka:4.1.0 # one KRaft node: broker and controller
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes: [kafka:/var/lib/kafka/data] # the streams survive a restart, so a view can always be rebuilt
+
+configs: # Swarm never changes a config: a new version of a file gets a new name (soores.sh derives it from the contents)
+  gateway: { name: "soores_gateway_${GATEWAY_VERSION:-dev}", file: ./nginx.conf }
+  postgres_init: { name: "soores_postgres_init_${POSTGRES_INIT_VERSION:-dev}", file: ./postgres-init.sh }
+
+secrets:
+  db_password: { file: ./db_password } # created by soores.sh, never committed
+
+volumes:
+  postgres:
+  redis:
+  kafka:

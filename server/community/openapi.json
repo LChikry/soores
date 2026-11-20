@@ -1,0 +1,411 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Soores API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Same origin: the web app proxies /api to this server"
+  } ],
+  "paths" : {
+    "/api/v1/comments" : {
+      "get" : {
+        "operationId" : "listComments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "targetType",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "query",
+          "name" : "targetId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "cursor",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CursorPageCommentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      },
+      "post" : {
+        "operationId" : "createComment",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommentResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      }
+    },
+    "/api/v1/comments/{id}" : {
+      "delete" : {
+        "operationId" : "deleteComment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      },
+      "patch" : {
+        "operationId" : "editComment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/EditCommentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CommentResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "comment-controller" ]
+      }
+    },
+    "/api/v1/votes/{type}/{id}" : {
+      "delete" : {
+        "operationId" : "withdrawVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      },
+      "get" : {
+        "operationId" : "getVotes",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      },
+      "put" : {
+        "operationId" : "castVote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        }, {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/VoteSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "vote-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "CommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "author" : {
+            "$ref" : "#/components/schemas/UserSummary",
+            "description" : "null once the account is deleted"
+          },
+          "authorVote" : {
+            "type" : "string",
+            "description" : "The commenter's current vote on the item",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "body" : {
+            "type" : "string",
+            "description" : "null when the comment was deleted or removed"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "edited" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "parentId" : {
+            "type" : "string"
+          },
+          "removedReason" : {
+            "type" : "string",
+            "description" : "Why moderators removed it; only its author and moderators see it"
+          },
+          "replies" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "VISIBLE", "REMOVED", "DELETED" ]
+          }
+        },
+        "required" : [ "createdAt", "edited", "id", "replies", "status" ]
+      },
+      "CreateCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 1
+          },
+          "parentId" : {
+            "type" : "string"
+          },
+          "targetId" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "targetType" : {
+            "type" : "string",
+            "enum" : [ "RESOURCE", "GUIDE", "PATH", "COMMENT" ]
+          }
+        },
+        "required" : [ "body", "targetId", "targetType" ]
+      },
+      "CursorPageCommentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CommentResponse"
+            }
+          },
+          "nextCursor" : {
+            "type" : "string"
+          }
+        }
+      },
+      "EditCommentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 1
+          }
+        },
+        "required" : [ "body" ]
+      },
+      "UserSummary" : {
+        "type" : "object",
+        "properties" : {
+          "avatarUrl" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string"
+          },
+          "joinedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "username" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "id", "joinedAt", "username" ]
+      },
+      "VoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string",
+            "enum" : [ "UP", "DOWN" ]
+          }
+        },
+        "required" : [ "value" ]
+      },
+      "VoteSummary" : {
+        "type" : "object",
+        "properties" : {
+          "commentCount" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Visible comments and replies, as on the cards"
+          },
+          "downvotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "myVote" : {
+            "type" : "string",
+            "description" : "The signed-in user's vote; null for visitors and when not voted",
+            "enum" : [ "UP", "DOWN" ]
+          },
+          "netVotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "upvotes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "commentCount", "downvotes", "netVotes", "score", "upvotes" ]
+      }
+    }
+  }
+}
