@@ -9,6 +9,8 @@ const apiOrigin = process.env.API_ORIGIN ?? 'http://localhost:8080';
 const buildVersion = Date.now().toString(36);
 
 const nextConfig: NextConfig = {
+  // A self-contained server in .next/standalone, with only the files it needs: the Docker image (web/Dockerfile).
+  output: 'standalone',
   cacheComponents: true,
   partialPrefetching: true,
   env: { SOORES_BUILD_VERSION: buildVersion },

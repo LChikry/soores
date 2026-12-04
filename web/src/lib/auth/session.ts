@@ -21,7 +21,8 @@ export function useMe(): {
     queryKey: meQueryKey,
     queryFn: async () => {
       const { data, response } = await getCurrentUser();
-      if (response?.status === 401) return null; // a visitor: not an error
+      // A visitor: not an error. The API answers 204 (no one is signed in); 401 is kept for an older server.
+      if (response?.status === 204 || response?.status === 401) return null;
       if (!data) throw new Error(`GET /users/me answered ${response?.status ?? 'nothing'}`);
       return data;
     },

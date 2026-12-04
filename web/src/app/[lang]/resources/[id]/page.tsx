@@ -18,9 +18,10 @@ import { getResourceById, getSubjectById, getUsedIn, getUserProfileById } from '
 // noindex), because the status is sent with the shell; see generateMetadata for crawlers.
 
 // The newest resources are prerendered at build time; any other id is rendered on first request, then cached.
+// A new install has none yet, and Cache Components needs at least one, hence 'sample' (as the guide and path pages).
 export async function generateStaticParams() {
   const page = await getContentsPage();
-  return page.items.map((item) => ({ id: item.id }));
+  return page.items.length > 0 ? page.items.map((item) => ({ id: item.id })) : [{ id: 'sample' }];
 }
 
 // Crawlers and link-preview bots get the metadata before the body, so an unknown id gives them a real 404 here.

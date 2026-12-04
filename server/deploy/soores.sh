@@ -1,31 +1,48 @@
 #!/usr/bin/env bash
-# The SOORES backend on Docker. Usage: soores.sh up | down | dev
-#   up    Docker Swarm (a one-node swarm is created if this machine has none): prod profile, two replicas each
+# SOORES on Docker. Usage: soores.sh up | down | dev
+#   up    Docker Swarm (a one-node swarm is created if this machine has none): prod profile, two replicas each, the
+#         site on :8080
 #   down  removes the Swarm stack (its volumes stay)
-#   dev   docker compose for local development: dev profile (seed data), one replica each, logs here
+#   dev   docker compose for local development: the backend only (dev profile, seed data, one replica each), logs
+#         here; the site runs on its own with `pnpm dev`
 set -euo pipefail
 cd "$(dirname "$0")"
-[ -f db_password ] || (umask 077 && openssl rand -hex 24 > db_password) # the database password, a Docker secret
-GATEWAY_VERSION=$(shasum nginx.conf | cut -c1-8) POSTGRES_INIT_VERSION=$(shasum postgres-init.sh | cut -c1-8)
-export GATEWAY_VERSION POSTGRES_INIT_VERSION # a Swarm config's name changes with its contents
+for service in iam content community; do # each database's password, a Docker secret
+    [ -f "${service}_db_password" ] || (umask 077 && openssl rand -hex 24 > "${service}_db_password")
+done
+GATEWAY_VERSION=$(shasum nginx.conf | cut -c1-8)
+export GATEWAY_VERSION # a Swarm config's name changes with its contents
+
+deploy() { docker stack deploy --prune --detach=false -c stack.yml soores; }
+roll() { # each service onto its new image, one copy at a time
+    for service in "$@"; do docker service update --detach=false --quiet --force "soores_$service"; done
+}
 
 case "${1:-}" in
     up)
         [ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || docker swarm init > /dev/null
-        docker compose -f stack.yml build
-        redeploy=$(docker service ls -q --filter label=com.docker.stack.namespace=soores)
-        docker stack deploy --detach=false -c stack.yml soores
-        if [ -n "$redeploy" ]; then # the stack was running: roll each service onto its new image, one copy at a time
-            for service in iam content community; do
-                docker service update --detach=false --quiet --force "soores_$service"
-            done
+        docker compose -f stack.yml build iam content community
+        if docker image inspect soores/web > /dev/null 2>&1; then # an update: the site keeps running meanwhile
+            update=yes
+            deploy
+            roll iam content community
+        else # the first start: the site waits, since its image is built from the running API
+            update=
+            SOORES_WEB_REPLICAS=0 deploy
         fi
+        # `next build` prerenders pages from the API, through the gateway: wait until it answers.
+        for _ in $(seq 120); do curl -sf -o /dev/null localhost:8080/api/v1/subjects && break; sleep 2; done
+        curl -sf -o /dev/null localhost:8080/api/v1/subjects || { echo "the API did not answer on :8080" >&2; exit 1; }
+        docker compose -f stack.yml build web
+        deploy
+        [ -z "$update" ] || roll web
         ;;
     down)
         docker stack rm soores
         ;;
     dev)
-        SOORES_PROFILE=dev SOORES_REPLICAS=1 docker compose -p soores-dev -f stack.yml up --build
+        SOORES_PROFILE=dev SOORES_REPLICAS=1 docker compose -p soores-dev -f stack.yml up --build \
+            $(docker compose -f stack.yml config --services | grep -vx web)
         ;;
     *)
         echo "usage: $0 up | down | dev" >&2

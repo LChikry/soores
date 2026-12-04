@@ -15,6 +15,6 @@
 
 ## Architecture Model
 
-Microservices: iam, content and community, each with its own database, behind one gateway. Each service is a small
-modular monolith inside (Spring Modulith). Services share data through Microhooks materialized views and events, not
-calls. See the README's "Backend architecture".
+Microservices: iam, content and community, each with its own database container, behind one gateway that also serves
+the Next.js site. Each service is a small modular monolith inside (Spring Modulith). Services share data through
+Microhooks materialized views and events, not calls. See the README's "Backend architecture".

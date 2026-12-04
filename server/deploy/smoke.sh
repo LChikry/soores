@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # End-to-end check of the running Swarm stack, through the gateway, the way a browser uses it: every Microhooks stream,
-# then Swarm itself (a rolling update, scaling, a crashed replica). Usage: smoke.sh [gateway, default localhost:8080]
+# then Swarm itself (a rolling update, scaling, a crashed replica, a crashed database). Usage: smoke.sh [gateway, default
+# localhost:8080]
 set -euo pipefail
-API="${1:-http://localhost:8080}/api/v1"
+SITE="${1:-http://localhost:8080}"
+API="$SITE/api/v1"
 JARS=$(mktemp -d)
 trap 'rm -rf "$JARS"' EXIT
 RUN=$(date +%s)
@@ -36,6 +38,10 @@ eventually() {
 
 expect() { [ "$STATUS" = "$1" ] || fail "$2: expected $1, got $STATUS $BODY"; ok "$2"; }
 
+# Docker's name filters match prefixes (soores_content also finds soores_content-db): compare whole names instead.
+replicas() { docker service ls --format '{{.Name}} {{.Replicas}}' | awk -v name="soores_$1" '$1 == name { print $2 }'; }
+container() { docker ps --format '{{.ID}} {{.Names}}' | awk -v task="soores_$1." 'index($2, task) == 1 { print $1; exit }'; }
+
 sign_up() {
     local who=$1 first=$2
     call "$who" GET /users/me # hands out the CSRF cookie
@@ -44,7 +50,12 @@ sign_up() {
     eval "${who}_id=$(jq -r .id <<< "$BODY")"
 }
 
+# A page of the site through the gateway: sets STATUS, and the page in $JARS/page.html.
+page() { STATUS=$(curl -s -L -o "$JARS/page.html" -w '%{http_code}' "$SITE$1"); }
+
 step "One entrance: the gateway routes by path"
+page /; expect 200 "GET / -> web (the site, redirected to a language)"
+grep -qi soores "$JARS/page.html" || fail "the page doesn't look like SOORES"; ok "Explore is rendered by Next.js"
 call visitor GET /subjects; expect 200 "GET /subjects -> content"
 call visitor GET /users/me; expect 204 "GET /users/me -> iam (a visitor)"
 
@@ -61,6 +72,8 @@ draft=$(jq -r .id <<< "$BODY")
 call sara POST /resources "{\"draftId\":\"$draft\",\"title\":\"Smoke test $RUN\",\"subjectId\":\"01M0WCN9G00SKHS01HFYHV2YCX\",\"entryLevel\":\"NEWCOMER\",\"exitLevel\":\"BEGINNER\",\"materialPurpose\":\"BREADTH\",\"resourceType\":\"article\"}"
 expect 201 "Sara publishes it"
 resource=$(jq -r .id <<< "$BODY")
+shown() { page "/en/resources/$resource"; [ "$STATUS" = 200 ] && grep -q "Smoke test $RUN" "$JARS/page.html"; }
+eventually "the site shows its page (web reads content through the gateway)" shown
 votable() { call omar PUT "/votes/resource/$resource" '{"value":"UP"}'; [ "$STATUS" = 200 ]; }
 eventually "Omar upvotes it (community checks its copy)" votable
 call omar POST /comments "{\"targetType\":\"RESOURCE\",\"targetId\":\"$resource\",\"body\":\"Smoke test comment\"}"; expect 201 "Omar comments (community)"
@@ -68,6 +81,14 @@ call omar POST /comments "{\"targetType\":\"RESOURCE\",\"targetId\":\"$resource\
 step "community-scores: search shows the vote and the comment"
 counted() { call visitor GET "/contents?contributorId=$sara_id"; [ "$(jq '.items[0] | "\(.netVotes)/\(.commentCount)"' <<< "$BODY")" = '"1/1"' ]; }
 eventually "content's search index: 1 vote, 1 comment" counted
+
+step "A database per service: community's database crashes, the rest of the site keeps working"
+docker kill "$(container community-db)" > /dev/null
+call omar PUT "/votes/resource/$resource" '{"value":"UP"}'
+[ "$STATUS" != 200 ] || fail "a vote was saved with community's database down"; ok "votes fail ($STATUS): community has no database"
+call visitor GET "/contents?contributorId=$sara_id"; expect 200 "search still answers (content's own database)"
+call sara GET /users/me; expect 200 "Sara is still signed in (iam's own database)"
+eventually "Swarm restarted the database and votes work again" votable
 
 step "Rolling update: Adam becomes administrator (iam restarts with SOORES_BOOTSTRAP_ADMINS, one copy at a time)"
 failures=0 requests=0
@@ -96,15 +117,15 @@ eventually "and search no longer counts it" uncounted
 
 step "Replicas and self-healing: content scaled to 3, then one copy crashes"
 docker service scale --detach=false soores_content=3 > /dev/null
-ok "content runs 3 copies: $(docker service ls --filter name=soores_content --format '{{.Replicas}}')"
+ok "content runs 3 copies: $(replicas content)"
 (for _ in $(seq 100); do curl -s -o /dev/null -w '%{http_code}\n' "$API/contents?limit=1"; sleep 0.05; done) > "$JARS/during-crash" &
 traffic=$!
 sleep 1
-docker kill "$(docker ps -q --filter name=soores_content | head -1)" > /dev/null
+docker kill "$(container content)" > /dev/null
 wait $traffic
 failures=$(grep -vc '^200$' "$JARS/during-crash" || true)
 ok "100 searches while a copy crashed: $failures failed"
-healed() { [ "$(docker service ls --filter name=soores_content --format '{{.Replicas}}')" = 3/3 ]; }
+healed() { [ "$(replicas content)" = 3/3 ]; }
 eventually "Swarm replaced the crashed copy (3/3)" healed
 docker service scale --detach=false soores_content=2 > /dev/null
 

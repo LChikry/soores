@@ -1,6 +1,6 @@
-# The SOORES backend: three services behind one gateway, each with its own database, exchanging data through Microhooks
-# streams on Kafka; Redis holds the sessions they share. Run it with soores.sh: `up` on Docker Swarm, `dev` with
-# docker compose (same file: the dev profile and one replica each).
+# SOORES: the site and three services behind one gateway. Each service has its own database container, and they
+# exchange data through Microhooks streams on Kafka; Redis holds the sessions they share. Run it with soores.sh: `up` on
+# Docker Swarm, `dev` with docker compose (same file: the dev profile, one replica each, no site container).
 
 x-service: &service
   deploy: &deploy
@@ -10,24 +10,53 @@ x-service: &service
     rollback_config: { order: start-first }
     restart_policy: { condition: any }
     resources: { limits: { memory: 768M } }
-  secrets:
-    - source: db_password
-      target: spring.datasource.password # read by Spring from /run/secrets (configtree)
 
 x-env: &env
   SPRING_PROFILES_ACTIVE: ${SOORES_PROFILE:-prod}
   SPRING_DATA_REDIS_HOST: redis
   MICROHOOKS_BROKER_CLUSTER: kafka:9092
+  # The site's addresses, which may call the API from a browser: the gateway (:8080) and `pnpm dev` (:3000, :3100).
+  # Public deployment: SOORES_CORS_ALLOWED_ORIGINS=https://soores.com soores.sh up
+  SOORES_CORS_ALLOWED_ORIGINS: ${SOORES_CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://localhost:3000,http://localhost:3100}
+  SOORES_COOKIE_SECURE: ${SOORES_COOKIE_SECURE:-false} # true behind HTTPS (soores.com): the session cookie is then Secure
+
+# A database container per service: one can stop, restart or be upgraded without touching the others' data.
+x-database: &database
+  image: postgres:18 # a fixed major version: a new one can't change the database under us
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+    interval: 5s
+    timeout: 3s
+    retries: 5
+  deploy:
+    restart_policy: { condition: any }
+    resources: { limits: { memory: 512M } }
 
 services:
   gateway:
     image: nginx:1.28-alpine
     ports:
-      - { target: 80, published: 8080, mode: host } # host mode: nginx sees the real client address
+      - { target: 8080, published: 8080, mode: host } # host mode: nginx sees the real client address
     configs:
       - { source: gateway, target: /etc/nginx/conf.d/default.conf }
     deploy:
       mode: global # one per machine (the published port is the machine's)
+
+  web:
+    image: soores/web
+    build:
+      context: ../..
+      dockerfile: web/Dockerfile
+      # `next build` prerenders pages from the running API and writes the /api rewrite into the build, so it calls the
+      # API by the same name the containers use: `gateway` is this machine at build time, the gateway service after.
+      args: { API_ORIGIN: "http://gateway:8080" }
+      extra_hosts: ["gateway:host-gateway"]
+    environment:
+      API_ORIGIN: http://gateway:8080 # Server Components read the API through the gateway, like the browser
+    deploy:
+      <<: *deploy
+      replicas: ${SOORES_WEB_REPLICAS:-2}
+      resources: { limits: { memory: 512M } }
 
   iam:
     <<: *service
@@ -35,9 +64,11 @@ services:
     build: { context: .., args: { SERVICE: iam } }
     environment:
       <<: *env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/iam
+      SPRING_DATASOURCE_URL: jdbc:postgresql://iam-db:5432/iam
       SPRING_DATASOURCE_USERNAME: iam
       SOORES_BOOTSTRAP_ADMINS: ${SOORES_BOOTSTRAP_ADMINS:-}
+    secrets: # read by Spring from /run/secrets (configtree)
+      - { source: iam_db_password, target: spring.datasource.password }
 
   content:
     <<: *service
@@ -45,9 +76,11 @@ services:
     build: { context: .., args: { SERVICE: content } }
     environment:
       <<: *env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/content
+      SPRING_DATASOURCE_URL: jdbc:postgresql://content-db:5432/content
       SPRING_DATASOURCE_USERNAME: content
       SOORES_YOUTUBE_API_KEY: ${SOORES_YOUTUBE_API_KEY:-}
+    secrets:
+      - { source: content_db_password, target: spring.datasource.password }
 
   community:
     <<: *service
@@ -55,17 +88,28 @@ services:
     build: { context: .., args: { SERVICE: community } }
     environment:
       <<: *env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/community
+      SPRING_DATASOURCE_URL: jdbc:postgresql://community-db:5432/community
       SPRING_DATASOURCE_USERNAME: community
+    secrets:
+      - { source: community_db_password, target: spring.datasource.password }
 
-  postgres:
-    image: postgres:18 # a fixed major version: a new one can't change the database under us
-    environment:
-      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
-    secrets: [db_password]
-    configs:
-      - { source: postgres_init, target: /docker-entrypoint-initdb.d/init.sh }
-    volumes: [postgres:/var/lib/postgresql]
+  iam-db:
+    <<: *database
+    environment: { POSTGRES_DB: iam, POSTGRES_USER: iam, POSTGRES_PASSWORD_FILE: /run/secrets/iam_db_password }
+    secrets: [iam_db_password]
+    volumes: [iam-db:/var/lib/postgresql]
+
+  content-db:
+    <<: *database
+    environment: { POSTGRES_DB: content, POSTGRES_USER: content, POSTGRES_PASSWORD_FILE: /run/secrets/content_db_password }
+    secrets: [content_db_password]
+    volumes: [content-db:/var/lib/postgresql]
+
+  community-db:
+    <<: *database
+    environment: { POSTGRES_DB: community, POSTGRES_USER: community, POSTGRES_PASSWORD_FILE: /run/secrets/community_db_password }
+    secrets: [community_db_password]
+    volumes: [community-db:/var/lib/postgresql]
 
   redis:
     image: redis:8
@@ -86,14 +130,22 @@ services:
       KAFKA_LOG_DIRS: /var/lib/kafka/data
     volumes: [kafka:/var/lib/kafka/data] # the streams survive a restart, so a view can always be rebuilt
 
+networks:
+  default: # a fixed subnet: the gateway trusts X-Forwarded-For from this network only (a tunnel container's, nginx.conf)
+    ipam: { config: [{ subnet: 10.20.0.0/24 }] }
+    attachable: true # so a tunnel can also join with `docker run --network soores_default` (only Docker's admins can)
+
 configs: # Swarm never changes a config: a new version of a file gets a new name (soores.sh derives it from the contents)
   gateway: { name: "soores_gateway_${GATEWAY_VERSION:-dev}", file: ./nginx.conf }
-  postgres_init: { name: "soores_postgres_init_${POSTGRES_INIT_VERSION:-dev}", file: ./postgres-init.sh }
 
-secrets:
-  db_password: { file: ./db_password } # created by soores.sh, never committed
+secrets: # created by soores.sh, never committed
+  iam_db_password: { file: ./iam_db_password }
+  content_db_password: { file: ./content_db_password }
+  community_db_password: { file: ./community_db_password }
 
 volumes:
-  postgres:
+  iam-db:
+  content-db:
+  community-db:
   redis:
   kafka:

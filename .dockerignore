@@ -1,0 +1,8 @@
+# Build context of web/Dockerfile (the repository root). server/Dockerfile uses server/ as its context.
+**/node_modules
+**/.next
+.git
+server
+web_exp
+coding examples
+example.js

@@ -11,7 +11,7 @@ backend work, Gradle downloads JDK 25 by itself.
 
 ```bash
 pnpm install   # once, from the repository root
-pnpm dev       # the backend in Docker on :8080 (three services, PostgreSQL, Redis, Kafka) + Next.js on :3000
+pnpm dev       # the backend in Docker on :8080 (three services, their databases, Redis, Kafka) + Next.js on :3000
 ```
 
 Open http://localhost:3000. The `dev` profile loads made-up users and real public links
@@ -24,8 +24,8 @@ Open http://localhost:3000. The `dev` profile loads made-up users and real publi
 | `pnpm dev:server` / `pnpm dev:web` | One of them. The backend is `docker compose` with the `dev` profile, one copy of each service. |
 | `pnpm test` | Each service's tests (Testcontainers, needs Docker), then the web unit tests. |
 | `pnpm db:reset` | Deletes the local databases; the next start migrates and seeds them again. |
-| `pnpm stack:up` / `pnpm stack:down` | Deploys the backend on Docker Swarm (a one-node swarm is created if needed) / removes it. |
-| `pnpm stack:test` | Checks the running stack end to end through the gateway (every stream, a rolling update, a crash). |
+| `pnpm stack:up` / `pnpm stack:down` | Deploys the whole site on Docker Swarm, on http://localhost:8080 (a one-node swarm is created if needed) / removes it. |
+| `pnpm stack:test` | Checks the running stack end to end through the gateway (the site, every stream, a rolling update, a crashed copy, a crashed database). |
 
 The seed also has an administrator (`admin@soores.test`) and a moderator (`mod@soores.test`). Outside the seed,
 `ADMINISTRATOR` is granted only through `SOORES_BOOTSTRAP_ADMINS` (comma-separated emails), which promotes those
@@ -37,17 +37,22 @@ accounts at startup.
 
 ## Backend architecture
 
-The backend (`server/`) is three Spring Boot services behind one gateway, each with its own database. They never call
+The backend (`server/`) is three Spring Boot services behind one gateway, each with its own database container. They never call
 each other: each keeps its own copy of what it needs from the others, kept up to date by
 [Microhooks](server/microhooks/README.md), Omar Iraqi's framework, on Kafka. Inside a service, the modules still talk
 through Spring Modulith (public APIs, events, the outbox).
 
 ```mermaid
 flowchart LR
-    web["Next.js / browser"] --> gw["gateway (nginx) :8080"]
-    gw -- "/users /sessions /admin" --> iam
-    gw -- "/votes /comments" --> community
-    gw -- "everything else" --> content
+    browser --> gw["gateway (nginx) :8080"]
+    gw -- "pages" --> web["web (Next.js)"]
+    web -- "/api, from Server Components" --> gw
+    gw -- "/api: /users /sessions /admin" --> iam
+    gw -- "/api: /votes /comments" --> community
+    gw -- "/api: everything else" --> content
+    iam --- iamdb[("iam-db")]
+    content --- contentdb[("content-db")]
+    community --- communitydb[("community-db")]
     iam -. "iam-users" .-> content
     iam -. "iam-users" .-> community
     content -. "content-contents" .-> community
@@ -62,18 +67,29 @@ flowchart LR
 | content | resources, guides, paths, subjects, search, reports, moderation | `content-contents` (what community checks before a vote or a comment), `content-moderation` (moderators' decisions) | `iam-users`, `community-comments`, `community-scores` |
 | community | votes, comments, scores | `community-comments` (`@Source`), `community-scores` (counts for search) | `iam-users`, `content-contents`, comment decisions on `content-moderation` |
 
-On Docker Swarm ([server/deploy/stack.yml](server/deploy/stack.yml)) each service runs two copies: a rolling update
-starts a new copy and waits until it is healthy before it stops an old one, and the gateway balances over the copies
-and retries a GET when one dies. PostgreSQL (one database and role per service), Redis (the sessions every service
-reads) and Kafka complete the stack; the database password is a Swarm secret.
+On Docker Swarm ([server/deploy/stack.yml](server/deploy/stack.yml)) the site (`web`, the Next.js app) and each
+service run two copies: a rolling update starts a new copy and waits until it is healthy before it stops an old one,
+and the gateway balances over the copies and retries a GET when one dies. Each service has its own PostgreSQL
+container, volume and password (a Swarm secret), so one database can crash, restart or be upgraded while the other
+services keep working. Redis (the sessions every service reads) and Kafka complete the stack. The stack's network has a
+fixed subnet (10.20.0.0/24), the only place the gateway accepts a visitor's address in `X-Forwarded-For` from, so a
+public tunnel (cloudflared, Tailscale) belongs in the stack, next to the gateway.
+
+`next build` prerenders pages from the API, so `soores.sh up` starts the services first and then builds the site's
+image against them, under the address the site's containers use (`http://gateway:8080`). In development the site runs
+on its own (`pnpm dev`, :3000) and `soores.sh dev` starts the backend only. The services accept browser calls only
+from the site's own addresses (`SOORES_CORS_ALLOWED_ORIGINS`, by default `http://localhost:8080` and the dev ports): a
+public deployment names its address and marks the session cookie Secure, e.g.
+`SOORES_CORS_ALLOWED_ORIGINS=https://soores.com SOORES_COOKIE_SECURE=true pnpm stack:up`.
 
 What this setup does not do yet:
 
 - Microhooks publishes from JPA's hooks before the transaction commits, and has no outbox: a rollback after publishing
   leaks one event.
 - The copies, and a moderator's effect in another service, are eventually consistent (normally well under a second).
-- One machine: PostgreSQL, Redis and Kafka are single instances. A stream has one partition, so one copy of a service
-  consumes it while every copy serves HTTP. Rate limits are counted per copy.
+- One machine: each database, Redis and Kafka are single instances (no standby, no replication). A stream has one
+  partition, so one copy of a service consumes it while every copy serves HTTP. Rate limits are counted per copy, and
+  each copy of the site keeps its own page cache (`'use cache'`).
 
 ## Working in parallel (backend and frontend)
 
