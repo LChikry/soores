@@ -52,6 +52,8 @@ flowchart LR
     gw -- "/api: everything else" --> content
     iam --- iamdb[("iam-db")]
     content --- contentdb[("content-db")]
+    content -- "visitors' reads" --- contentreplica[("content-db-replica")]
+    contentdb -. "streaming replication" .-> contentreplica
     community --- communitydb[("community-db")]
     iam -. "iam-users" .-> content
     iam -. "iam-users" .-> community
@@ -82,14 +84,49 @@ from the site's own addresses (`SOORES_CORS_ALLOWED_ORIGINS`, by default `http:/
 public deployment names its address and marks the session cookie Secure, e.g.
 `SOORES_CORS_ALLOWED_ORIGINS=https://soores.com SOORES_COOKIE_SECURE=true pnpm stack:up`.
 
+### Database replica
+
+content's database has a hot standby, `content-db-replica`, that streams every change from `content-db` (PostgreSQL
+streaming replication, asynchronous). content is the read-heavy service: search and every public page read it, and
+full-text search with relevance ranking is the most expensive SQL we run. iam (passwords, bans, roles) and community
+(vote bursts that must be acknowledged within 200 ms) keep a single database.
+
+- **Who reads the standby.** A read-only transaction (`@Transactional(readOnly = true)`) in a GET or HEAD request from
+  someone who isn't signed in (`ReadReplica` in the shared library). Everything else uses the primary: writes, every
+  signed-in user (so they always see what they just did: a new draft, a guide's version, a moderator's edit), and work
+  outside a request (Microhooks sinks, Modulith listeners, scheduled jobs, Flyway). The standby is normally a few
+  milliseconds behind, and the site's cached pages are older than that anyway. Hibernate releases its connection after
+  each transaction, so a request that read on the standby can still write on the primary.
+- **When the standby can't serve.** A lag guard checks it every 2 s: unreachable, or more than 10 s behind
+  (`soores.datasource.replica.max-lag`), and visitors read the primary too until it recovers. Its JDBC URL lists the
+  primary second, and content starts without it. When the standby is killed, only requests already waiting on it fail;
+  Swarm restarts it, it resumes from its replication slot, and visitors' reads move back within 30 s.
+- **Both nodes run `server/deploy/db-entrypoint.sh`.** A node with an empty volume clones its peer (`pg_basebackup`
+  through its own slot, as the `replicator` role and its Swarm secret) and runs as its standby. A node's role lives in
+  its data directory, not in `stack.yml`. A node that was a primary refuses to start while its peer is the primary
+  (log: `FENCED`), so there are never two primaries.
+- **If the primary dies: promote the standby by hand** (there is no automatic failover). Visitors keep reading
+  meanwhile; writes fail until step 3.
+  1. Check it's really gone: `docker service ps soores_content-db` and its logs.
+  2. Fence it, so Swarm doesn't restart it: `docker service scale soores_content-db=0`.
+  3. Promote: `docker exec $(docker ps -qf name=soores_content-db-replica) psql -U content -d content -c "SELECT pg_promote(true, 60)"`.
+     content writes again without a restart: its URL asks for `targetServerType=primary` and finds the new one.
+  4. Rejoin: `docker volume rm soores_content-db`, then `docker service scale soores_content-db=1`. It clones the new
+     primary and becomes its standby. The two now have swapped roles, which works as is.
+  The standby is asynchronous, so the last commits before a crash can be lost (`replay_lag` in `pg_stat_replication`
+  shows how small that window is). It isn't a backup: a bad migration or a `DELETE` replicates too.
+- **Memory.** The standby uses about 100–250 MB (limit 512 MB). On a machine short of memory,
+  `SOORES_READ_REPLICA=off server/deploy/soores.sh up` runs without it: content then reads and writes its primary only,
+  and the standby's volume waits. `soores.sh dev` never starts it.
+
 What this setup does not do yet:
 
 - Microhooks publishes from JPA's hooks before the transaction commits, and has no outbox: a rollback after publishing
   leaks one event.
 - The copies, and a moderator's effect in another service, are eventually consistent (normally well under a second).
-- One machine: each database, Redis and Kafka are single instances (no standby, no replication). A stream has one
-  partition, so one copy of a service consumes it while every copy serves HTTP. Rate limits are counted per copy, and
-  each copy of the site keeps its own page cache (`'use cache'`).
+- One machine: iam's and community's databases, Redis and Kafka are single instances (content's database has a
+  standby, promoted by hand). A stream has one partition, so one copy of a service consumes it while every copy serves
+  HTTP. Rate limits are counted per copy, and each copy of the site keeps its own page cache (`'use cache'`).
 
 ## Working in parallel (backend and frontend)
 

@@ -28,9 +28,24 @@ x-database: &database
     interval: 5s
     timeout: 3s
     retries: 5
+    start_period: 120s # a new node may wait for its peer, or copy it, before it accepts connections
   deploy:
     restart_policy: { condition: any }
     resources: { limits: { memory: 512M } }
+
+# A database with a hot standby: db-entrypoint.sh starts each node (the primary, or a standby streaming from it).
+x-replicated-database: &replicated-database
+  <<: *database
+  entrypoint: [bash, /etc/soores/db-entrypoint.sh]
+  configs:
+    - { source: db_entrypoint, target: /etc/soores/db-entrypoint.sh }
+    - { source: db_hba, target: /etc/soores/pg_hba.conf }
+
+x-content-db-env: &content-db-env
+  POSTGRES_DB: content
+  POSTGRES_USER: content
+  POSTGRES_PASSWORD_FILE: /run/secrets/content_db_password
+  REPLICATION_PASSWORD_FILE: /run/secrets/content_db_replication_password
 
 services:
   gateway:
@@ -76,8 +91,12 @@ services:
     build: { context: .., args: { SERVICE: content } }
     environment:
       <<: *env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://content-db:5432/content
+      # Writes, and signed-in users' reads, go to whichever node is the primary: after a promote the driver finds the
+      # standby by itself. Visitors' reads go to the standby, or to the primary while it can't serve (README: "Database
+      # replica"). SOORES_READ_REPLICA=off soores.sh up turns the standby off.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://content-db:5432,content-db-replica:5432/content?targetServerType=primary&connectTimeout=2
       SPRING_DATASOURCE_USERNAME: content
+      SOORES_DATASOURCE_REPLICA_URL: ${SOORES_CONTENT_REPLICA_URL-jdbc:postgresql://content-db-replica:5432,content-db:5432/content?targetServerType=preferSecondary&connectTimeout=2&loginTimeout=5&socketTimeout=10&ApplicationName=content-replica}
       SOORES_YOUTUBE_API_KEY: ${SOORES_YOUTUBE_API_KEY:-}
     secrets:
       - { source: content_db_password, target: spring.datasource.password }
@@ -99,11 +118,23 @@ services:
     secrets: [iam_db_password]
     volumes: [iam-db:/var/lib/postgresql]
 
+  # content's database has a hot standby (the read-heavy one: search and every public page). Either node can be the
+  # primary: ROLE only decides what an empty volume becomes on a fresh install.
   content-db:
-    <<: *database
-    environment: { POSTGRES_DB: content, POSTGRES_USER: content, POSTGRES_PASSWORD_FILE: /run/secrets/content_db_password }
-    secrets: [content_db_password]
+    <<: *replicated-database
+    environment: { <<: *content-db-env, PEER: content-db-replica, NODE: content_db, ROLE: primary }
+    secrets: [content_db_password, content_db_replication_password]
     volumes: [content-db:/var/lib/postgresql]
+
+  content-db-replica:
+    <<: *replicated-database
+    environment: { <<: *content-db-env, PEER: content-db, NODE: content_db_replica, ROLE: standby }
+    secrets: [content_db_password, content_db_replication_password]
+    volumes: [content-db-replica:/var/lib/postgresql]
+    deploy:
+      restart_policy: { condition: any }
+      resources: { limits: { memory: 512M } }
+      replicas: ${SOORES_CONTENT_DB_REPLICAS:-1}
 
   community-db:
     <<: *database
@@ -137,15 +168,19 @@ networks:
 
 configs: # Swarm never changes a config: a new version of a file gets a new name (soores.sh derives it from the contents)
   gateway: { name: "soores_gateway_${GATEWAY_VERSION:-dev}", file: ./nginx.conf }
+  db_entrypoint: { name: "soores_db_entrypoint_${DB_ENTRYPOINT_VERSION:-dev}", file: ./db-entrypoint.sh }
+  db_hba: { name: "soores_db_hba_${DB_HBA_VERSION:-dev}", file: ./pg_hba.conf }
 
 secrets: # created by soores.sh, never committed
   iam_db_password: { file: ./iam_db_password }
   content_db_password: { file: ./content_db_password }
+  content_db_replication_password: { file: ./content_db_replication_password } # the `replicator` role's
   community_db_password: { file: ./community_db_password }
 
 volumes:
   iam-db:
   content-db:
+  content-db-replica:
   community-db:
   redis:
   kafka:

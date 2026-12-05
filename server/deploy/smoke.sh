@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # End-to-end check of the running Swarm stack, through the gateway, the way a browser uses it: every Microhooks stream,
-# then Swarm itself (a rolling update, scaling, a crashed replica, a crashed database). Usage: smoke.sh [gateway, default
-# localhost:8080]
+# then Swarm itself (a rolling update, scaling, a crashed replica, a crashed database), then content's database standby
+# (visitors' reads, lag, a crashed standby). Usage: smoke.sh [gateway, default localhost:8080]
 set -euo pipefail
 SITE="${1:-http://localhost:8080}"
 API="$SITE/api/v1"
@@ -128,5 +128,69 @@ ok "100 searches while a copy crashed: $failures failed"
 healed() { [ "$(replicas content)" = 3/3 ]; }
 eventually "Swarm replaced the crashed copy (3/3)" healed
 docker service scale --detach=false soores_content=2 > /dev/null
+
+step "Read replica: visitors read content's database standby"
+if [ "$(replicas content-db-replica)" = 0/0 ]; then
+    ok "skipped: the standby is off (SOORES_READ_REPLICA=off)"
+else
+    content_sql() { docker exec "$(container "$1")" psql -U content -d content -tAXc "$2"; }
+    streaming() {
+        [ "$(content_sql content-db "SELECT state FROM pg_stat_replication WHERE application_name = 'content_db_replica'")" = streaming ]
+    }
+    eventually "content-db streams to content-db-replica" streaming
+    [ "$(content_sql content-db-replica 'SELECT pg_is_in_recovery()')" = t ] || fail "the standby isn't in recovery"
+    ok "the standby is read-only (in recovery)"
+
+    # Transactions the standby has committed: statistics, flushed within a few seconds.
+    standby_commits() { content_sql content-db-replica "SELECT xact_commit FROM pg_stat_database WHERE datname = 'content'"; }
+    # Visitors read the standby when SINCE (a commit count) has grown by at least N: an arbitrarily long wait, since
+    # its pool can take 30 s to move back after the standby returns.
+    standby_served() {
+        local since=$1 n=$2
+        for _ in $(seq 120); do
+            [ $(( $(standby_commits) - since )) -ge "$n" ] && return
+            curl -s -o /dev/null "$API/contents?limit=1"
+            sleep 0.5
+        done
+        return 1
+    }
+    since=$(standby_commits)
+    for _ in $(seq 50); do
+        STATUS=$(curl -s -o /dev/null -w '%{http_code}' "$API/contents?limit=5")
+        [ "$STATUS" = 200 ] || fail "a visitor's search answered $STATUS"
+    done
+    standby_served "$since" 50 || fail "the standby committed $(( $(standby_commits) - since )) transactions for 50 searches"
+    ok "50 visitors' searches were served by the standby"
+
+    now_ms() { perl -MTime::HiRes=time -e 'printf "%d\n", time * 1000'; }
+    call sara POST /resources-drafts "{\"url\":\"https://example.com/soores-replica-$RUN\"}"; expect 201 "Sara pastes another link"
+    draft=$(jq -r .id <<< "$BODY")
+    call sara POST /resources "{\"draftId\":\"$draft\",\"title\":\"Replica $RUN\",\"subjectId\":\"01M0WCN9G00SKHS01HFYHV2YCX\",\"entryLevel\":\"NEWCOMER\",\"exitLevel\":\"BEGINNER\",\"materialPurpose\":\"BREADTH\",\"resourceType\":\"article\"}"
+    expect 201 "Sara publishes it (on the primary)"
+    published=$(now_ms) replicated=
+    copied=$(jq -r .id <<< "$BODY")
+    for _ in $(seq 500); do
+        [ "$(content_sql content-db-replica "SELECT count(*) FROM resources WHERE resource_id = '$copied'")" = 1 ] \
+            && { replicated=$(now_ms); break; }
+    done
+    [ -n "$replicated" ] || fail "the new resource didn't reach the standby"
+    lag=$(( replicated - published ))
+    [ "$lag" -le 5000 ] || fail "the standby got it after $lag ms"
+    ok "the standby had it $lag ms later (an upper bound: this counts docker exec), replay_lag $(content_sql content-db \
+        "SELECT coalesce(replay_lag::text, 'idle') FROM pg_stat_replication WHERE application_name = 'content_db_replica'")"
+
+    (for _ in $(seq 100); do curl -s -o /dev/null -w '%{http_code}\n' "$API/contents?limit=1"; sleep 0.05; done) \
+        > "$JARS/during-standby-crash" &
+    traffic=$!
+    sleep 1
+    docker kill "$(container content-db-replica)" > /dev/null
+    wait $traffic
+    failures=$(grep -vc '^200$' "$JARS/during-standby-crash" || true)
+    ok "100 searches while the standby crashed: $failures failed (only those already waiting on it can)"
+    eventually "Swarm restarted the standby, and it streams again" streaming
+    since=$(standby_commits)
+    standby_served "$since" 20 || fail "visitors' reads didn't come back to the standby"
+    ok "visitors read the standby again"
+fi
 
 printf '\nAll checks passed.\n'

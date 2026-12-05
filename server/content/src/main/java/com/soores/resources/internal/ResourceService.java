@@ -5,6 +5,7 @@ import com.soores.shared.CursorPage;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
@@ -51,6 +52,7 @@ public class ResourceService {
                 .all());
         boolean more = found.size() > size;
         List<Resource> items = more ? found.subList(0, size) : found;
+        items.forEach(ResourceService::loadCollections);
         String nextCursor = more ? items.get(items.size() - 1).getId() : null;
         return new CursorPage<>(items, nextCursor);
     }
@@ -63,7 +65,15 @@ public class ResourceService {
         if (!resource.isVisible() && !mayManage(resource)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Resource not found");
         }
+        loadCollections(resource);
         return resource;
+    }
+
+    // The response lists subtitles and prerequisites. Loaded here, inside the read-only transaction, so a visitor's
+    // whole page is read from the database replica (ReadReplica); loaded later, they'd be read from the primary.
+    private static void loadCollections(Resource resource) {
+        Hibernate.initialize(resource.getSubtitles());
+        Hibernate.initialize(resource.getPrerequisites());
     }
 
     // The contributor or a moderator: they see a removed resource and why it was removed.

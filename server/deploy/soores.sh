@@ -3,15 +3,24 @@
 #   up    Docker Swarm (a one-node swarm is created if this machine has none): prod profile, two replicas each, the
 #         site on :8080
 #   down  removes the Swarm stack (its volumes stay)
-#   dev   docker compose for local development: the backend only (dev profile, seed data, one replica each), logs
-#         here; the site runs on its own with `pnpm dev`
+#   dev   docker compose for local development: the backend only (dev profile, seed data, one replica each, no
+#         database standby), logs here; the site runs on its own with `pnpm dev`
+# SOORES_READ_REPLICA=off soores.sh up: no standby for content's database (a machine short of memory); content then
+# reads and writes its primary only. Its volume stays, and the standby catches up when it's turned on again.
 set -euo pipefail
 cd "$(dirname "$0")"
-for service in iam content community; do # each database's password, a Docker secret
-    [ -f "${service}_db_password" ] || (umask 077 && openssl rand -hex 24 > "${service}_db_password")
+# Each database's password, and the replication role's, as Docker secrets.
+for secret in iam_db_password content_db_password community_db_password content_db_replication_password; do
+    [ -f "$secret" ] || (umask 077 && openssl rand -hex 24 > "$secret")
 done
+# A Swarm config's name changes with its contents.
 GATEWAY_VERSION=$(shasum nginx.conf | cut -c1-8)
-export GATEWAY_VERSION # a Swarm config's name changes with its contents
+DB_ENTRYPOINT_VERSION=$(shasum db-entrypoint.sh | cut -c1-8)
+DB_HBA_VERSION=$(shasum pg_hba.conf | cut -c1-8)
+export GATEWAY_VERSION DB_ENTRYPOINT_VERSION DB_HBA_VERSION
+if [ "${SOORES_READ_REPLICA:-on}" = off ] || [ "${1:-}" = dev ]; then
+    export SOORES_CONTENT_DB_REPLICAS=0 SOORES_CONTENT_REPLICA_URL= # content: one database, no read routing
+fi
 
 deploy() { docker stack deploy --prune --detach=false -c stack.yml soores; }
 roll() { # each service onto its new image, one copy at a time
@@ -42,7 +51,7 @@ case "${1:-}" in
         ;;
     dev)
         SOORES_PROFILE=dev SOORES_REPLICAS=1 docker compose -p soores-dev -f stack.yml up --build \
-            $(docker compose -f stack.yml config --services | grep -vx web)
+            $(docker compose -f stack.yml config --services | grep -vx -e web -e content-db-replica)
         ;;
     *)
         echo "usage: $0 up | down | dev" >&2

@@ -64,3 +64,9 @@ soores:
     allowed-origins: ${SOORES_CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3100}
   youtube:
     api-key: ${SOORES_YOUTUBE_API_KEY:} # optional: without it YouTube links use oEmbed
+  datasource:
+    replica:
+      # A hot standby of this service's database, for visitors' reads (ReadReplicaConfig, README: "Database replica").
+      # Empty: one database for everything. The Swarm stack sets it for content.
+      url: ${SOORES_DATASOURCE_REPLICA_URL:}
+      max-lag: 10s # further behind than this, visitors read the primary too
