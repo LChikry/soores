@@ -33,6 +33,10 @@ SOORES couldn't run it as it was. Each change is small and could go back upstrea
 7. **The builder** writes `.microhooks/` into the project folder (Gradle's `user.dir`; a Gradle daemon's own working
    directory is elsewhere) and forgets each build's context once saved (a reused daemon kept it in static fields and
    registered sinks twice).
+8. **Custom sinks can react to records** (added 2026-12-05 for the notify service). A `@ProcessEvent` whose label is a
+   record label (`_R_C_`, `_R_U_`, `_R_D_`) is now called after the entity sinks copied the record, with the event's
+   timestamp; a stream with custom sinks only no longer fails on record events. Existing custom sinks ask for their
+   own labels only, so nothing else changes.
 
 Known limit, unchanged: events are published from JPA's `@PostPersist`/`@PostUpdate`, before the transaction commits,
 and there is no outbox, so a rollback after publishing leaks one event.

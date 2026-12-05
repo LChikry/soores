@@ -1,4 +1,4 @@
-# SOORES: the site and three services behind one gateway. Each service has its own database container, and they
+# SOORES: the site and four services behind one gateway. Each service has its own database container, and they
 # exchange data through Microhooks streams on Kafka; Redis holds the sessions they share. Run it with soores.sh: `up` on
 # Docker Swarm, `dev` with docker compose (same file: the dev profile, one replica each, no site container).
 
@@ -112,6 +112,21 @@ services:
     secrets:
       - { source: community_db_password, target: spring.datasource.password }
 
+  # Push notifications (Firebase Cloud Messaging) and subject subscriptions. Without a real key in
+  # ./firebase_service_account.json (soores.sh writes a "{}" placeholder) it runs and simply sends nothing.
+  notify:
+    <<: *service
+    image: soores/notify
+    build: { context: .., args: { SERVICE: notify } }
+    environment:
+      <<: *env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notify-db:5432/notify
+      SPRING_DATASOURCE_USERNAME: notify
+      SOORES_FIREBASE_CREDENTIALS: /run/secrets/firebase-service-account.json
+    secrets:
+      - { source: notify_db_password, target: spring.datasource.password }
+      - { source: firebase_service_account, target: firebase-service-account.json }
+
   iam-db:
     <<: *database
     environment: { POSTGRES_DB: iam, POSTGRES_USER: iam, POSTGRES_PASSWORD_FILE: /run/secrets/iam_db_password }
@@ -141,6 +156,12 @@ services:
     environment: { POSTGRES_DB: community, POSTGRES_USER: community, POSTGRES_PASSWORD_FILE: /run/secrets/community_db_password }
     secrets: [community_db_password]
     volumes: [community-db:/var/lib/postgresql]
+
+  notify-db:
+    <<: *database
+    environment: { POSTGRES_DB: notify, POSTGRES_USER: notify, POSTGRES_PASSWORD_FILE: /run/secrets/notify_db_password }
+    secrets: [notify_db_password]
+    volumes: [notify-db:/var/lib/postgresql]
 
   redis:
     image: redis:8
@@ -176,11 +197,16 @@ secrets: # created by soores.sh, never committed
   content_db_password: { file: ./content_db_password }
   content_db_replication_password: { file: ./content_db_replication_password } # the `replicator` role's
   community_db_password: { file: ./community_db_password }
+  notify_db_password: { file: ./notify_db_password }
+  # The Firebase service account's key (JSON), from the Firebase console or gcloud (README: "Push notifications").
+  # Its name, not its contents, gives the Swarm secret a new version: soores.sh names it after a hash.
+  firebase_service_account: { name: "soores_firebase_${FIREBASE_KEY_VERSION:-dev}", file: ./firebase_service_account.json }
 
 volumes:
   iam-db:
   content-db:
   content-db-replica:
   community-db:
+  notify-db:
   redis:
   kafka:

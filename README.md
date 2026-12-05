@@ -37,7 +37,7 @@ accounts at startup.
 
 ## Backend architecture
 
-The backend (`server/`) is three Spring Boot services behind one gateway, each with its own database container. They never call
+The backend (`server/`) is four Spring Boot services behind one gateway, each with its own database container. They never call
 each other: each keeps its own copy of what it needs from the others, kept up to date by
 [Microhooks](server/microhooks/README.md), Omar Iraqi's framework, on Kafka. Inside a service, the modules still talk
 through Spring Modulith (public APIs, events, the outbox).
@@ -49,6 +49,7 @@ flowchart LR
     web -- "/api, from Server Components" --> gw
     gw -- "/api: /users /sessions /admin" --> iam
     gw -- "/api: /votes /comments" --> community
+    gw -- "/api: /notifications" --> notify
     gw -- "/api: everything else" --> content
     iam --- iamdb[("iam-db")]
     content --- contentdb[("content-db")]
@@ -61,6 +62,11 @@ flowchart LR
     content -. "content-moderation" .-> iam
     content -. "content-moderation" .-> community
     community -. "community-comments, community-scores" .-> content
+    notify --- notifydb[("notify-db")]
+    iam -. "iam-users" .-> notify
+    content -. "content-contents, content-moderation" .-> notify
+    community -. "community-comments" .-> notify
+    notify -- "pushes" --> fcm["Firebase Cloud Messaging"]
 ```
 
 | Service | Owns | Publishes (Microhooks) | Keeps a copy of, or takes |
@@ -68,6 +74,7 @@ flowchart LR
 | iam | accounts, sign-in, roles, bans | `iam-users`: every user, as a `UserCard` (`@Source`; never the email or the password hash) | bans and unbans on `content-moderation` |
 | content | resources, guides, paths, subjects, search, reports, moderation | `content-contents` (what community checks before a vote or a comment), `content-moderation` (moderators' decisions) | `iam-users`, `community-comments`, `community-scores` |
 | community | votes, comments, scores | `community-comments` (`@Source`), `community-scores` (counts for search) | `iam-users`, `content-contents`, comment decisions on `content-moderation` |
+| notify | browsers' push tokens, subject subscriptions; sends push notifications (Firebase Cloud Messaging) | nothing | `iam-users`, `content-contents`, `community-comments`, `content-moderation` |
 
 On Docker Swarm ([server/deploy/stack.yml](server/deploy/stack.yml)) the site (`web`, the Next.js app) and each
 service run two copies: a rolling update starts a new copy and waits until it is healthy before it stops an old one,
@@ -83,6 +90,24 @@ on its own (`pnpm dev`, :3000) and `soores.sh dev` starts the backend only. The 
 from the site's own addresses (`SOORES_CORS_ALLOWED_ORIGINS`, by default `http://localhost:8080` and the dev ports): a
 public deployment names its address and marks the session cookie Secure, e.g.
 `SOORES_CORS_ALLOWED_ORIGINS=https://soores.com SOORES_COOKIE_SECURE=true pnpm stack:up`.
+
+### Push notifications
+
+notify sends web push through Firebase Cloud Messaging (project `soores-push-e5b7fe`, details and scope in
+[release_3_notifications.md](docs/4_product_launches_alignment/release_3_notifications.md)).
+
+- **The server key** is a Firebase service account's JSON key, kept in `server/deploy/firebase_service_account.json`
+  (git-ignored) and mounted as a Swarm secret. notify reads it from `SOORES_FIREBASE_CREDENTIALS`. To make a new one:
+  `gcloud iam service-accounts keys create server/deploy/firebase_service_account.json
+  --iam-account=soores-notify@soores-push-e5b7fe.iam.gserviceaccount.com`. The account has a single role,
+  `roles/firebasecloudmessaging.admin`.
+  - Without the key, `soores.sh` writes `{}` in its place. notify then runs and sends nothing.
+  - After replacing the key, run `soores.sh up` again: the secret's name follows the file's hash.
+- **The web config** (public) is in `web/.env.production` and read at `next build`. Its API key only works from
+  soores.com and localhost:8080/3100, and only for the two push APIs. A new public address must be added in Google
+  Cloud (APIs and Services → Credentials → "Browser key").
+- **Testing:** the service worker exists in production builds only. Use `pnpm stack:up`, then
+  http://localhost:8080/en/settings.
 
 ### Database replica
 

@@ -30,19 +30,25 @@ public abstract class EventConsumer {
         String label = event.getLabel();        
 
         if (label != null) {
-            List<Class<?>> sinkEntityClassList = Context.getSinks(stream);
+            // SOORES patch 8: a stream may have custom sinks only (no entity sink), and a custom sink may also ask for
+            // the record labels (@ProcessEvent(label = "_R_C_")) to react to a record, after the entity sinks copied it.
+            List<Class<?>> found = Context.getSinks(stream);
+            List<Class<?>> sinkEntityClassList = found != null ? found : List.of();
             if (label.equals(Event.RECORD_CREATED)) {
                 handleRecordCreatedEvent(sourceId, event, sinkEntityClassList);
+                handleCustomEvent(sourceId, event, stream);
                 return;
             }
 
             if (label.equals(Event.RECORD_UPDATED)) {
                 handleRecordUpdatedEvent(sourceId, event, sinkEntityClassList);
+                handleCustomEvent(sourceId, event, stream);
                 return;
             }
 
             if (label.equals(Event.RECORD_DELETED)) {
                 handleRecordDeletedEvent(sourceId, sinkEntityClassList);
+                handleCustomEvent(sourceId, event, stream);
                 return;
             } else {
                 handleCustomEvent(sourceId, event, stream);

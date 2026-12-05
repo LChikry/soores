@@ -7,6 +7,7 @@ import { hashKey, useMutation, useQuery, useQueryClient } from '@tanstack/react-
 
 import { getCurrentUser, signOut, type UserResponse } from '@/lib/api/generated';
 import { getCurrentUserQueryKey } from '@/lib/api/generated/@tanstack/react-query.gen';
+import { unregisterOnSignOut } from '@/lib/push/push';
 
 export const meQueryKey = getCurrentUserQueryKey();
 
@@ -37,6 +38,8 @@ export function useSignOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
+      // While still signed in: this browser stops getting the account's push notifications.
+      await unregisterOnSignOut();
       await signOut({ throwOnError: true });
     },
     onSettled: () => {

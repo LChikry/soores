@@ -134,6 +134,10 @@ src/
 
 ## Dependencies
 
+Added 2026-12-05: `firebase` (web push, `lib/push/push.ts`). Only `firebase/app` and `firebase/messaging` are used,
+through dynamic imports, so pages download them only when notifications are turned on or refreshed. Its two install
+scripts are declined in `pnpm-workspace.yaml` (not needed).
+
 From the brief: `next-themes`, `@phosphor-icons/react`, `@formatjs/intl-localematcher`, `negotiator` (+ `@types/negotiator`). Added by `shadcn init`/`add`, not by hand: `radix-ui` (the primitives), `class-variance-authority` (button variants), `cn` (shadcn's own clsx + tailwind-merge replacement), `tw-animate-css` (menu/dialog animations), `shadcn` (only for `shadcn/tailwind.css`). `lucide-react`, which init also adds, was removed in favor of Phosphor.
 
 ## Where each rule lives

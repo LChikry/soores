@@ -11,6 +11,9 @@
 // 3. Thumbnails, which come from other websites: kept once seen (the last MAX_THUMBNAILS), when the website
 //    allows it (CORS). Other thumbnails load as before, without the worker keeping them.
 // 4. /api/*: not touched at all. Answers carry the session and must always be fresh.
+// 5. Push notifications (Firebase Cloud Messaging, see src/lib/push/push.ts): the notify service sends data-only
+//    messages ({title, body, url, tag, lang}); this worker shows them and opens their page on click. Firebase's own
+//    worker is not used, so no Firebase code runs here.
 //
 // Pages opened by clicking a link inside the app don't go through point 2 (Next.js fetches only what changes), so
 // components/shell/ServiceWorker.tsx asks the worker to save them (the "save-page" message).
@@ -212,5 +215,53 @@ self.addEventListener('message', (event) => {
     fetch(url.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } })
       .then((response) => savePage(url.href, response))
       .catch(() => {}), // offline, or the server is down: nothing to save
+  );
+});
+
+// A push from the notify service. FCM wraps the message: {"data": {...}, "from": ..., "fcmMessageId": ...}. Every
+// push must show a notification (browsers revoke the permission of sites whose pushes stay silent).
+self.addEventListener('push', (event) => {
+  let message = {};
+  try {
+    message = event.data ? event.data.json() : {};
+  } catch {
+    // Not JSON: show the generic notification below.
+  }
+  const data = message.data ?? message.notification ?? {};
+  const lang = LOCALES.includes(data.lang) ? data.lang : DEFAULT_LOCALE;
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'Soores', {
+      body: data.body || '',
+      icon: '/icons/icon-192.png',
+      // The same tag replaces the older notification (a comment edited, an item announced twice) instead of stacking.
+      tag: data.tag || undefined,
+      lang,
+      dir: lang === 'ar' ? 'rtl' : 'ltr',
+      data: { url: typeof data.url === 'string' ? data.url : `/${lang}` },
+    }),
+  );
+});
+
+// Opens the notification's page: in a Soores window already open if there is one, otherwise in a new one. Only pages
+// of this site, whatever a message says.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? '/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) {
+        await open.focus();
+        try {
+          await open.navigate(url.href);
+          return;
+        } catch {
+          // A window this worker doesn't control can't be navigated: open the page in a new one.
+        }
+      }
+      await self.clients.openWindow(url.href);
+    })(),
   );
 });

@@ -42,6 +42,9 @@ reputation-weighted votes, vote-manipulation detection and CAPTCHA, voting eligi
 account age), link-health and metadata-refresh jobs, notifications and appeals, strikes, change proposals and the
 24-hour edit rule, admin statistics dashboard, avatar upload (avatar is a URL), subject proposals by users.
 
+Update 2026-12-05: notifications (push, with Subscribe) are done in
+[release_3_notifications.md](release_3_notifications.md). Appeals are still deferred.
+
 ## Decisions
 
 ### Guides

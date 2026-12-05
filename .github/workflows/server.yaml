@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        service: [iam, content, community] # each service builds and tests on its own
+        service: [iam, content, community, notify] # each service builds and tests on its own
     defaults:
       run:
         working-directory: server/${{ matrix.service }}

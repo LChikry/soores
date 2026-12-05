@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AdminListUsersData, AdminListUsersResponses, AdminSetUserRoleData, AdminSetUserRoleResponses, BanUserData, BanUserResponses, BlockUrlOrHostData, BlockUrlOrHostResponses, CastVoteData, CastVoteResponses, CreateCommentData, CreateCommentResponses, CreateGuideData, CreateGuideResponses, CreatePathData, CreatePathResponses, CreateReportData, CreateReportResponses, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, DeleteCommentData, DeleteCommentResponses, DeleteGuideData, DeleteGuideResponses, DeletePathData, DeletePathResponses, DiscardResourceDraftData, DiscardResourceDraftResponses, DismissReportsData, DismissReportsResponses, EditCommentData, EditCommentResponses, GetAuditLogData, GetAuditLogResponses, GetBlocklistData, GetBlocklistResponses, GetCurrentUserData, GetCurrentUserResponses, GetGuideData, GetGuideResponses, GetGuideUsedInData, GetGuideUsedInResponses, GetModerationQueueData, GetModerationQueueResponses, GetPathData, GetPathResponses, GetProfileData, GetProfileResponses, GetResourceData, GetResourceDraftData, GetResourceDraftResponses, GetResourceResponses, GetResourceUsedInData, GetResourceUsedInResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, GetVotesData, GetVotesResponses, ListCommentsData, ListCommentsResponses, ListContentsData, ListContentsResponses, ListHostsData, ListHostsResponses, ListLanguagesData, ListLanguagesResponses, ListMyDraftsData, ListMyDraftsResponses, ListMyResourceDraftsData, ListMyResourceDraftsResponses, ListProvidersData, ListProvidersResponses, ListResourcesData, ListResourcesResponses, ListResourceTypesData, ListResourceTypesResponses, ListSubjectsData, ListSubjectsResponses, ModerateResourceMetadataData, ModerateResourceMetadataResponses, PublishGuideData, PublishGuideResponses, PublishPathData, PublishPathResponses, RemoveContentData, RemoveContentResponses, RenameSubjectData, RenameSubjectResponses, RestoreContentData, RestoreContentResponses, SaveGuideData, SaveGuideResponses, SavePathData, SavePathResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses, UnbanUserData, UnbanUserResponses, UnblockUrlOrHostData, UnblockUrlOrHostResponses, UpdateCurrentUserData, UpdateCurrentUserResponses, WithdrawVoteData, WithdrawVoteResponses } from './types.gen';
+import type { AdminListUsersData, AdminListUsersResponses, AdminSetUserRoleData, AdminSetUserRoleResponses, BanUserData, BanUserResponses, BlockUrlOrHostData, BlockUrlOrHostResponses, CastVoteData, CastVoteResponses, CreateCommentData, CreateCommentResponses, CreateGuideData, CreateGuideResponses, CreatePathData, CreatePathResponses, CreateReportData, CreateReportResponses, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponses, CreateResourceResponses, CreateSubjectData, CreateSubjectResponses, DeleteCommentData, DeleteCommentResponses, DeleteGuideData, DeleteGuideResponses, DeletePathData, DeletePathResponses, DiscardResourceDraftData, DiscardResourceDraftResponses, DismissReportsData, DismissReportsResponses, EditCommentData, EditCommentResponses, GetAuditLogData, GetAuditLogResponses, GetBlocklistData, GetBlocklistResponses, GetCurrentUserData, GetCurrentUserResponses, GetGuideData, GetGuideResponses, GetGuideUsedInData, GetGuideUsedInResponses, GetModerationQueueData, GetModerationQueueResponses, GetPathData, GetPathResponses, GetProfileData, GetProfileResponses, GetResourceData, GetResourceDraftData, GetResourceDraftResponses, GetResourceResponses, GetResourceUsedInData, GetResourceUsedInResponses, GetSubjectData, GetSubjectResponses, GetUserProfileData, GetUserProfileResponses, GetVotesData, GetVotesResponses, ListCommentsData, ListCommentsResponses, ListContentsData, ListContentsResponses, ListHostsData, ListHostsResponses, ListLanguagesData, ListLanguagesResponses, ListMyDraftsData, ListMyDraftsResponses, ListMyResourceDraftsData, ListMyResourceDraftsResponses, ListProvidersData, ListProvidersResponses, ListResourcesData, ListResourcesResponses, ListResourceTypesData, ListResourceTypesResponses, ListSubjectsData, ListSubjectsResponses, ListSubscriptionsData, ListSubscriptionsResponses, ModerateResourceMetadataData, ModerateResourceMetadataResponses, PublishGuideData, PublishGuideResponses, PublishPathData, PublishPathResponses, RegisterPushDeviceData, RegisterPushDeviceResponses, RemoveContentData, RemoveContentResponses, RemovePushDeviceData, RemovePushDeviceResponses, RenameSubjectData, RenameSubjectResponses, RestoreContentData, RestoreContentResponses, SaveGuideData, SaveGuideResponses, SavePathData, SavePathResponses, SignInData, SignInResponses, SignOutData, SignOutResponses, SignUpData, SignUpResponses, SubscribeToSubjectData, SubscribeToSubjectResponses, UnbanUserData, UnbanUserResponses, UnblockUrlOrHostData, UnblockUrlOrHostResponses, UnsubscribeFromSubjectData, UnsubscribeFromSubjectResponses, UpdateCurrentUserData, UpdateCurrentUserResponses, WithdrawVoteData, WithdrawVoteResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -206,6 +206,30 @@ export const unbanUser = <ThrowOnError extends boolean = false>(options: Options
         ...options.headers
     }
 });
+
+export const registerPushDevice = <ThrowOnError extends boolean = false>(options: Options<RegisterPushDeviceData, ThrowOnError>): RequestResult<RegisterPushDeviceResponses, unknown, ThrowOnError> => (options.client ?? client).put<RegisterPushDeviceResponses, unknown, ThrowOnError>({
+    url: '/api/v1/notifications/devices',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const removePushDevice = <ThrowOnError extends boolean = false>(options: Options<RemovePushDeviceData, ThrowOnError>): RequestResult<RemovePushDeviceResponses, unknown, ThrowOnError> => (options.client ?? client).post<RemovePushDeviceResponses, unknown, ThrowOnError>({
+    url: '/api/v1/notifications/devices/remove',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+export const listSubscriptions = <ThrowOnError extends boolean = false>(options?: Options<ListSubscriptionsData, ThrowOnError>): RequestResult<ListSubscriptionsResponses, unknown, ThrowOnError> => (options?.client ?? client).get<ListSubscriptionsResponses, unknown, ThrowOnError>({ url: '/api/v1/notifications/subscriptions', ...options });
+
+export const unsubscribeFromSubject = <ThrowOnError extends boolean = false>(options: Options<UnsubscribeFromSubjectData, ThrowOnError>): RequestResult<UnsubscribeFromSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).delete<UnsubscribeFromSubjectResponses, unknown, ThrowOnError>({ url: '/api/v1/notifications/subscriptions/{subjectId}', ...options });
+
+export const subscribeToSubject = <ThrowOnError extends boolean = false>(options: Options<SubscribeToSubjectData, ThrowOnError>): RequestResult<SubscribeToSubjectResponses, unknown, ThrowOnError> => (options.client ?? client).put<SubscribeToSubjectResponses, unknown, ThrowOnError>({ url: '/api/v1/notifications/subscriptions/{subjectId}', ...options });
 
 /**
  * Start an empty path draft

@@ -3,8 +3,8 @@
 import { type DefaultError, type InfiniteData, infiniteQueryOptions, queryOptions, type UseMutationOptions } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { adminListUsers, adminSetUserRole, banUser, blockUrlOrHost, castVote, createComment, createGuide, createPath, createReport, createResource, createResourceDraft, createSubject, deleteComment, deleteGuide, deletePath, discardResourceDraft, dismissReports, editComment, getAuditLog, getBlocklist, getCurrentUser, getGuide, getGuideUsedIn, getModerationQueue, getPath, getProfile, getResource, getResourceDraft, getResourceUsedIn, getSubject, getUserProfile, getVotes, listComments, listContents, listHosts, listLanguages, listMyDrafts, listMyResourceDrafts, listProviders, listResources, listResourceTypes, listSubjects, moderateResourceMetadata, type Options, publishGuide, publishPath, removeContent, renameSubject, restoreContent, saveGuide, savePath, signIn, signOut, signUp, unbanUser, unblockUrlOrHost, updateCurrentUser, withdrawVote } from '../sdk.gen';
-import type { AdminListUsersData, AdminListUsersResponse, AdminSetUserRoleData, AdminSetUserRoleResponse, BanUserData, BanUserResponse, BlockUrlOrHostData, BlockUrlOrHostResponse, CastVoteData, CastVoteResponse, CreateCommentData, CreateCommentResponse, CreateGuideData, CreateGuideResponse, CreatePathData, CreatePathResponse, CreateReportData, CreateReportResponse, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, DeleteCommentData, DeleteCommentResponse, DeleteGuideData, DeleteGuideResponse, DeletePathData, DeletePathResponse, DiscardResourceDraftData, DiscardResourceDraftResponse, DismissReportsData, DismissReportsResponse, EditCommentData, EditCommentResponse, GetAuditLogData, GetAuditLogResponse, GetBlocklistData, GetBlocklistResponse, GetCurrentUserData, GetCurrentUserResponse, GetGuideData, GetGuideResponse, GetGuideUsedInData, GetGuideUsedInResponse, GetModerationQueueData, GetModerationQueueResponse, GetPathData, GetPathResponse, GetProfileData, GetProfileResponse, GetResourceData, GetResourceDraftData, GetResourceDraftResponse, GetResourceResponse, GetResourceUsedInData, GetResourceUsedInResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, GetVotesData, GetVotesResponse, ListCommentsData, ListCommentsResponse, ListContentsData, ListContentsResponse, ListHostsData, ListHostsResponse, ListLanguagesData, ListLanguagesResponse, ListMyDraftsData, ListMyDraftsResponse, ListMyResourceDraftsData, ListMyResourceDraftsResponse, ListProvidersData, ListProvidersResponse, ListResourcesData, ListResourcesResponse, ListResourceTypesData, ListResourceTypesResponse, ListSubjectsData, ListSubjectsResponse, ModerateResourceMetadataData, ModerateResourceMetadataResponse, PublishGuideData, PublishGuideResponse, PublishPathData, PublishPathResponse, RemoveContentData, RemoveContentResponse, RenameSubjectData, RenameSubjectResponse, RestoreContentData, RestoreContentResponse, SaveGuideData, SaveGuideResponse, SavePathData, SavePathResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse, UnbanUserData, UnbanUserResponse, UnblockUrlOrHostData, UnblockUrlOrHostResponse, UpdateCurrentUserData, UpdateCurrentUserResponse, WithdrawVoteData, WithdrawVoteResponse } from '../types.gen';
+import { adminListUsers, adminSetUserRole, banUser, blockUrlOrHost, castVote, createComment, createGuide, createPath, createReport, createResource, createResourceDraft, createSubject, deleteComment, deleteGuide, deletePath, discardResourceDraft, dismissReports, editComment, getAuditLog, getBlocklist, getCurrentUser, getGuide, getGuideUsedIn, getModerationQueue, getPath, getProfile, getResource, getResourceDraft, getResourceUsedIn, getSubject, getUserProfile, getVotes, listComments, listContents, listHosts, listLanguages, listMyDrafts, listMyResourceDrafts, listProviders, listResources, listResourceTypes, listSubjects, listSubscriptions, moderateResourceMetadata, type Options, publishGuide, publishPath, registerPushDevice, removeContent, removePushDevice, renameSubject, restoreContent, saveGuide, savePath, signIn, signOut, signUp, subscribeToSubject, unbanUser, unblockUrlOrHost, unsubscribeFromSubject, updateCurrentUser, withdrawVote } from '../sdk.gen';
+import type { AdminListUsersData, AdminListUsersResponse, AdminSetUserRoleData, AdminSetUserRoleResponse, BanUserData, BanUserResponse, BlockUrlOrHostData, BlockUrlOrHostResponse, CastVoteData, CastVoteResponse, CreateCommentData, CreateCommentResponse, CreateGuideData, CreateGuideResponse, CreatePathData, CreatePathResponse, CreateReportData, CreateReportResponse, CreateResourceData, CreateResourceDraftData, CreateResourceDraftResponse, CreateResourceResponse, CreateSubjectData, CreateSubjectResponse, DeleteCommentData, DeleteCommentResponse, DeleteGuideData, DeleteGuideResponse, DeletePathData, DeletePathResponse, DiscardResourceDraftData, DiscardResourceDraftResponse, DismissReportsData, DismissReportsResponse, EditCommentData, EditCommentResponse, GetAuditLogData, GetAuditLogResponse, GetBlocklistData, GetBlocklistResponse, GetCurrentUserData, GetCurrentUserResponse, GetGuideData, GetGuideResponse, GetGuideUsedInData, GetGuideUsedInResponse, GetModerationQueueData, GetModerationQueueResponse, GetPathData, GetPathResponse, GetProfileData, GetProfileResponse, GetResourceData, GetResourceDraftData, GetResourceDraftResponse, GetResourceResponse, GetResourceUsedInData, GetResourceUsedInResponse, GetSubjectData, GetSubjectResponse, GetUserProfileData, GetUserProfileResponse, GetVotesData, GetVotesResponse, ListCommentsData, ListCommentsResponse, ListContentsData, ListContentsResponse, ListHostsData, ListHostsResponse, ListLanguagesData, ListLanguagesResponse, ListMyDraftsData, ListMyDraftsResponse, ListMyResourceDraftsData, ListMyResourceDraftsResponse, ListProvidersData, ListProvidersResponse, ListResourcesData, ListResourcesResponse, ListResourceTypesData, ListResourceTypesResponse, ListSubjectsData, ListSubjectsResponse, ListSubscriptionsData, ListSubscriptionsResponse, ModerateResourceMetadataData, ModerateResourceMetadataResponse, PublishGuideData, PublishGuideResponse, PublishPathData, PublishPathResponse, RegisterPushDeviceData, RegisterPushDeviceResponse, RemoveContentData, RemoveContentResponse, RemovePushDeviceData, RemovePushDeviceResponse, RenameSubjectData, RenameSubjectResponse, RestoreContentData, RestoreContentResponse, SaveGuideData, SaveGuideResponse, SavePathData, SavePathResponse, SignInData, SignInResponse, SignOutData, SignOutResponse, SignUpData, SignUpResponse, SubscribeToSubjectData, SubscribeToSubjectResponse, UnbanUserData, UnbanUserResponse, UnblockUrlOrHostData, UnblockUrlOrHostResponse, UnsubscribeFromSubjectData, UnsubscribeFromSubjectResponse, UpdateCurrentUserData, UpdateCurrentUserResponse, WithdrawVoteData, WithdrawVoteResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -645,6 +645,77 @@ export const unbanUserMutation = (options?: Partial<Options<UnbanUserData>>): Us
     const mutationOptions: UseMutationOptions<UnbanUserResponse, DefaultError, Options<UnbanUserData>> = {
         mutationFn: async (fnOptions) => {
             const { data } = await unbanUser({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const registerPushDeviceMutation = (options?: Partial<Options<RegisterPushDeviceData>>): UseMutationOptions<RegisterPushDeviceResponse, DefaultError, Options<RegisterPushDeviceData>> => {
+    const mutationOptions: UseMutationOptions<RegisterPushDeviceResponse, DefaultError, Options<RegisterPushDeviceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await registerPushDevice({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const removePushDeviceMutation = (options?: Partial<Options<RemovePushDeviceData>>): UseMutationOptions<RemovePushDeviceResponse, DefaultError, Options<RemovePushDeviceData>> => {
+    const mutationOptions: UseMutationOptions<RemovePushDeviceResponse, DefaultError, Options<RemovePushDeviceData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await removePushDevice({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const listSubscriptionsQueryKey = (options?: Options<ListSubscriptionsData>) => createQueryKey('listSubscriptions', options);
+
+export const listSubscriptionsOptions = (options?: Options<ListSubscriptionsData>) => queryOptions<ListSubscriptionsResponse, DefaultError, ListSubscriptionsResponse, ReturnType<typeof listSubscriptionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listSubscriptions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listSubscriptionsQueryKey(options)
+});
+
+export const unsubscribeFromSubjectMutation = (options?: Partial<Options<UnsubscribeFromSubjectData>>): UseMutationOptions<UnsubscribeFromSubjectResponse, DefaultError, Options<UnsubscribeFromSubjectData>> => {
+    const mutationOptions: UseMutationOptions<UnsubscribeFromSubjectResponse, DefaultError, Options<UnsubscribeFromSubjectData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await unsubscribeFromSubject({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+export const subscribeToSubjectMutation = (options?: Partial<Options<SubscribeToSubjectData>>): UseMutationOptions<SubscribeToSubjectResponse, DefaultError, Options<SubscribeToSubjectData>> => {
+    const mutationOptions: UseMutationOptions<SubscribeToSubjectResponse, DefaultError, Options<SubscribeToSubjectData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await subscribeToSubject({
                 ...options,
                 ...fnOptions,
                 throwOnError: true

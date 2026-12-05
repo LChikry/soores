@@ -42,3 +42,5 @@ out/
 ### The Swarm secrets soores.sh creates (database and replication passwords) ###
 deploy/*_password
 deploy/tunnel_token
+# The Firebase service-account key the notify service sends pushes with (see README, SOORES_FIREBASE_CREDENTIALS)
+deploy/firebase_service_account*

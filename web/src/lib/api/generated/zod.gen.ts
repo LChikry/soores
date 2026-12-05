@@ -42,18 +42,6 @@ export const zAnnotation = z.object({
     toItem: z.int().gte(1).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }).optional()
 });
 
-export const zAuditEntry = z.object({
-    action: z.string(),
-    actorId: z.string().optional(),
-    createdAt: z.iso.datetime(),
-    id: z.string(),
-    payload: z.record(z.string(), z.unknown()),
-    reason: z.string(),
-    seq: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
-    targetId: z.string(),
-    targetType: z.string()
-});
-
 export const zBanRequest = z.object({
     reason: z.string().min(1).max(500),
     removeContent: z.boolean().optional()
@@ -140,11 +128,6 @@ export const zCreateSubjectRequest = z.object({
 
 export const zCursorPageAdminUser = z.object({
     items: z.array(zAdminUser).optional(),
-    nextCursor: z.string().optional()
-});
-
-export const zCursorPageAuditEntry = z.object({
-    items: z.array(zAuditEntry).optional(),
     nextCursor: z.string().optional()
 });
 
@@ -240,6 +223,16 @@ export const zProfileResponse = z.object({
     username: z.string()
 });
 
+export const zQueueParent = z.object({
+    id: z.string(),
+    type: z.enum([
+        'RESOURCE',
+        'GUIDE',
+        'PATH',
+        'COMMENT'
+    ])
+});
+
 export const zReasonCount = z.object({
     count: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     reason: z.enum([
@@ -304,6 +297,19 @@ export const zContentCard = z.object({
 export const zContentPage = z.object({
     items: z.array(zContentCard),
     nextCursor: z.string().optional()
+});
+
+export const zRegisterDeviceRequest = z.object({
+    locale: z.enum([
+        'en',
+        'fr',
+        'ar'
+    ]),
+    token: z.string().min(0).max(4096).regex(/[A-Za-z0-9_:\-]+/)
+});
+
+export const zRemoveDeviceRequest = z.object({
+    token: z.string().min(0).max(4096).regex(/[A-Za-z0-9_:\-]+/)
 });
 
 export const zRenameSubjectRequest = z.object({
@@ -539,6 +545,10 @@ export const zSubjectResponse = z.object({
     name: z.string()
 });
 
+export const zSubscriptionsResponse = z.object({
+    subjectIds: z.array(z.string())
+});
+
 export const zSupplementInput = z.object({
     annotation: zAnnotation.optional(),
     resourceId: z.string().min(1)
@@ -627,6 +637,19 @@ export const zUserSummary = z.object({
     username: z.string()
 });
 
+export const zAuditEntry = z.object({
+    action: z.string(),
+    actor: zUserSummary.optional(),
+    actorId: z.string().optional(),
+    createdAt: z.iso.datetime(),
+    id: z.string(),
+    payload: z.record(z.string(), z.unknown()),
+    reason: z.string(),
+    seq: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
+    targetId: z.string(),
+    targetType: z.string()
+});
+
 export const zCommentResponse = z.object({
     author: zUserSummary.optional(),
     authorVote: z.enum(['UP', 'DOWN']).optional(),
@@ -642,6 +665,11 @@ export const zCommentResponse = z.object({
         'REMOVED',
         'DELETED'
     ])
+});
+
+export const zCursorPageAuditEntry = z.object({
+    items: z.array(zAuditEntry).optional(),
+    nextCursor: z.string().optional()
 });
 
 export const zCursorPageCommentResponse = z.object({
@@ -761,6 +789,7 @@ export const zReportLine = z.object({
 export const zQueueItem = z.object({
     author: zUserSummary.optional(),
     firstReportedAt: z.iso.datetime(),
+    parent: zQueueParent.optional(),
     reasons: z.array(zReasonCount),
     reportCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     reports: z.array(zReportLine),
@@ -786,6 +815,7 @@ export const zVoteRequest = z.object({
 });
 
 export const zVoteSummary = z.object({
+    commentCount: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     downvotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
     myVote: z.enum(['UP', 'DOWN']).optional(),
     netVotes: z.int().min(-2147483648, { error: 'Invalid value: Expected int32 to be >= -2147483648' }).max(2147483647, { error: 'Invalid value: Expected int32 to be <= 2147483647' }),
@@ -1114,6 +1144,43 @@ export const zUnbanUserPath = z.object({
  */
 export const zUnbanUserResponse = z.void();
 
+export const zRegisterPushDeviceBody = zRegisterDeviceRequest;
+
+/**
+ * No Content
+ */
+export const zRegisterPushDeviceResponse = z.void();
+
+export const zRemovePushDeviceBody = zRemoveDeviceRequest;
+
+/**
+ * No Content
+ */
+export const zRemovePushDeviceResponse = z.void();
+
+/**
+ * OK
+ */
+export const zListSubscriptionsResponse = zSubscriptionsResponse;
+
+export const zUnsubscribeFromSubjectPath = z.object({
+    subjectId: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zUnsubscribeFromSubjectResponse = z.void();
+
+export const zSubscribeToSubjectPath = z.object({
+    subjectId: z.string()
+});
+
+/**
+ * No Content
+ */
+export const zSubscribeToSubjectResponse = z.void();
+
 /**
  * Created
  */
@@ -1304,10 +1371,10 @@ export const zSignUpBody = zSignUpRequest;
  */
 export const zSignUpResponse = zUserResponse;
 
-/**
- * OK
- */
-export const zGetCurrentUserResponse = zUserResponse;
+export const zGetCurrentUserResponse = z.union([
+    zUserResponse,
+    z.void()
+]);
 
 export const zUpdateCurrentUserBody = zUpdateProfileRequest;
 

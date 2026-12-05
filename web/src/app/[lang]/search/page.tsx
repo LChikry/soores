@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { ContentFeed } from '@/components/content/ContentFeed';
 import { ContentGridSkeleton } from '@/components/content/ContentGridSkeleton';
 import { pickCardMessages } from '@/components/content/messages';
+import { SubscribeButton } from '@/components/notifications/SubscribeButton';
 import { ActiveFilters, type FilterChip } from '@/components/search/ActiveFilters';
 import { SortSelect } from '@/components/search/SortSelect';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -72,7 +73,11 @@ async function SearchResults({
     );
   }
 
-  const [firstPage, chips] = await Promise.all([getContentsPage(filters), filterChips(filters, lang, dict)]);
+  const [firstPage, chips, subject] = await Promise.all([
+    getContentsPage(filters),
+    filterChips(filters, lang, dict),
+    filters.subjectId ? getSubjectById(filters.subjectId) : null,
+  ]);
   const sortHref = (sort: string) => searchHref(lang, { ...filters, sort: sort as SearchFilters['sort'] });
   const clearHref = searchHref(lang, { ...emptyFilters, q: filters.q, sort: filters.sort });
 
@@ -82,6 +87,7 @@ async function SearchResults({
         <h1 dir="auto" className="me-auto text-lg font-semibold">
           {query ? interpolate(dict.search.resultsFor, { query }) : dict.search.filteredResults}
         </h1>
+        {subject && <SubscribeButton subjectId={subject.id} subjectName={subject.name} lang={lang} messages={dict.notifications} />}
         <SortSelect
           label={dict.filters.sort}
           value={effectiveSort(filters)}

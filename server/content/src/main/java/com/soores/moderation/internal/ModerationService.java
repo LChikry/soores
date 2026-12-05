@@ -53,6 +53,7 @@ class ModerationService {
     void remove(ContentType type, String id, String reason) {
         ContentProvider provider = provider(type, id);
         provider.remove(id, reason);
+        decision(type, id, "CONTENT_REMOVED", reason);
         String actionId = audit.append(CurrentUser.id(), ModerationActionType.REMOVE, type.name(), id, reason, Map.of());
         close(ReportTargetType.valueOf(type.name()), id, ReportStatus.RESOLVED, actionId);
     }
@@ -60,6 +61,7 @@ class ModerationService {
     @Transactional
     void restore(ContentType type, String id, String reason) {
         provider(type, id).restore(id);
+        decision(type, id, "CONTENT_RESTORED", reason);
         String actionId = audit.append(CurrentUser.id(), ModerationActionType.RESTORE, type.name(), id, reason, Map.of());
         close(ReportTargetType.valueOf(type.name()), id, ReportStatus.RESOLVED, actionId);
     }
@@ -118,6 +120,20 @@ class ModerationService {
     // iam bans or unbans the account: sign-in refused, sessions ended.
     private void command(String userId, String label, String reason) {
         microhooks.publish(userId, new Event<>(Map.of("reason", reason), label), "moderation");
+    }
+
+    // FR-MOD-04: tells the author (notify pushes it) that a resource, guide or path was removed or restored, and why.
+    // Comments already travel as REMOVE/RESTORE commands (CommentViews), which notify reads too.
+    private void decision(ContentType type, String id, String label, String reason) {
+        if (type == ContentType.COMMENT) return;
+        ContentProvider.forType(providers, type).find(id).filter(i -> i.authorId() != null).ifPresent(i -> {
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("authorId", i.authorId());
+            payload.put("type", type.name());
+            payload.put("title", i.title() == null ? "" : i.title());
+            payload.put("reason", reason == null ? "" : reason);
+            microhooks.publish(id, new Event<>(payload, label), "moderation");
+        });
     }
 
     private ContentProvider provider(ContentType type, String id) {

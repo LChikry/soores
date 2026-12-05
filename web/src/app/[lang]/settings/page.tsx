@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import { RequireSignIn } from '@/components/auth/RequireSignIn';
+import { NotificationsSection } from '@/components/notifications/NotificationsSection';
 import { SettingsForm } from '@/components/profile/SettingsForm';
 import { getDictionary } from '@/i18n/dictionaries';
 import { getRootLocale } from '@/i18n/params';
 
-// Profile settings (PATCH /users/me). Static shell; the form loads the signed-in user in the browser.
+// Profile settings (PATCH /users/me) and notifications (this browser's push switch, subject subscriptions). Static
+// shell; both load the signed-in user's data in the browser.
 
 export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary(await getRootLocale());
@@ -21,6 +23,7 @@ export default async function SettingsPage() {
       <p className="mb-4 text-muted-foreground">{dict.settings.intro}</p>
       <RequireSignIn lang={lang} fallback={<div aria-hidden className="h-96 animate-pulse rounded-2xl bg-muted" />}>
         <SettingsForm lang={lang} messages={{ settings: dict.settings, errors: dict.auth.errors, problems: dict.problems }} />
+        <NotificationsSection lang={lang} messages={dict.notifications} />
       </RequireSignIn>
     </section>
   );

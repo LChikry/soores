@@ -3,5 +3,7 @@ packages:
   - web
 
 allowBuilds:
+  '@firebase/util': false # its postinstall only writes defaults for Firebase Hosting's auto-init, which we don't use
+  protobufjs: false # a version check
   sharp: false
   unrs-resolver: false

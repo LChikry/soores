@@ -1,0 +1,20 @@
+# notify: push notifications (Firebase Cloud Messaging) and subject subscriptions. The settings every service shares
+# are in soores.yaml (shared library).
+spring:
+  application:
+    name: notify
+  config:
+    import: classpath:soores.yaml
+  messages:
+    basename: push/messages # the notifications' text, in each device's language (en, fr, ar)
+    fallback-to-system-locale: false
+
+soores:
+  firebase:
+    # The path of the Firebase service account's key (JSON). Empty, missing or "{}": nothing is sent, everything else
+    # works (subscriptions, devices). In the Swarm stack it is the firebase_service_account secret (README).
+    credentials: ${SOORES_FIREBASE_CREDENTIALS:}
+    endpoint: https://fcm.googleapis.com
+  notify:
+    max-devices-per-user: 10 # the oldest are forgotten: a browser that stopped coming back
+    max-subscriptions-per-user: 200

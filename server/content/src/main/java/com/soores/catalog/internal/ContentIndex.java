@@ -116,6 +116,12 @@ public class ContentIndex {
                 new MapSqlParameterSource("keys", array(keys)));
     }
 
+    // The item's subject, for the content-contents stream (notify's Subscribe). Null when it has none or isn't indexed.
+    public String subjectOf(ContentRef ref) {
+        return jdbc.query("SELECT subject_id FROM content_index WHERE content_type = :type AND content_id = :id",
+                key(ref), (rs, i) -> rs.getString(1)).stream().filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
     private static MapSqlParameterSource key(ContentRef ref) {
         return new MapSqlParameterSource("type", ref.type().name()).addValue("id", ref.id());
     }

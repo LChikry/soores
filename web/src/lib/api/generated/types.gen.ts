@@ -38,6 +38,10 @@ export type Annotation = {
 
 export type AuditEntry = {
     action: string;
+    /**
+     * Who acted; absent once the account is gone (actorId stays)
+     */
+    actor?: UserSummary;
     actorId?: string;
     createdAt: string;
     id: string;
@@ -394,6 +398,10 @@ export type QueueItem = {
      */
     author?: UserSummary;
     firstReportedAt: string;
+    /**
+     * For a comment: the resource, guide or path it was posted on. Absent otherwise
+     */
+    parent?: QueueParent;
     reasons: Array<ReasonCount>;
     reportCount: number;
     reports: Array<ReportLine>;
@@ -409,6 +417,11 @@ export type QueueItem = {
     visible: boolean;
 };
 
+export type QueueParent = {
+    id: string;
+    type: 'RESOURCE' | 'GUIDE' | 'PATH' | 'COMMENT';
+};
+
 export type ReasonCount = {
     count: number;
     reason: 'INAPPROPRIATE_CONTENT' | 'NO_LONGER_FREE' | 'MISLEADING_OR_INCORRECT' | 'MALICIOUS_OR_PHISHING_LINK' | 'BROKEN_LINK' | 'INAPPROPRIATE_LANGUAGE' | 'BOT_OR_INHUMAN' | 'MALICIOUS_ACTOR' | 'LOW_QUALITY_CONTRIBUTIONS' | 'INAPPROPRIATE_BEHAVIOR' | 'MISLEADING_OR_MALICIOUS_CONTRIBUTIONS';
@@ -421,6 +434,21 @@ export type ReasonRequest = {
 export type Ref = {
     id: string;
     name: string;
+};
+
+export type RegisterDeviceRequest = {
+    /**
+     * The language its notifications are written in
+     */
+    locale: 'en' | 'fr' | 'ar';
+    /**
+     * The browser's Firebase Cloud Messaging registration token
+     */
+    token: string;
+};
+
+export type RemoveDeviceRequest = {
+    token: string;
 };
 
 export type RenameSubjectRequest = {
@@ -553,6 +581,10 @@ export type SubjectResponse = {
     name: string;
 };
 
+export type SubscriptionsResponse = {
+    subjectIds: Array<string>;
+};
+
 export type SupplementInput = {
     annotation?: Annotation;
     resourceId: string;
@@ -607,6 +639,10 @@ export type VoteRequest = {
 };
 
 export type VoteSummary = {
+    /**
+     * Visible comments and replies, as on the cards
+     */
+    commentCount: number;
     downvotes: number;
     /**
      * The signed-in user's vote; null for visitors and when not voted
@@ -1117,6 +1153,90 @@ export type UnbanUserResponses = {
 
 export type UnbanUserResponse = UnbanUserResponses[keyof UnbanUserResponses];
 
+export type RegisterPushDeviceData = {
+    body: RegisterDeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/notifications/devices';
+};
+
+export type RegisterPushDeviceResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RegisterPushDeviceResponse = RegisterPushDeviceResponses[keyof RegisterPushDeviceResponses];
+
+export type RemovePushDeviceData = {
+    body: RemoveDeviceRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/notifications/devices/remove';
+};
+
+export type RemovePushDeviceResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type RemovePushDeviceResponse = RemovePushDeviceResponses[keyof RemovePushDeviceResponses];
+
+export type ListSubscriptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/notifications/subscriptions';
+};
+
+export type ListSubscriptionsResponses = {
+    /**
+     * OK
+     */
+    200: SubscriptionsResponse;
+};
+
+export type ListSubscriptionsResponse = ListSubscriptionsResponses[keyof ListSubscriptionsResponses];
+
+export type UnsubscribeFromSubjectData = {
+    body?: never;
+    path: {
+        subjectId: string;
+    };
+    query?: never;
+    url: '/api/v1/notifications/subscriptions/{subjectId}';
+};
+
+export type UnsubscribeFromSubjectResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type UnsubscribeFromSubjectResponse = UnsubscribeFromSubjectResponses[keyof UnsubscribeFromSubjectResponses];
+
+export type SubscribeToSubjectData = {
+    body?: never;
+    path: {
+        subjectId: string;
+    };
+    query?: never;
+    url: '/api/v1/notifications/subscriptions/{subjectId}';
+};
+
+export type SubscribeToSubjectResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type SubscribeToSubjectResponse = SubscribeToSubjectResponses[keyof SubscribeToSubjectResponses];
+
 export type CreatePathData = {
     body?: never;
     path?: never;
@@ -1538,9 +1658,13 @@ export type GetCurrentUserData = {
 
 export type GetCurrentUserResponses = {
     /**
-     * OK
+     * The signed-in user
      */
     200: UserResponse;
+    /**
+     * No one is signed in
+     */
+    204: void;
 };
 
 export type GetCurrentUserResponse = GetCurrentUserResponses[keyof GetCurrentUserResponses];

@@ -10,9 +10,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 # Each database's password, and the replication role's, as Docker secrets.
-for secret in iam_db_password content_db_password community_db_password content_db_replication_password; do
+for secret in iam_db_password content_db_password community_db_password notify_db_password \
+        content_db_replication_password; do
     [ -f "$secret" ] || (umask 077 && openssl rand -hex 24 > "$secret")
 done
+# notify's Firebase key: put the real one here (README: "Push notifications"). Without it, "{}": pushes are off.
+[ -f firebase_service_account.json ] || (umask 077 && echo '{}' > firebase_service_account.json)
+FIREBASE_KEY_VERSION=$(shasum firebase_service_account.json | cut -c1-8)
+export FIREBASE_KEY_VERSION
 # A Swarm config's name changes with its contents.
 GATEWAY_VERSION=$(shasum nginx.conf | cut -c1-8)
 DB_ENTRYPOINT_VERSION=$(shasum db-entrypoint.sh | cut -c1-8)
@@ -30,11 +35,11 @@ roll() { # each service onto its new image, one copy at a time
 case "${1:-}" in
     up)
         [ "$(docker info --format '{{.Swarm.LocalNodeState}}')" = active ] || docker swarm init > /dev/null
-        docker compose -f stack.yml build iam content community
+        docker compose -f stack.yml build iam content community notify
         if docker image inspect soores/web > /dev/null 2>&1; then # an update: the site keeps running meanwhile
             update=yes
             deploy
-            roll iam content community
+            roll iam content community notify
         else # the first start: the site waits, since its image is built from the running API
             update=
             SOORES_WEB_REPLICAS=0 deploy

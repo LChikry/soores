@@ -7,6 +7,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ContributorAvatar } from '@/components/content/ContributorAvatar';
+import { SubscribeButton } from '@/components/notifications/SubscribeButton';
 import { ThumbnailImage } from '@/components/content/ThumbnailImage';
 import type { Locale } from '@/i18n/config';
 import type { Messages } from '@/i18n/dictionaries';
@@ -82,6 +83,7 @@ export function ContentHeader({
                 {subject.name}
               </Link>
             )}
+            {subject && <SubscribeButton subjectId={subject.id} subjectName={subject.name} lang={lang} messages={dict.notifications} compact />}
           </p>
 
           <h1 dir="auto" lang={titleLang} className="max-w-[32ch] text-3xl leading-[1.15] font-semibold tracking-tight text-balance md:text-4xl">

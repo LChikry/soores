@@ -804,5 +804,31 @@
     "save": "Enregistrer",
     "cancel": "Annuler",
     "nameTaken": "Un sujet porte déjà ce nom."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "intro": "Soyez averti sur cet appareil quand il se passe quelque chose sur Soores, même quand le site est fermé.",
+    "device": "Notifications sur cet appareil",
+    "whatYouGet": "Les commentaires sur ce que vous avez partagé, les décisions des modérateurs sur vos contenus et les nouveautés des matières auxquelles vous êtes abonné.",
+    "turnOn": "Activer",
+    "turnOff": "Désactiver",
+    "working": "Un instant…",
+    "isOn": "Activées. Ce navigateur reçoit vos notifications.",
+    "isOff": "Désactivées.",
+    "unsupported": "Ce navigateur ne peut pas afficher les notifications des sites web.",
+    "needsInstall": "Sur iPhone et iPad, ajoutez d’abord Soores à l’écran d’accueil (Partager, puis « Sur l’écran d’accueil »), ouvrez-le depuis l’écran d’accueil, puis activez les notifications.",
+    "denied": "Les notifications de Soores sont bloquées dans les réglages de ce navigateur. Autorisez-les, puis revenez ici.",
+    "failed": "Impossible d’activer les notifications. Vérifiez votre connexion et réessayez.",
+    "subjects": "Matières auxquelles vous êtes abonné",
+    "subjectsHint": "Vous serez averti des nouvelles ressources, des nouveaux guides et parcours dans ces matières.",
+    "noSubjects": "Aucune matière pour l’instant. Utilisez « S’abonner » sur la page de recherche d’une matière ou à côté de la matière d’un contenu.",
+    "subscribe": "S’abonner",
+    "subscribed": "Abonné",
+    "subscribeTo": "S’abonner à {subject}",
+    "unsubscribeFrom": "Se désabonner de {subject}",
+    "signInToSubscribe": "Connectez-vous pour vous abonner",
+    "turnOnToHear": "Abonné. Activez les notifications dans les Paramètres pour être averti des nouveautés.",
+    "openSettings": "Ouvrir les Paramètres",
+    "subscribeFailed": "Cela n’a pas fonctionné. Réessayez."
   }
 }

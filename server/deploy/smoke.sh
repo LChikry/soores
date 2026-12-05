@@ -78,6 +78,16 @@ votable() { call omar PUT "/votes/resource/$resource" '{"value":"UP"}'; [ "$STAT
 eventually "Omar upvotes it (community checks its copy)" votable
 call omar POST /comments "{\"targetType\":\"RESOURCE\",\"targetId\":\"$resource\",\"body\":\"Smoke test comment\"}"; expect 201 "Omar comments (community)"
 
+step "notify: Subscribe, and its copies of content and comments (no push without a browser token)"
+call omar PUT /notifications/subscriptions/01M0WCN9G00SKHS01HFYHV2YCX; expect 204 "Omar subscribes to the subject (notify)"
+call omar GET /notifications/subscriptions
+[ "$(jq -r '.subjectIds[0]' <<< "$BODY")" = 01M0WCN9G00SKHS01HFYHV2YCX ] || fail "Omar's subscriptions: $BODY"; ok "notify lists it"
+notify_sql() { docker exec "$(container notify-db)" psql -U notify -d notify -tAXc "$1"; }
+announced() { [ "$(notify_sql "SELECT announced FROM content_views WHERE content_id = '$resource'")" = t ]; }
+eventually "notify copied Sara's resource and announced it" announced
+remembered() { [ "$(notify_sql "SELECT author_id FROM comment_views WHERE target_id = '$resource'")" = "$omar_id" ]; }
+eventually "notify remembers who wrote Omar's comment" remembered
+
 step "community-scores: search shows the vote and the comment"
 counted() { call visitor GET "/contents?contributorId=$sara_id"; [ "$(jq '.items[0] | "\(.netVotes)/\(.commentCount)"' <<< "$BODY")" = '"1/1"' ]; }
 eventually "content's search index: 1 vote, 1 comment" counted

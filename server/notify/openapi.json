@@ -1,0 +1,157 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Soores API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Same origin: the web app proxies /api to this server"
+  } ],
+  "paths" : {
+    "/api/v1/notifications/devices" : {
+      "put" : {
+        "operationId" : "registerPushDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/v1/notifications/devices/remove" : {
+      "post" : {
+        "operationId" : "removePushDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RemoveDeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/v1/notifications/subscriptions" : {
+      "get" : {
+        "operationId" : "listSubscriptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SubscriptionsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/v1/notifications/subscriptions/{subjectId}" : {
+      "delete" : {
+        "operationId" : "unsubscribeFromSubject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      },
+      "put" : {
+        "operationId" : "subscribeToSubject",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "subjectId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "notification-controller" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "RegisterDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "locale" : {
+            "type" : "string",
+            "description" : "The language its notifications are written in",
+            "enum" : [ "en", "fr", "ar" ],
+            "minLength" : 1,
+            "pattern" : "en|fr|ar"
+          },
+          "token" : {
+            "type" : "string",
+            "description" : "The browser's Firebase Cloud Messaging registration token",
+            "maxLength" : 4096,
+            "minLength" : 0,
+            "pattern" : "[A-Za-z0-9_:\\-]+"
+          }
+        },
+        "required" : [ "locale", "token" ]
+      },
+      "RemoveDeviceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string",
+            "maxLength" : 4096,
+            "minLength" : 0,
+            "pattern" : "[A-Za-z0-9_:\\-]+"
+          }
+        },
+        "required" : [ "token" ]
+      },
+      "SubscriptionsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "subjectIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "subjectIds" ]
+      }
+    }
+  }
+}
