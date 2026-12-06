@@ -146,15 +146,38 @@ export async function enablePush(lang: Locale): Promise<PushState> {
   return getSnapshot();
 }
 
-/** Turns them off in this browser: Firebase forgets the token and the server forgets this device. */
+/** How long turning off (and so signing out) waits for Firebase before going on without it. */
+const FIREBASE_WAIT_MS = 3000;
+
+/** Resolves when `promise` settles or after `ms`, whichever comes first; never rejects. */
+export function settleWithin(promise: Promise<unknown>, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    promise
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(timer);
+        resolve();
+      });
+  });
+}
+
+/**
+ * Turns them off in this browser: the server forgets this device, then Firebase forgets the token. The server's part
+ * is what stops the pushes, so it is awaited; Firebase's is given FIREBASE_WAIT_MS (a slow or filtered network must
+ * not hold up sign-out) and finishes in the background if it takes longer.
+ */
 export async function disablePush(): Promise<void> {
   const token = storedToken();
   storeToken(null);
   changed();
   if (!token) return;
   await removePushDevice({ body: { token } }).catch(() => {});
-  const { deleteToken } = await import('firebase/messaging');
-  await deleteToken(await messaging()).catch(() => false);
+  const forget = (async () => {
+    const { deleteToken } = await import('firebase/messaging');
+    await deleteToken(await messaging());
+  })();
+  await settleWithin(forget, FIREBASE_WAIT_MS);
 }
 
 /**

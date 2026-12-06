@@ -825,10 +825,12 @@
     "subscribe": "Subscribe",
     "subscribed": "Subscribed",
     "subscribeTo": "Subscribe to {subject}",
-    "unsubscribeFrom": "Unsubscribe from {subject}",
+    "subscribedTo": "Subscribed to {subject}",
     "signInToSubscribe": "Sign in to subscribe",
     "turnOnToHear": "Subscribed. Turn on notifications in Settings to hear about new items.",
     "openSettings": "Open Settings",
-    "subscribeFailed": "That didn't work. Try again."
+    "subscribeFailed": "That didn't work. Try again.",
+    "listFailed": "Your subscriptions couldn't be loaded.",
+    "retry": "Try again"
   }
 }

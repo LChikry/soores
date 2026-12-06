@@ -70,7 +70,8 @@ export function SubscribeButton({
       if (subscribed) await unsubscribeFromSubject(options);
       else await subscribeToSubject(options);
       await queryClient.invalidateQueries({ queryKey: listSubscriptionsQueryKey() });
-      if (!subscribed && state !== 'on') setHint('turnOn');
+      // Point to Settings only when notifications can be turned on there: not in a browser that can't show them.
+      if (!subscribed && state !== 'on' && state !== 'unsupported') setHint('turnOn');
     } catch {
       setHint('failed');
     } finally {
@@ -85,8 +86,9 @@ export function SubscribeButton({
         type="button"
         variant={subscribed ? 'secondary' : 'outline'}
         size={size}
-        aria-pressed={subscribed}
-        aria-label={interpolate(subscribed ? m.unsubscribeFrom : m.subscribeTo, { subject: subjectName })}
+        // The name starts with the visible text, so voice control finds it ("click Subscribed"), and says the state
+        // rather than the action, without aria-pressed: "Subscribed to X" is clear, "Unsubscribe from X, pressed" wasn't.
+        aria-label={interpolate(subscribed ? m.subscribedTo : m.subscribeTo, { subject: subjectName })}
         disabled={pending || subscriptions.isPending}
         onClick={toggle}
       >

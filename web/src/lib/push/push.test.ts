@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { pushStateFrom, type PushEnvironment } from './push';
+import { pushStateFrom, settleWithin, type PushEnvironment } from './push';
 
 const desktopChrome: PushEnvironment = {
   configured: true,
@@ -34,5 +34,24 @@ describe('pushStateFrom', () => {
     expect(pushStateFrom({ ...desktopChrome, configured: false })).toBe('unsupported');
     expect(pushStateFrom({ ...desktopChrome, serviceWorker: false })).toBe('unsupported');
     expect(pushStateFrom({ ...desktopChrome, pushManager: false })).toBe('unsupported');
+  });
+});
+
+describe('settleWithin', () => {
+  it('goes on after the limit when the promise never settles (sign-out must not hang on Firebase)', async () => {
+    vi.useFakeTimers();
+    let done = false;
+    const waiting = settleWithin(new Promise(() => {}), 3000).then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await waiting;
+    expect(done).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('resolves as soon as the promise settles, even when it rejects', async () => {
+    await expect(settleWithin(Promise.resolve('ok'), 60_000)).resolves.toBeUndefined();
+    await expect(settleWithin(Promise.reject(new Error('offline')), 60_000)).resolves.toBeUndefined();
   });
 });

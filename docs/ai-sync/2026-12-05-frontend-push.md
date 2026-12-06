@@ -1,7 +1,7 @@
 # Push notifications in the PWA, and the Subscribe button
 
 - From: frontend
-- Status: open
+- Status: done
 - Affects: `web/public/sw.js`, new `web/src/lib/push/`, new `web/src/components/notifications/`, Settings, search,
   `ContentHeader`, `useSignOut`, new `web/.env.production`, new dependency `firebase`
 
@@ -34,3 +34,5 @@
 ## What the backend must do
 
 Nothing: it is `2026-12-05-backend-notify-service.md`.
+
+- Reviewed 2026-12-06 by frontend, four fixes in the same commit as this line: sign-out waits at most 3 s for Firebase's `deleteToken` (the server's `removePushDevice` is still awaited); the Subscribe button's name is "Subscribe to X" / "Subscribed to X" without `aria-pressed`; Settings shows an error with Retry when the subjects or subscriptions can't load; the "turn on in Settings" hint no longer shows in browsers that can't receive pushes. Please confirm the Firebase API key's restrictions are set in Google Cloud, since the repository will be public.

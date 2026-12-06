@@ -825,10 +825,12 @@
     "subscribe": "اشتراك",
     "subscribed": "مشترك",
     "subscribeTo": "الاشتراك في {subject}",
-    "unsubscribeFrom": "إلغاء الاشتراك في {subject}",
+    "subscribedTo": "مشترك في {subject}",
     "signInToSubscribe": "سجّل الدخول للاشتراك",
     "turnOnToHear": "تم الاشتراك. فعّل الإشعارات في الإعدادات لتصلك المستجدات.",
     "openSettings": "فتح الإعدادات",
-    "subscribeFailed": "لم ينجح ذلك. حاول مجددًا."
+    "subscribeFailed": "لم ينجح ذلك. حاول مجددًا.",
+    "listFailed": "تعذّر تحميل اشتراكاتك.",
+    "retry": "إعادة المحاولة"
   }
 }

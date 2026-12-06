@@ -117,10 +117,24 @@ function Subjects({ m }: { m: Messages['notifications'] }) {
         <p className="font-medium" aria-hidden>
           {m.subjects}
         </p>
-        <p className="text-sm text-muted-foreground">{chosen.size ? m.subjectsHint : m.noSubjects}</p>
+        {!subscriptions.isError && <p className="text-sm text-muted-foreground">{chosen.size ? m.subjectsHint : m.noSubjects}</p>}
       </div>
       {subjects.isPending || subscriptions.isPending ? (
         <div aria-hidden className="h-24 animate-pulse rounded-xl bg-muted" />
+      ) : subjects.isError || subscriptions.isError ? (
+        // Not an empty list: unticked boxes would say "subscribed to nothing" while the notify service is down.
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-destructive">{m.listFailed}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            onClick={() => void Promise.all([subjects.refetch(), subscriptions.refetch()])}
+          >
+            {m.retry}
+          </Button>
+        </div>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
           {subjects.data?.map((subject) => (

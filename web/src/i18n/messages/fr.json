@@ -825,10 +825,12 @@
     "subscribe": "S’abonner",
     "subscribed": "Abonné",
     "subscribeTo": "S’abonner à {subject}",
-    "unsubscribeFrom": "Se désabonner de {subject}",
+    "subscribedTo": "Abonné à {subject}",
     "signInToSubscribe": "Connectez-vous pour vous abonner",
     "turnOnToHear": "Abonné. Activez les notifications dans les Paramètres pour être averti des nouveautés.",
     "openSettings": "Ouvrir les Paramètres",
-    "subscribeFailed": "Cela n’a pas fonctionné. Réessayez."
+    "subscribeFailed": "Cela n’a pas fonctionné. Réessayez.",
+    "listFailed": "Impossible de charger vos abonnements.",
+    "retry": "Réessayer"
   }
 }
