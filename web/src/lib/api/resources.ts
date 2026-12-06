@@ -25,7 +25,9 @@ import { serverClient } from './server-client';
 
 // The resource page's data. Each piece is cached on its own ('use cache', refreshed about every minute), so the
 // page stays fast while a resource, its subject and its contributor change independently. Tags allow refreshing
-// one of them on demand later (revalidateTag('resource:ID')).
+// one of them on demand later (revalidateTag('resource:ID')). These fetches are anonymous, and in the deployed stack
+// anonymous reads come from a database standby that can lag a write by up to 10 s: a revalidation right after a
+// mutation could cache the old data again (docs/ai-sync/2026-12-05-backend-content-read-replica.md).
 //
 // null = the API answered 404; any other failure throws and error.tsx takes over.
 

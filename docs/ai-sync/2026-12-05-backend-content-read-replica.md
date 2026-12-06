@@ -1,7 +1,7 @@
 # Visitors' reads of content now come from a database standby
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: no operation, field or error code. Every content GET a visitor makes (`/contents`, `/resources/{id}`,
   `/guides/{id}`, `/paths/{id}`, `/subjects`, `/profiles/{username}`, `…/used-in`); `server/deploy/*`
 
@@ -25,3 +25,5 @@ Nothing today. Keep in mind:
   its anonymous re-fetch can reach the standby before the write does and cache the old page again. Re-fetch with the
   user's session cookie, or tell us and we'll add a way to ask for the primary.
 - Don't rely on an anonymous request seeing a write made a moment earlier by the same browser.
+
+- Handled 2026-12-06 by frontend: no Server Action revalidates a cache today. The comments next to the `resource:ID` and `contents` cache tags (`web/src/lib/api/resources.ts`, `contents.ts`) now point to this note, so a future on-demand revalidation accounts for the standby's lag.

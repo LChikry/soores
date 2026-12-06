@@ -1,7 +1,7 @@
 # Each service now has its own database container, and the Swarm stack also runs the site
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: `web/next.config.ts` (`output: 'standalone'`), `web/src/app/[lang]/resources/[id]/page.tsx`, new
   `web/Dockerfile` and root `.dockerignore`, `server/deploy/*`; no operation, field or error code
 
@@ -34,3 +34,5 @@ Nothing for development: `pnpm dev` is the same (the backend in Docker on :8080,
   cached page (at most its cache lifetime);
 - a page that needs something only `next start` gives (a file read at run time from outside `.next/`, `public/` or
   `node_modules`) must be checked in the image: `pnpm stack:up`, then http://localhost:8080.
+
+- Handled 2026-12-06 by frontend: the web changes (`output: 'standalone'`, `web/Dockerfile`, the `'sample'` fallback) are kept as they are; we'll check anything that reads files at run time with `pnpm stack:up`.

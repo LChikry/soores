@@ -32,6 +32,24 @@ export function applyVote(summary: VoteSummary, next: Vote | undefined): VoteSum
   return { ...summary, upvotes, downvotes, netVotes: upvotes - downvotes, myVote: next };
 }
 
+/** The query key of GET /votes for a target. myVote belongs to whoever is signed in, so the user is part of it. */
+export function votesQueryKey(targetType: TargetType, targetId: string, userId: string | undefined) {
+  return ['votes', targetType, targetId, userId ?? 'visitor'] as const;
+}
+
+/** GET /votes for a target, shared by the vote buttons and the comments heading (one request, one cache entry). */
+export function useVoteSummary(targetType: TargetType, targetId: string) {
+  const { me } = useRole();
+  const queryKey = votesQueryKey(targetType, targetId, me?.id);
+  const query = useQuery({
+    queryKey,
+    queryFn: async () => (await getVotes({ path: { type: targetType, id: targetId }, throwOnError: true })).data,
+    enabled: me !== undefined, // wait until we know who is asking
+    staleTime: 30_000,
+  });
+  return { ...query, queryKey };
+}
+
 export function VoteControl({
   targetType,
   targetId,
@@ -52,14 +70,8 @@ export function VoteControl({
   const queryClient = useQueryClient();
   const [promptOpen, setPromptOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // myVote belongs to whoever is signed in, so the user is part of the key.
-  const queryKey = ['votes', targetType, targetId, me?.id ?? 'visitor'] as const;
-  const votes = useQuery({
-    queryKey,
-    queryFn: async () => (await getVotes({ path: { type: targetType, id: targetId }, throwOnError: true })).data,
-    enabled: me !== undefined, // wait until we know who is asking
-    staleTime: 30_000,
-  });
+  const votes = useVoteSummary(targetType, targetId);
+  const { queryKey } = votes;
 
   const own = !!me && !!authorId && me.id === authorId;
 

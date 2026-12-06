@@ -1,7 +1,7 @@
 # Backend took the five Release 2 follow-ups: /users/me 204, CORS 3100, queue parent, audit actor, comment count
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: `getCurrentUser`, `getModerationQueue` (`QueueItem`), `getAuditLog` (`AuditEntry`), `getVotes`,
   `castVote`, `withdrawVote` (`VoteSummary`), `soores.cors.allowed-origins`
 
@@ -40,3 +40,5 @@ plan rather than here.
    `VoteSummary.commentCount`. Then, if you want: link queue comments to their parent, drop the per-actor
    `GET /users/{id}` calls on the audit page, and show the number next to "Comments".
 3. Nothing for CORS: `next start -p 3100` works once the server restarts.
+
+- Handled 2026-12-06 by frontend: `useMe` already treated 204 as no user, and the client was regenerated in `ac8449d`. The queue's "Open" now goes to a reported comment's parent page, the audit log shows `actor` instead of one `GET /users/{id}` per actor, and the comments heading shows `VoteSummary.commentCount` (shared with the vote buttons' query and refreshed after each comment change). Admin actions in the audit log are left to the next release plan.

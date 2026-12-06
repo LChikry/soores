@@ -79,18 +79,28 @@ export function ModerationQueue({ lang, messages }: { lang: Locale; messages: St
   );
 }
 
+function contentHref(lang: string, type: QueueItem['targetType'], id: string): string | null {
+  switch (type) {
+    case 'RESOURCE':
+      return `/${lang}/resources/${id}`;
+    case 'GUIDE':
+      return `/${lang}/guides/${id}`;
+    case 'PATH':
+      return `/${lang}/paths/${id}`;
+    default:
+      return null;
+  }
+}
+
 function targetHref(lang: string, item: QueueItem): string | null {
   switch (item.targetType) {
-    case 'RESOURCE':
-      return `/${lang}/resources/${item.targetId}`;
-    case 'GUIDE':
-      return `/${lang}/guides/${item.targetId}`;
-    case 'PATH':
-      return `/${lang}/paths/${item.targetId}`;
     case 'USER':
       return item.author ? `/${lang}/u/${item.author.username}` : null;
+    case 'COMMENT':
+      // A comment has no page of its own: open the item it was posted on.
+      return item.parent ? contentHref(lang, item.parent.type, item.parent.id) : null;
     default:
-      return null; // a comment has no page of its own
+      return contentHref(lang, item.targetType, item.targetId);
   }
 }
 
@@ -131,7 +141,7 @@ function QueueCard({ item, lang, messages, onDone }: { item: QueueItem; lang: Lo
       </div>
 
       <h2 id={`${ids}-title`} dir="auto" className="text-lg leading-snug font-semibold">
-        {href ? (
+        {href && item.targetType !== 'COMMENT' ? (
           <Link href={href} className="hover:underline">
             {item.title ?? item.targetId}
           </Link>

@@ -57,6 +57,7 @@ import { formatFullNumber } from '@/lib/format/number';
 import type { CommunityMessages, TargetType } from './messages';
 import { ReportDialog } from './ReportDialog';
 import { SignInPrompt } from './SignInPrompt';
+import { useVoteSummary } from './VoteControl';
 
 export const COMMENT_MAX = 2000;
 const PAGE = 20;
@@ -72,14 +73,12 @@ export function CommentThread({
   targetType,
   targetId,
   contentAuthorId,
-  commentCount,
   lang,
   messages,
 }: {
   targetType: TargetType;
   targetId: string;
   contentAuthorId?: string;
-  commentCount?: number;
   lang: Locale;
   messages: CommunityMessages;
 }) {
@@ -96,7 +95,13 @@ export function CommentThread({
     getNextPageParam: (last) => last.nextCursor,
     enabled: me !== undefined,
   });
-  const refresh = () => queryClient.invalidateQueries({ queryKey });
+  // The count of visible comments and replies comes with the vote summary (GET /votes), updated by the same request
+  // that creates, deletes or removes a comment.
+  const summary = useVoteSummary(targetType, targetId);
+  const commentCount = summary.data?.commentCount;
+  const refresh = async () => {
+    await Promise.all([queryClient.invalidateQueries({ queryKey }), queryClient.invalidateQueries({ queryKey: summary.queryKey })]);
+  };
   const items = comments.data?.pages.flatMap((page) => page.items ?? []) ?? [];
   const context: Context = { lang, messages, contentAuthorId, refresh };
 

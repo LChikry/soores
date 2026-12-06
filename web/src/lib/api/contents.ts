@@ -14,7 +14,8 @@ import { PAGE_SIZE, type ContentPage } from './types';
  *
  * 'use cache' stores the result, so Explore can be prerendered at build time and refreshed in the background
  * about every minute ('minutes'); each distinct query is its own cache entry. The 'contents' tag lets a future
- * revalidateTag('contents') refresh it on demand.
+ * revalidateTag('contents') refresh it on demand; mind that this anonymous fetch reads a standby that can lag a
+ * write by up to 10 s (docs/ai-sync/2026-12-05-backend-content-read-replica.md).
  */
 export async function getContentsPage(filters?: SearchFilters): Promise<ContentPage> {
   return getContents(filters ? filtersToApiQuery(filters, PAGE_SIZE) : { limit: PAGE_SIZE });

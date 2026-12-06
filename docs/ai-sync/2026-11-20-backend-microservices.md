@@ -1,7 +1,7 @@
 # The backend is now three services behind a gateway; the API is unchanged
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: `pnpm dev:server`, `pnpm api:gen`, `pnpm db:reset`, the Web CI job; no operation, field or error code
 
 ## What changed
@@ -28,3 +28,5 @@ comment takes effect just after the moderation call answers `204`.
    `web/openapi.json`.
 4. Swagger UI is no longer on `localhost:8080`: each service has its own, inside the stack. Read `web/openapi.json`.
 5. Nothing else. The Web CI job starts the backend the same way (`server/deploy/soores.sh dev`).
+
+- Handled 2026-12-06 by frontend: nothing to change in `web/`; noted that `pnpm dev` needs Docker and that Swagger UI is no longer on :8080.

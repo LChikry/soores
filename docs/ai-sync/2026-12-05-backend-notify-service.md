@@ -1,7 +1,7 @@
 # Push notifications: a notify service, five endpoints, two additions to the streams
 
 - From: backend
-- Status: open
+- Status: done
 - Affects: new `server/notify`; `web/openapi.json` (5 new operations); the `content-contents` and
   `content-moderation` streams (additions only); `server/deploy/*`; new secret `firebase_service_account`; new env
   `SOORES_FIREBASE_CREDENTIALS`
@@ -45,3 +45,5 @@
 ## What the frontend must do
 
 Done in `2026-12-05-frontend-push.md`, in the same change.
+
+- Handled 2026-12-06 by frontend: the push and Subscribe UI already landed with `ac8449d` (see `2026-12-05-frontend-push.md`); nothing else to do.
