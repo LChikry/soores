@@ -38,7 +38,7 @@ describe('pushStateFrom', () => {
 });
 
 describe('settleWithin', () => {
-  it('goes on after the limit when the promise never settles (sign-out must not hang on Firebase)', async () => {
+  it('goes on after the limit when the promise never settles (sign-out must not hang)', async () => {
     vi.useFakeTimers();
     let done = false;
     const waiting = settleWithin(new Promise(() => {}), 3000).then(() => (done = true));

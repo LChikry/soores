@@ -146,8 +146,8 @@ export async function enablePush(lang: Locale): Promise<PushState> {
   return getSnapshot();
 }
 
-/** How long turning off (and so signing out) waits for Firebase before going on without it. */
-const FIREBASE_WAIT_MS = 3000;
+/** How long turning off (and so signing out) waits for the browser to drop its push subscription. */
+const UNSUBSCRIBE_WAIT_MS = 3000;
 
 /** Resolves when `promise` settles or after `ms`, whichever comes first; never rejects. */
 export function settleWithin(promise: Promise<unknown>, ms: number): Promise<void> {
@@ -163,9 +163,11 @@ export function settleWithin(promise: Promise<unknown>, ms: number): Promise<voi
 }
 
 /**
- * Turns them off in this browser: the server forgets this device, then Firebase forgets the token. The server's part
- * is what stops the pushes, so it is awaited; Firebase's is given FIREBASE_WAIT_MS (a slow or filtered network must
- * not hold up sign-out) and finishes in the background if it takes longer.
+ * Turns them off in this browser: the server forgets this device, then the browser drops its push subscription, so
+ * nothing reaches it even if the server call failed (offline). Firebase's deleteToken is not used: on a page that
+ * hasn't called getToken it tries to register Firebase's own worker (/firebase-messaging-sw.js, which we don't have)
+ * and fails. Without the subscription the FCM token is dead anyway, and the next getToken makes a new one. The wait is
+ * bounded (UNSUBSCRIBE_WAIT_MS) so sign-out never hangs on it.
  */
 export async function disablePush(): Promise<void> {
   const token = storedToken();
@@ -173,11 +175,12 @@ export async function disablePush(): Promise<void> {
   changed();
   if (!token) return;
   await removePushDevice({ body: { token } }).catch(() => {});
-  const forget = (async () => {
-    const { deleteToken } = await import('firebase/messaging');
-    await deleteToken(await messaging());
+  const unsubscribe = (async () => {
+    const registration = await navigator.serviceWorker.ready;
+    const subscription = await registration.pushManager.getSubscription();
+    await subscription?.unsubscribe();
   })();
-  await settleWithin(forget, FIREBASE_WAIT_MS);
+  await settleWithin(unsubscribe, UNSUBSCRIBE_WAIT_MS);
 }
 
 /**
