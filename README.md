@@ -95,5 +95,6 @@ or shared plan. For API changes, run `pnpm api:gen` and commit the generated fil
 
 ## License
 
-Soores has no project-wide license yet. The bundled [Microhooks framework](server/microhooks/LICENSE.txt)
-is licensed separately under Apache 2.0.
+Soores is licensed under the [Apache License, Version 2.0](LICENSE).
+The bundled Microhooks framework includes its own [license](server/microhooks/LICENSE.txt)
+and [copyright notice](server/microhooks/NOTICE.txt).
